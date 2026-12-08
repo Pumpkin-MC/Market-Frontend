@@ -144,7 +144,6 @@ const LoginPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.website) return;
 
     if (requires2fa) {
       setIsSubmitting(true);
@@ -171,6 +170,11 @@ const LoginPage = () => {
       } finally {
         setIsSubmitting(false);
       }
+      return;
+    }
+
+    if (form.website) {
+      setError('Please reload the page and try signing in again.');
       return;
     }
 
@@ -286,8 +290,10 @@ const LoginPage = () => {
             </div>
           )}
 
-          <input type="text" hidden tabIndex={-1}
-            onChange={e => setForm({ ...form, website: e.target.value })} />
+          {!requires2fa && (
+            <input type="text" hidden tabIndex={-1} autoComplete="off"
+              onChange={e => setForm({ ...form, website: e.target.value })} />
+          )}
 
           {requires2fa ? (
             !useRecoveryCode ? (
