@@ -30,16 +30,16 @@ export type PluginCommandItem = PluginCommand;
 export type PluginData = Plugin;
 
 const NAV_ITEMS = [
-    { key: 'listing',   labelKey: 'studio.manage.nav_listing',   icon: LayoutGrid       },
-    { key: 'update',    labelKey: 'studio.manage.nav_update',    icon: Upload           },
-    { key: 'analytics', labelKey: 'studio.manage.nav_analytics', icon: BarChart3        },
-    { key: 'crashes',   labelKey: 'studio.manage.nav_crashes',   icon: Bug              },
-    { key: 'reviews',   labelKey: 'studio.manage.nav_reviews',   icon: Star             },
-    { key: 'pricing',   labelKey: 'studio.manage.nav_pricing',   icon: DollarSign       },
-    { key: 'licenses',  labelKey: 'studio.manage.nav_licenses',  icon: Key              },
-    { key: 'coupons',   labelKey: 'studio.manage.nav_coupons',   icon: Tag              },
-    { key: 'transfer',  labelKey: 'studio.manage.nav_transfer',  icon: ArrowRightLeft   },
-    { key: 'danger',    labelKey: 'studio.manage.nav_danger',    icon: Trash2           },
+    { key: 'listing',   labelKey: 'studio.manage.nav_listing',   icon: LayoutGrid,     permission: 'edit_listing'      },
+    { key: 'update',    labelKey: 'studio.manage.nav_update',    icon: Upload,         permission: 'publish_releases'  },
+    { key: 'analytics', labelKey: 'studio.manage.nav_analytics', icon: BarChart3,      permission: 'view_analytics'    },
+    { key: 'crashes',   labelKey: 'studio.manage.nav_crashes',   icon: Bug,            permission: 'view_crashes'      },
+    { key: 'reviews',   labelKey: 'studio.manage.nav_reviews',   icon: Star,           permission: 'respond_reviews'   },
+    { key: 'pricing',   labelKey: 'studio.manage.nav_pricing',   icon: DollarSign,     permission: 'manage_pricing'    },
+    { key: 'licenses',  labelKey: 'studio.manage.nav_licenses',  icon: Key,            permission: 'manage_licenses'   },
+    { key: 'coupons',   labelKey: 'studio.manage.nav_coupons',   icon: Tag,            permission: 'manage_coupons'    },
+    { key: 'transfer',  labelKey: 'studio.manage.nav_transfer',  icon: ArrowRightLeft, permission: 'transfer_plugin'   },
+    { key: 'danger',    labelKey: 'studio.manage.nav_danger',    icon: Trash2,         permission: 'delete_plugin'     },
 ] as const;
 
 const ManagePluginPage = () => {
@@ -48,12 +48,15 @@ const ManagePluginPage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const [activeTab, setActiveTab] = useState(() => {
-        const tab = searchParams.get('tab');
-        return NAV_ITEMS.some(item => item.key === tab) ? tab! : 'listing';
-    });
+    const requestedTab = searchParams.get('tab');
+    const [activeTab, setActiveTab] = useState<string>(() =>
+        NAV_ITEMS.some(item => item.key === requestedTab) ? requestedTab! : 'listing'
+    );
     const [loading, setLoading] = useState(true);
     const [plugin, setPlugin] = useState<PluginData | null>(null);
+    const [permissions, setPermissions] = useState<string[]>([]);
+    const can = (permission: string) => permissions.includes(permission);
+    const navItems = NAV_ITEMS.filter(item => can(item.permission));
     const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
     const [unpublishing, setUnpublishing] = useState(false);
 
@@ -67,11 +70,20 @@ const ManagePluginPage = () => {
         try {
             const res = await api.get(`/plugins/${id}`);
             const data = res.data;
-            if (!user || data.dev_id !== user.id) {
+            const isOwner = !!user && data.dev_id === user.id;
+            const granted: string[] = isOwner
+                ? NAV_ITEMS.map(item => item.permission).concat(['publish_releases'])
+                : data.team_permissions ?? [];
+            if (!user || (!isOwner && !data.team_role)) {
                 navigate('/dashboard/plugins', { replace: true });
                 return;
             }
+            setPermissions(granted);
             setPlugin(data);
+            setActiveTab(prev => {
+                const allowed = NAV_ITEMS.filter(item => granted.includes(item.permission));
+                return allowed.some(item => item.key === prev) ? prev : allowed[0]?.key ?? prev;
+            });
         } catch {
             navigate('/dashboard/plugins', { replace: true });
         } finally {
@@ -177,7 +189,7 @@ const ManagePluginPage = () => {
                             {t('studio.manage.preview_draft')}
                         </Link>
                     )}
-                    {isUnderReview ? (
+                    {!can('publish_releases') ? null : isUnderReview ? (
                         <button
                             className="button button-sm"
                             disabled={unpublishing}
@@ -231,7 +243,7 @@ const ManagePluginPage = () => {
             </div>
 
             <div className="tabs st-mp-tabs" role="tablist">
-                {NAV_ITEMS.map(({ key, labelKey, icon: Icon }) => (
+                {navItems.map(({ key, labelKey, icon: Icon }) => (
                     <button key={key} role="tab" aria-selected={activeTab === key} onClick={() => setActiveTab(key)}>
                         <Icon size={16} />
                         {t(labelKey)}
@@ -242,7 +254,7 @@ const ManagePluginPage = () => {
             <div className="st-mp">
                 <nav className="sidenav st-mp-nav" aria-label={plugin.name}>
                     <span className="sidenav-group label">{plugin.name}</span>
-                    {NAV_ITEMS.map(({ key, labelKey, icon: Icon }) => (
+                    {navItems.map(({ key, labelKey, icon: Icon }) => (
                         <button
                             key={key}
                             className={key === 'danger' ? 'st-mp-danger' : undefined}

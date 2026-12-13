@@ -142,10 +142,11 @@ const StudioMasthead = ({ user }: any) => {
   const menu = useMenu();
   const links = (
     <>
-      {user?.is_developer && (
+      {(user?.is_developer || user?.plugin_count > 0) && (
         <>
           <NavLink to="/dashboard/plugins" end onClick={menu.close}>{t('nav.plugins', 'Plugins')}</NavLink>
           <NavLink to="/dashboard/audience" onClick={menu.close}>{t('nav.audience', 'Audience')}</NavLink>
+          <NavLink to="/dashboard/team" onClick={menu.close}>{t('nav.team', 'Team')}</NavLink>
         </>
       )}
       {isStaff(user) && <NavLink to="/staff" onClick={menu.close}>{t('nav.staff', 'Staff')}</NavLink>}
@@ -184,7 +185,11 @@ const StudioMasthead = ({ user }: any) => {
 };
 
 export const StudioLayout = () => {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const location = useLocation();
+  useEffect(() => {
+    refreshUser();
+  }, [location.pathname]);
   return (
     <>
       <StudioMasthead user={user} />

@@ -361,7 +361,7 @@ const PluginPage = () => {
   const [replyText, setReplyText] = useState('');
   const [replySubmitting, setReplySubmitting] = useState(false);
 
-  const isOwner = user && plugin && user.id === plugin.dev_id;
+  const isOwner = !!user && !!plugin && (user.id === plugin.dev_id || !!(plugin as any).team_role);
   const isStaff = user?.role === 'admin' || user?.role === 'moderator';
   const canReview = isStaff || user?.role === 'reviewer';
   const [staffBusy, setStaffBusy] = useState(false);

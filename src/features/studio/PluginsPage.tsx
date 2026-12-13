@@ -24,6 +24,13 @@ const PluginsPage = () => {
     const [incomingTransfers, setIncomingTransfers] = useState<any[]>([]);
     const [transferLoadingId, setTransferLoadingId] = useState<number | null>(null);
 
+    const [teamInvites, setTeamInvites] = useState<any[]>([]);
+    const [teamInviteLoadingId, setTeamInviteLoadingId] = useState<number | null>(null);
+    const [studioTransfers, setStudioTransfers] = useState<any[]>([]);
+    const [studioTransferLoadingId, setStudioTransferLoadingId] = useState<number | null>(null);
+    const [memberships, setMemberships] = useState<any[]>([]);
+    const [accountId, setAccountId] = useState<string>('');
+
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [newPluginName, setNewPluginName] = useState('');
     const [newPluginCategory, setNewPluginCategory] = useState('Utilities');
@@ -40,7 +47,71 @@ const PluginsPage = () => {
 
     useEffect(() => {
         fetchIncomingTransfers();
+        fetchTeamInvites();
+        fetchMemberships();
+        fetchStudioTransfers();
     }, []);
+
+    const fetchStudioTransfers = async () => {
+        try {
+            const res = await api.get('/team/transfers');
+            setStudioTransfers(Array.isArray(res.data) ? res.data : []);
+        } catch {
+            setStudioTransfers([]);
+        }
+    };
+
+    const handleStudioTransfer = async (transferId: number, action: 'accept' | 'decline') => {
+        setStudioTransferLoadingId(transferId);
+        try {
+            await api.post(`/team/transfers/${transferId}/${action}`);
+            if (action === 'accept') {
+                await refreshUser();
+                window.location.reload();
+                return;
+            }
+            setStudioTransfers(prev => prev.filter(i => i.id !== transferId));
+        } catch (err: any) {
+            alert(err.response?.data?.error || t('studio.team.transfer_decline_failed'));
+        } finally {
+            setStudioTransferLoadingId(null);
+        }
+    };
+
+    const fetchTeamInvites = async () => {
+        try {
+            const res = await api.get('/team/invitations');
+            setTeamInvites(Array.isArray(res.data) ? res.data : []);
+        } catch {
+            setTeamInvites([]);
+        }
+    };
+
+    const fetchMemberships = async () => {
+        try {
+            const res = await api.get('/team/memberships');
+            setMemberships(res.data?.memberships ?? []);
+        } catch {
+            setMemberships([]);
+        }
+    };
+
+    const handleTeamInvite = async (inviteId: number, action: 'accept' | 'decline') => {
+        setTeamInviteLoadingId(inviteId);
+        try {
+            await api.post(`/team/invitations/${inviteId}/${action}`);
+            if (action === 'accept') {
+                await refreshUser();
+                window.location.reload();
+                return;
+            }
+            setTeamInvites(prev => prev.filter(i => i.id !== inviteId));
+        } catch (err: any) {
+            alert(err.response?.data?.error || t('studio.team.invite_action_failed'));
+        } finally {
+            setTeamInviteLoadingId(null);
+        }
+    };
 
     const fetchIncomingTransfers = async () => {
         try {
@@ -88,6 +159,7 @@ const PluginsPage = () => {
                 name: trimmed,
                 category: newPluginCategory,
                 type: newPluginType,
+                ...(accountId ? { accountId: Number(accountId) } : {}),
             });
             setIsCreateModalOpen(false);
             setNewPluginName('');
@@ -98,6 +170,8 @@ const PluginsPage = () => {
             setCreatingPlugin(false);
         }
     };
+
+    const creatableAccounts = memberships.filter((m: any) => m.permissions?.includes('create_plugin'));
 
     const plugins = useMemo(() => {
         return Object.values(timeSeries.reduce((acc, curr) => {
@@ -167,7 +241,7 @@ const PluginsPage = () => {
 
     const createDialog = useDialog<HTMLDivElement>(isCreateModalOpen, () => setIsCreateModalOpen(false));
 
-    if (!user?.is_developer) {
+    if (!user?.is_developer && !(user?.plugin_count > 0) && teamInvites.length === 0 && memberships.length === 0) {
         return (
             <div className="page page-wide st-page st-plugins-onboard">
                 <DeveloperOnboardingModal
@@ -229,6 +303,84 @@ const PluginsPage = () => {
                                 >
                                     <CheckCircle />
                                     {transferLoadingId === req.id ? t('studio.plugins.accepting') : t('studio.plugins.accept_transfer')}
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {studioTransfers.length > 0 && (
+                <div className="stack">
+                    {studioTransfers.map((transfer: any) => (
+                        <div key={transfer.id} className="notice notice-pumpkin">
+                            <span className="avatar st-plugins-avatar">
+                                {(transfer.display_name || transfer.owner_username)?.charAt(0).toUpperCase()}
+                            </span>
+                            <div className="notice-text stack st-plugins-transfer">
+                                <span className="small">
+                                    {t('studio.team.transfer_incoming', {
+                                        sender: transfer.owner_username,
+                                        studio: transfer.display_name,
+                                        count: transfer.plugin_count,
+                                    })}
+                                </span>
+                            </div>
+                            <div className="row">
+                                <button
+                                    className="button button-danger button-sm"
+                                    disabled={studioTransferLoadingId === transfer.id}
+                                    onClick={() => handleStudioTransfer(transfer.id, 'decline')}
+                                >
+                                    <X />
+                                    {t('studio.plugins.decline')}
+                                </button>
+                                <button
+                                    className="button button-primary button-sm"
+                                    disabled={studioTransferLoadingId === transfer.id}
+                                    onClick={() => handleStudioTransfer(transfer.id, 'accept')}
+                                >
+                                    <CheckCircle />
+                                    {t('studio.team.transfer_accept')}
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {teamInvites.length > 0 && (
+                <div className="stack">
+                    {teamInvites.map((invite: any) => (
+                        <div key={invite.id} className="notice notice-pumpkin">
+                            <span className="avatar st-plugins-avatar">
+                                {(invite.display_name || invite.owner_username)?.charAt(0).toUpperCase()}
+                            </span>
+                            <div className="notice-text stack st-plugins-transfer">
+                                <span className="row">
+                                    <strong>{invite.display_name || invite.owner_username}</strong>
+                                    <span className="tag tag-fg">{(t as unknown as (key: string) => string)(`studio.team.role_${invite.role}`)}</span>
+                                </span>
+                                <span className="small">
+                                    {t('studio.team.invite_from', { sender: invite.invited_by || invite.owner_username })}
+                                </span>
+                            </div>
+                            <div className="row">
+                                <button
+                                    className="button button-danger button-sm"
+                                    disabled={teamInviteLoadingId === invite.id}
+                                    onClick={() => handleTeamInvite(invite.id, 'decline')}
+                                >
+                                    <X />
+                                    {t('studio.plugins.decline')}
+                                </button>
+                                <button
+                                    className="button button-primary button-sm"
+                                    disabled={teamInviteLoadingId === invite.id}
+                                    onClick={() => handleTeamInvite(invite.id, 'accept')}
+                                >
+                                    <CheckCircle />
+                                    {t('studio.team.accept_invite')}
                                 </button>
                             </div>
                         </div>
@@ -427,6 +579,24 @@ const PluginsPage = () => {
 
                                 {createError && (
                                     <span className="field-error"><AlertTriangle size={14} />{createError}</span>
+                                )}
+
+                                {creatableAccounts.length > 0 && (
+                                    <div className="field">
+                                        <span className="field-label" id="newPluginAccount">{t('studio.team.create_under')}</span>
+                                        <Select
+                                            options={[
+                                                { value: '', label: t('studio.team.my_account') },
+                                                ...creatableAccounts.map((m: any) => ({
+                                                    value: String(m.owner_id),
+                                                    label: m.display_name || m.owner_username,
+                                                })),
+                                            ]}
+                                            value={accountId}
+                                            onChange={setAccountId}
+                                            aria-labelledby="newPluginAccount"
+                                        />
+                                    </div>
                                 )}
 
                                 <label className="field">

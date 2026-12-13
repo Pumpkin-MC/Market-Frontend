@@ -43,6 +43,7 @@ const SettingsPage = lazy(() => import('../features/account/SettingsPage'));
 const AuthorPage = lazy(() => import('../features/store/AuthorPage'));
 const SearchPage = lazy(() => import('../features/store/SearchPage'));
 const AudiencePage = lazy(() => import('../features/studio/AudiencePage'));
+const TeamPage = lazy(() => import('../features/studio/TeamPage'));
 const PluginsPage = lazy(() => import('../features/studio/PluginsPage'));
 const ManagePluginPage = lazy(() => import('../features/studio/manage/ManagePluginPage'));
 const TermsOfServicePage = lazy(() => import('../features/legal/TermsOfServicePage'));
@@ -250,6 +251,8 @@ const MarketRoutes = () => (
       <Route index element={<Navigate to="/dashboard/plugins" replace />} />
       <Route path="audience" element={<AudiencePage />} />
       <Route path="plugins" element={<PluginsPage />} />
+      <Route path="team" element={<TeamPage />} />
+      <Route path="team/:ownerId" element={<TeamPage />} />
       <Route path="add-plugin" element={<Navigate to="/dashboard/plugins?create=true" replace />} />
       <Route path="manage-plugin/:id" element={<ManagePluginPage />} />
     </Route>
