@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
 import api from '../../lib/api';
-import { getServiceLabelFromRedirect, rememberSsoRedirectTarget } from '../../lib/domains';
+import { useAuth } from '../../app/auth';
+import {
+  IS_ACCOUNTS_SURFACE,
+  completePostAuthNavigation,
+  getServiceLabelFromRedirect,
+  rememberSsoRedirectTarget,
+} from '../../lib/domains';
 import '../../styles/account.css';
 
 interface PasswordRequirement {
@@ -45,12 +51,20 @@ const RegisterPage = () => {
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get('redirect_to');
   const serviceLabel = getServiceLabelFromRedirect(redirectTo);
+  const { user } = useAuth();
+  const authRedirectHandledRef = useRef(false);
 
   useEffect(() => {
     if (redirectTo) {
       rememberSsoRedirectTarget(redirectTo);
     }
   }, [redirectTo]);
+
+  useEffect(() => {
+    if (!user || authRedirectHandledRef.current) return;
+    authRedirectHandledRef.current = true;
+    void completePostAuthNavigation(redirectTo, navigate, IS_ACCOUNTS_SURFACE ? '/settings' : '/');
+  }, [navigate, redirectTo, user]);
 
   const validateEmail = (email: string) =>
     Boolean(String(email).toLowerCase().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/));
@@ -111,8 +125,13 @@ const RegisterPage = () => {
 
     try {
       const language = i18n.language ? i18n.language.split('-')[0] : 'en';
-      await api.post('/auth/register', { ...form, captchaToken: currentToken, language });
-      navigate('/check-email', { state: { email: form.email } });
+      await api.post('/auth/register', {
+        ...form,
+        captchaToken: currentToken,
+        language,
+        redirectTo: redirectTo || undefined,
+      });
+      navigate('/check-email', { state: { email: form.email, redirectTo } });
     } catch (err: any) {
       setError(err.response?.data?.error || 'Registration failed. Please try again.');
     } finally {

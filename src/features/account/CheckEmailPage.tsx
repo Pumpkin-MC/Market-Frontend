@@ -1,10 +1,43 @@
-import { useLocation } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Mail } from 'lucide-react';
+import { useAuth } from '../../app/auth';
+import { IS_ACCOUNTS_SURFACE, completePostAuthNavigation } from '../../lib/domains';
 import '../../styles/account.css';
 
 const CheckEmailPage = () => {
     const location = useLocation();
-    const email = location.state?.email || 'your email address';
+    const navigate = useNavigate();
+    const { user, refreshUser } = useAuth();
+    const handledRef = useRef(false);
+    const state = (location.state as { email?: string; redirectTo?: string | null } | null) || null;
+    const email = state?.email || 'your email address';
+    const redirectTo = state?.redirectTo || null;
+
+    useEffect(() => {
+        if (!user || handledRef.current) return;
+        handledRef.current = true;
+        void completePostAuthNavigation(
+            redirectTo,
+            navigate,
+            IS_ACCOUNTS_SURFACE ? '/settings' : '/'
+        );
+    }, [navigate, redirectTo, user]);
+
+    useEffect(() => {
+        if (user) return;
+        const syncOnFocus = () => {
+            if (document.visibilityState === 'visible') {
+                void refreshUser?.();
+            }
+        };
+        window.addEventListener('focus', syncOnFocus);
+        document.addEventListener('visibilitychange', syncOnFocus);
+        return () => {
+            window.removeEventListener('focus', syncOnFocus);
+            document.removeEventListener('visibilitychange', syncOnFocus);
+        };
+    }, [refreshUser, user]);
 
     return (
         <div className="ac-auth">

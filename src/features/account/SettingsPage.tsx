@@ -2162,7 +2162,7 @@ const SettingsPage = () => {
                           </button>
                         </div>
                       </>
-                    ) : user?.stripe_account_id ? (
+                    ) : (user?.stripe_account_id || devProfile?.stripe_account_id) ? (
                       <>
                         <div className="status ac-status-block">
                           <span className="mark-box mark-box-warning"><AlertCircle /></span>

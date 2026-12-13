@@ -1,8 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/auth';
 import api from '../../lib/api';
-import { IS_ACCOUNTS_SURFACE, completePostAuthNavigation } from '../../lib/domains';
+import {
+    IS_ACCOUNTS_SURFACE,
+    completePostAuthNavigation,
+    rememberSsoRedirectTarget,
+} from '../../lib/domains';
 import { SecuritySetupCards } from '../../components/SecuritySetupCards';
 import { Check, AlertCircle } from 'lucide-react';
 import '../../styles/account.css';
@@ -10,37 +14,61 @@ import '../../styles/account.css';
 const VerifyEmailPage: React.FC = () => {
     const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
     const [error, setError] = useState<string | null>(null);
-    const location = useLocation();
+    const [searchParams] = useSearchParams();
     const navigate = useNavigate();
-    const { login } = useAuth();
+    const { login, refreshUser } = useAuth();
+    const verifiedTokenRef = useRef<string | null>(null);
+
+    const token = searchParams.get('token');
+    const queryRedirectTo = searchParams.get('redirect_to');
+    const [redirectTarget, setRedirectTarget] = useState<string | null>(queryRedirectTo);
 
     useEffect(() => {
+        if (queryRedirectTo) {
+            rememberSsoRedirectTarget(queryRedirectTo);
+            setRedirectTarget(queryRedirectTo);
+        }
+    }, [queryRedirectTo]);
+
+    useEffect(() => {
+        if (!token) {
+            setStatus('error');
+            setError('No verification token found.');
+            return;
+        }
+
+        if (verifiedTokenRef.current === token) {
+            return;
+        }
+        verifiedTokenRef.current = token;
+
         const verify = async () => {
-            const params = new URLSearchParams(location.search);
-            const token = params.get('token');
-
-            if (!token) {
-                setStatus('error');
-                setError('No verification token found.');
-                return;
-            }
-
             try {
-                const res = await api.get(`/auth/verify-email?token=${token}`);
-                
-                if (res.data.token) {
+                const res = await api.post('/auth/verify-email', { token });
+
+                if (res.data?.redirect_to) {
+                    rememberSsoRedirectTarget(res.data.redirect_to);
+                    setRedirectTarget(res.data.redirect_to);
+                }
+
+                if (res.data?.token) {
                     login(res.data.token);
                 }
 
                 setStatus('success');
             } catch (err: any) {
+                const refreshed = await refreshUser?.();
+                if (refreshed) {
+                    setStatus('success');
+                    return;
+                }
                 setStatus('error');
                 setError(err.response?.data?.error || 'Verification failed. The link may be invalid or expired.');
             }
         };
 
-        verify();
-    }, [location]);
+        void verify();
+    }, [login, refreshUser, token]);
 
     return (
         <div className="ac-auth">
@@ -65,8 +93,20 @@ const VerifyEmailPage: React.FC = () => {
                         title="Protect Your Account (Recommended)"
                         description="Add an extra layer of security before you get started. Choose passkeys (biometrics) or an authenticator app. You can also do this later."
                         canSkip={true}
-                        onSkip={() => { void completePostAuthNavigation(null, navigate, IS_ACCOUNTS_SURFACE ? '/settings' : '/'); }}
-                        onComplete={() => { void completePostAuthNavigation(null, navigate, IS_ACCOUNTS_SURFACE ? '/settings' : '/'); }}
+                        onSkip={() => {
+                            void completePostAuthNavigation(
+                                redirectTarget,
+                                navigate,
+                                IS_ACCOUNTS_SURFACE ? '/settings' : '/'
+                            );
+                        }}
+                        onComplete={() => {
+                            void completePostAuthNavigation(
+                                redirectTarget,
+                                navigate,
+                                IS_ACCOUNTS_SURFACE ? '/settings' : '/'
+                            );
+                        }}
                     />
                 </div>
             )}

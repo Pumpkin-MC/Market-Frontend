@@ -1,50 +1,69 @@
-import i18n from 'i18next';
+import i18n, { type BackendModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
-// Import translation files directly to avoid extra HTTP requests
-// and ensure we don't have issues with Vite's dev server for static assets
-import enTranslation from '../locales/en.json';
-import deTranslation from '../locales/de.json';
-import frTranslation from '../locales/fr.json';
-import esTranslation from '../locales/es.json';
-import ruTranslation from '../locales/ru.json';
-import zhTranslation from '../locales/zh.json';
-import ptTranslation from '../locales/pt.json';
-import plTranslation from '../locales/pl.json';
-import trTranslation from '../locales/tr.json';
-import jaTranslation from '../locales/ja.json';
-import koTranslation from '../locales/ko.json';
-import itTranslation from '../locales/it.json';
-import nlTranslation from '../locales/nl.json';
+const SUPPORTED_LANGUAGES = [
+  'en',
+  'de',
+  'fr',
+  'es',
+  'ru',
+  'zh',
+  'pt',
+  'pl',
+  'tr',
+  'ja',
+  'ko',
+  'it',
+  'nl',
+] as const;
 
-const resources = {
-  en: { translation: enTranslation },
-  de: { translation: deTranslation },
-  fr: { translation: frTranslation },
-  es: { translation: esTranslation },
-  ru: { translation: ruTranslation },
-  zh: { translation: zhTranslation },
-  pt: { translation: ptTranslation },
-  pl: { translation: plTranslation },
-  tr: { translation: trTranslation },
-  ja: { translation: jaTranslation },
-  ko: { translation: koTranslation },
-  it: { translation: itTranslation },
-  nl: { translation: nlTranslation },
+type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+const localeLoaders: Record<SupportedLanguage, () => Promise<{ default: Record<string, unknown> }>> = {
+  en: () => import('../locales/en.json'),
+  de: () => import('../locales/de.json'),
+  fr: () => import('../locales/fr.json'),
+  es: () => import('../locales/es.json'),
+  ru: () => import('../locales/ru.json'),
+  zh: () => import('../locales/zh.json'),
+  pt: () => import('../locales/pt.json'),
+  pl: () => import('../locales/pl.json'),
+  tr: () => import('../locales/tr.json'),
+  ja: () => import('../locales/ja.json'),
+  ko: () => import('../locales/ko.json'),
+  it: () => import('../locales/it.json'),
+  nl: () => import('../locales/nl.json'),
 };
 
-i18n
+const lazyLocaleBackend: BackendModule = {
+  type: 'backend',
+  init() {
+    // No runtime configuration required
+  },
+  read(language, _namespace, callback) {
+    const baseLang = language.split('-')[0].toLowerCase() as SupportedLanguage;
+    const loader = localeLoaders[baseLang] ?? localeLoaders.en;
+    loader()
+      .then((mod) => callback(null, mod.default))
+      .catch((err) => callback(err as Error, null));
+  },
+};
+
+export const i18nReady = i18n
+  .use(lazyLocaleBackend)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources,
     fallbackLng: 'en',
-    supportedLngs: ['en', 'de', 'fr', 'es', 'ru', 'zh', 'pt', 'pl', 'tr', 'ja', 'ko', 'it', 'nl'],
+    supportedLngs: [...SUPPORTED_LANGUAGES],
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     interpolation: {
       escapeValue: false, // React already escapes values
+    },
+    react: {
+      useSuspense: false,
     },
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],

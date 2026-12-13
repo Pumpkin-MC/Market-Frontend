@@ -1,9 +1,29 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
 
 const SESSION_CACHE_KEY = 'pmk_cached_user';
+const AUTH_SYNC_CHANNEL = 'pmk_auth_sync';
+const AUTH_SYNC_STORAGE_KEY = 'pmk_auth_sync_signal';
+
+// Helper to decode JWT payload safely
+const decodeToken = (token: string) => {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch (e) {
+    console.error('Failed to decode token', e);
+    return null;
+  }
+};
 
 const loadCachedUser = () => {
   try {
@@ -32,6 +52,24 @@ const saveCachedUser = (payload: any) => {
   }
 };
 
+const broadcastAuthSignal = (type: 'login' | 'logout') => {
+  const message = { type, ts: Date.now() };
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel(AUTH_SYNC_CHANNEL);
+      ch.postMessage(message);
+      ch.close();
+    }
+  } catch {
+    // Ignore BroadcastChannel errors
+  }
+  try {
+    localStorage.setItem(AUTH_SYNC_STORAGE_KEY, JSON.stringify(message));
+  } catch {
+    // Ignore storage errors
+  }
+};
+
 const AuthContext = createContext<any>(null);
 export const useAuth = () => useContext(AuthContext);
 
@@ -39,23 +77,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<any>(() => loadCachedUser());
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(false);
-
-  // Helper to decode JWT payload safely
-  const decodeToken = (token: string) => {
-    try {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      }).join(''));
-      return JSON.parse(jsonPayload);
-    } catch (e) {
-      console.error('Failed to decode token', e);
-      return null;
-    }
-  };
-
   const { i18n } = useTranslation();
+  const i18nRef = useRef(i18n);
+  i18nRef.current = i18n;
+
+  const applyPreferredLanguage = useCallback((preferredLanguage?: string | null) => {
+    if (!preferredLanguage) return;
+    const current = (i18nRef.current.resolvedLanguage || i18nRef.current.language || '').split('-')[0];
+    const target = preferredLanguage.split('-')[0];
+    if (target && current !== target) {
+      void i18nRef.current.changeLanguage(preferredLanguage);
+    }
+  }, []);
+
+  const applyTokenPayload = useCallback(
+    (token: string) => {
+      const payload = decodeToken(token);
+      if (payload && typeof payload.exp === 'number' && payload.exp * 1000 > Date.now()) {
+        setUser(payload);
+        saveCachedUser(payload);
+        setAuthError(false);
+        applyPreferredLanguage(payload.preferred_language);
+        return payload;
+      }
+      setUser(null);
+      saveCachedUser(null);
+      return null;
+    },
+    [applyPreferredLanguage]
+  );
 
   const initAuth = useCallback(async () => {
     setLoading(true);
@@ -63,17 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const res = await api.get('/user/me');
       if (res.data?.token) {
-        const payload = decodeToken(res.data.token);
-        if (payload && payload.exp * 1000 > Date.now()) {
-          setUser(payload);
-          saveCachedUser(payload);
-          if (payload.preferred_language && i18n.language !== payload.preferred_language) {
-            i18n.changeLanguage(payload.preferred_language);
-          }
-        } else {
-          setUser(null);
-          saveCachedUser(null);
-        }
+        applyTokenPayload(res.data.token);
       }
     } catch (e: any) {
       const status = e?.response?.status;
@@ -95,24 +135,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.removeItem('token');
       setLoading(false);
     }
-  }, [i18n]);
+  }, [applyTokenPayload]);
 
   useEffect(() => {
-    initAuth();
+    void initAuth();
   }, [initAuth]);
 
-  const login = (token: string) => {
-    // Decode token for client-side state without persisting raw token in localStorage
-    const payload = decodeToken(token);
-    setUser(payload);
-    saveCachedUser(payload);
-    setAuthError(false);
-    if (payload?.preferred_language && i18n.language !== payload.preferred_language) {
-      i18n.changeLanguage(payload.preferred_language);
-    }
-  };
+  const login = useCallback(
+    (token: string) => {
+      // Decode token for client-side state without persisting raw token in localStorage
+      const payload = applyTokenPayload(token);
+      if (payload) {
+        broadcastAuthSignal('login');
+      }
+    },
+    [applyTokenPayload]
+  );
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await api.post('/auth/logout');
     } catch (e) {
@@ -122,22 +162,73 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       saveCachedUser(null);
       setAuthError(false);
       setUser(null);
+      broadcastAuthSignal('logout');
     }
-  };
+  }, []);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       const res = await api.get('/user/me');
       if (res.data?.token) {
-        login(res.data.token);
+        return applyTokenPayload(res.data.token);
       }
-    } catch (e) {
-      console.error('Failed to refresh user', e);
+    } catch (e: any) {
+      const status = e?.response?.status;
+      if (status === 401 || status === 403) {
+        setUser(null);
+        saveCachedUser(null);
+      } else {
+        console.error('Failed to refresh user', e);
+      }
     }
-  };
+    return null;
+  }, [applyTokenPayload]);
+
+  useEffect(() => {
+    const handleSyncType = (type?: string) => {
+      if (type === 'login') {
+        void refreshUser();
+      } else if (type === 'logout') {
+        saveCachedUser(null);
+        setAuthError(false);
+        setUser(null);
+      }
+    };
+
+    let channel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel(AUTH_SYNC_CHANNEL);
+        channel.onmessage = (ev) => handleSyncType(ev.data?.type);
+      }
+    } catch {
+      channel = null;
+    }
+
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key !== AUTH_SYNC_STORAGE_KEY || !ev.newValue) return;
+      try {
+        const parsed = JSON.parse(ev.newValue);
+        handleSyncType(parsed?.type);
+      } catch {
+        // Ignore malformed payloads
+      }
+    };
+
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      channel?.close();
+    };
+  }, [refreshUser]);
+
+  const contextValue = useMemo(
+    () => ({ user, login, logout, loading, authError, refreshUser, retryAuth: initAuth }),
+    [user, login, logout, loading, authError, refreshUser, initAuth]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading, authError, refreshUser, retryAuth: initAuth }}>
+    <AuthContext.Provider value={contextValue}>
       {!loading && children}
     </AuthContext.Provider>
   );

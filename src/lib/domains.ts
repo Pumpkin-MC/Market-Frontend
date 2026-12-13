@@ -3,6 +3,8 @@ import api from './api';
 export type AppSurface = 'accounts' | 'market' | 'servers';
 
 const SSO_REDIRECT_STORAGE_KEY = 'pmk_sso_redirect_to';
+const SSO_REDIRECT_PERSIST_KEY = 'pmk_sso_redirect_to_persisted';
+const SSO_REDIRECT_TTL_MS = 30 * 60 * 1000; // 30 minutes (covers 15-min email verification window across tabs)
 
 const trimTrailingSlash = (url: string): string => url.replace(/\/+$/, '');
 
@@ -112,18 +114,49 @@ export function rememberSsoRedirectTarget(redirectTo: string | null | undefined)
   } catch {
     // Ignore storage quota / privacy mode errors
   }
+  try {
+    localStorage.setItem(
+      SSO_REDIRECT_PERSIST_KEY,
+      JSON.stringify({ url: redirectTo, expiresAt: Date.now() + SSO_REDIRECT_TTL_MS })
+    );
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
 }
 
 export function consumeRememberedSsoRedirectTarget(): string | null {
+  let result: string | null = null;
   try {
     const stored = sessionStorage.getItem(SSO_REDIRECT_STORAGE_KEY);
     if (stored) {
       sessionStorage.removeItem(SSO_REDIRECT_STORAGE_KEY);
+      result = stored;
     }
-    return stored;
   } catch {
-    return null;
+    // Ignore storage errors
   }
+
+  try {
+    const persistedRaw = localStorage.getItem(SSO_REDIRECT_PERSIST_KEY);
+    if (persistedRaw) {
+      localStorage.removeItem(SSO_REDIRECT_PERSIST_KEY);
+      if (!result) {
+        const parsed = JSON.parse(persistedRaw);
+        if (
+          parsed &&
+          typeof parsed.url === 'string' &&
+          typeof parsed.expiresAt === 'number' &&
+          parsed.expiresAt > Date.now()
+        ) {
+          result = parsed.url;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  return result;
 }
 
 export function getServiceLabelFromRedirect(redirectTo: string | null | undefined): string | null {

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Check } from 'lucide-react';
 import api from '../../lib/api';
 import '../../styles/account.css';
@@ -8,42 +8,53 @@ import { useAuth } from '../../app/auth';
 const ConfirmEmailChangePage = () => {
     const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
     const [error, setError] = useState<string | null>(null);
-    const location = useLocation();
+    const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { login } = useAuth();
+    const confirmedTokenRef = useRef<string | null>(null);
+    const token = searchParams.get('token');
 
     useEffect(() => {
+        if (!token) {
+            setStatus('error');
+            setError('No verification token found.');
+            return;
+        }
+
+        if (confirmedTokenRef.current === token) {
+            return;
+        }
+        confirmedTokenRef.current = token;
+
+        let redirectTimer: ReturnType<typeof setTimeout> | null = null;
+
         const verify = async () => {
-            const params = new URLSearchParams(location.search);
-            const token = params.get('token');
-
-            if (!token) {
-                setStatus('error');
-                setError('No verification token found.');
-                return;
-            }
-
             try {
                 const res = await api.post('/user/confirm-email-change', { token });
-                
-                if (res.data.token) {
+
+                if (res.data?.token) {
                     login(res.data.token);
                 }
 
                 setStatus('success');
 
-                setTimeout(() => {
+                redirectTimer = setTimeout(() => {
                     navigate('/settings');
                 }, 3000);
-
             } catch (err: any) {
                 setStatus('error');
                 setError(err.response?.data?.error || 'Verification failed. The link may be invalid or expired.');
             }
         };
 
-        verify();
-    }, [location, navigate, login]);
+        void verify();
+
+        return () => {
+            if (redirectTimer) {
+                clearTimeout(redirectTimer);
+            }
+        };
+    }, [login, navigate, token]);
 
     return (
         <div className="ac-auth">
