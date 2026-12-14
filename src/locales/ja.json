@@ -532,7 +532,8 @@
       "reports_open": "ユーザー通報 ({{count}} 件未対応)",
       "users": "ユーザーとロール",
       "logs": "監査ログ",
-      "analytics": "プラットフォーム分析"
+      "analytics": "プラットフォーム分析",
+      "notifications": "通知"
     },
     "search": {
       "queue": "プラグイン名、開発者、またはIDで審査キューを検索...",
@@ -834,6 +835,38 @@
       "claimed_by": "現在 @{{name}} が審査を担当しています。",
       "suspended_badge": "停止中",
       "suspended_title": "このプラグインはモデレーションにより停止されており、公開ストアから非表示になっています。"
+    },
+    "notifications": {
+      "title": "Developer API-Update Notice",
+      "admin_only": "Admin Only",
+      "subtitle": "Notify owners (and optional studio admin/developer members) of published plugins targeting an older or undetected Pumpkin API version. Uses a locked server-side email template and skips already-notified recipients for the same campaign key.",
+      "campaign_key": "Campaign Key (Idempotency)",
+      "pumpkin_version": "Pumpkin Version",
+      "required_api": "Required API Version",
+      "migration_url": "Migration Guide URL (optional, https://)",
+      "include_team": "Include studio team members with admin or developer roles",
+      "btn_dry_run": "1. Preview Recipients (Dry Run)",
+      "running_preview": "Checking recipients...",
+      "test_email": "Test preview email",
+      "btn_test": "2. Send Test Email",
+      "sending_test": "Sending...",
+      "test_sent_notice": "Preview email sent to {{email}}. Check your inbox before dispatching the campaign.",
+      "nothing_to_send": "All affected developers have already been notified for this campaign key.",
+      "queued_notice": "Campaign \"{{campaign}}\" queued in the background for {{count}} developer(s).",
+      "err_dry_run": "Failed to run recipient preview",
+      "err_test": "Failed to send test email",
+      "err_send": "Failed to launch email campaign",
+      "preview_title": "Dry-Run Preview",
+      "affected_plugins": "Affected Plugins",
+      "pending_recipients": "Pending Recipients",
+      "already_sent": "Already Notified",
+      "col_developer": "Developer",
+      "col_email": "Email",
+      "col_plugins": "Affected Plugins",
+      "no_pending": "No pending recipients match this filter.",
+      "confirm_checkbox": "I have reviewed the preview and want to send emails to {{count}} developer(s).",
+      "btn_send": "3. Send to {{count}} Developer(s)",
+      "sending_campaign": "Queueing campaign..."
     }
   },
   "studio": {

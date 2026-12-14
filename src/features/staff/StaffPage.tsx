@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react';
 import { Link } from 'react-router-dom';
+import ApiNoticePanel from './ApiNoticePanel';
 import {
     AreaChart,
     Area,
@@ -83,7 +84,7 @@ const StaffChartTip = ({ active, payload, label }: any) => {
     );
 };
 
-type StaffTab = 'queue' | 'plugins' | 'servers' | 'reports' | 'users' | 'logs' | 'analytics';
+type StaffTab = 'queue' | 'plugins' | 'servers' | 'reports' | 'users' | 'logs' | 'analytics' | 'notifications';
 type AnalyticsTimeframe = '7d' | '30d' | '365d';
 
 interface ActionModalState {
@@ -946,7 +947,12 @@ const StaffPage = () => {
               ]
             : []),
         ['logs', t('staff.tabs.logs')],
-        ...(isAdmin ? [['analytics', t('staff.tabs.analytics')] as [StaffTab, string]] : []),
+        ...(isAdmin
+            ? [
+                  ['analytics', t('staff.tabs.analytics')] as [StaffTab, string],
+                  ['notifications', t('staff.tabs.notifications', 'Notifications')] as [StaffTab, string],
+              ]
+            : []),
     ];
 
     const renderPluginActions = (p: any) => (
@@ -1268,6 +1274,7 @@ const StaffPage = () => {
                 </div>
             </header>
 
+            {activeTab !== 'notifications' && (
             <div className="row sf-staff-controls">
                 <label className="search">
                     <Search />
@@ -1423,6 +1430,7 @@ const StaffPage = () => {
                     </div>
                 )}
             </div>
+            )}
 
             {!hasSecureAuth && (
                 <div className="notice notice-warning">
@@ -2301,6 +2309,8 @@ const StaffPage = () => {
                         </div>
                     </section>
                 </div>
+            ) : activeTab === 'notifications' && isAdmin ? (
+                <ApiNoticePanel defaultTestEmail={currentUser?.email} />
             ) : (
                 <div className="scroll-x">
                     <table className="ledger">
