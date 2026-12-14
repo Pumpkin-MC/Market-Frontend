@@ -101,7 +101,10 @@
       "copied": "Gekopieerd!",
       "show_all": "Toon alle {{count}} commando's",
       "show_less": "Toon minder"
-    }
+    },
+    "api_outdated_badge": "Pumpkin {{pumpkin}}-compatibiliteit",
+    "api_outdated_desc": "Deze plugin gebruikt Pumpkin API v{{current}}, maar Pumpkin {{pumpkin}} vereist API v{{required}}. Mogelijk laadt deze niet op Pumpkin {{pumpkin}}-servers tot de ontwikkelaar een update publiceert.",
+    "api_unknown_desc": "Deze plugin geeft geen Pumpkin API v{{required}}-doel aan en laadt mogelijk niet op Pumpkin {{pumpkin}}-servers tot er een bijgewerkte build wordt gepubliceerd."
   },
   "profile": {
     "title": "Account & Instellingen",
@@ -953,7 +956,11 @@
       "view_on_store": "Bekijk in winkel",
       "unpublishing": "Offline halen…",
       "confirm_unpublish": "\"{{name}}\" offline halen?\n\nHiermee wordt de plugin verwijderd uit de zoekresultaten en categorieën totdat je deze opnieuw publiceert.",
-      "nav_crashes": "Crashes"
+      "nav_crashes": "Crashes",
+      "api_outdated_badge": "API v{{required}} vereist",
+      "api_outdated_desc": "Pumpkin {{pumpkin}} vereist Pumpkin API v{{required}}. Deze plugin gebruikt momenteel API v{{current}} en laadt niet op Pumpkin {{pumpkin}}-servers tot je een bijgewerkte .wasm-build uploadt.",
+      "api_unknown_desc": "Pumpkin {{pumpkin}} vereist Pumpkin API v{{required}}. Er is geen API v{{required}}-doel gedetecteerd — bouw opnieuw en upload een bijgewerkte .wasm.",
+      "api_outdated_cta": "API v{{required}}-build uploaden"
     },
     "readiness": {
       "badge_publish": "Publiceren",
@@ -1068,7 +1075,10 @@
       "wasm_hint": "Alleen .wasm · max. 5 MB · API-versie automatisch gedetecteerd uit binary",
       "verified_wasm": "Geverifieerd: {{format}}",
       "publish_failed": "Publiceren mislukt",
-      "publishing": "Publiceren…"
+      "publishing": "Publiceren…",
+      "api_outdated_title": "Oudere Pumpkin API gedetecteerd (Pumpkin {{pumpkin}} vereist API v{{required}})",
+      "api_outdated_desc": "Deze .wasm gebruikt API v{{current}}. Servers met Pumpkin {{pumpkin}} vereisen API v{{required}} en weigeren oudere builds.",
+      "api_unknown_desc": "Geen Pumpkin API-versiemetadata gevonden in deze .wasm. Zorg ervoor dat deze is gebouwd tegen Pumpkin API v{{required}} voor Pumpkin {{pumpkin}}."
     },
     "pricing": {
       "title": "Prijzen",

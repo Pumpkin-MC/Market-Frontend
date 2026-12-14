@@ -101,7 +101,10 @@
       "copied": "已复制！",
       "show_all": "展开全部 {{count}} 条指令",
       "show_less": "收起"
-    }
+    },
+    "api_outdated_badge": "Pumpkin {{pumpkin}} 兼容性",
+    "api_outdated_desc": "此插件面向 Pumpkin API v{{current}}，但 Pumpkin {{pumpkin}} 需要 API v{{required}}。在开发者发布更新之前，可能无法在 Pumpkin {{pumpkin}} 服务器上加载。",
+    "api_unknown_desc": "此插件未声明支持 Pumpkin API v{{required}}，在开发者发布更新构建之前，可能无法在 Pumpkin {{pumpkin}} 服务器上加载。"
   },
   "profile": {
     "title": "账户与设置",
@@ -953,7 +956,11 @@
       "view_on_store": "在商店中查看",
       "unpublishing": "正在下架…",
       "confirm_unpublish": "确定要下架“{{name}}”吗？\n\n这会将该插件从市场搜索和分类浏览中移除，直到您再次发布。",
-      "nav_crashes": "崩溃报告"
+      "nav_crashes": "崩溃报告",
+      "api_outdated_badge": "需要 API v{{required}}",
+      "api_outdated_desc": "Pumpkin {{pumpkin}} 需要 Pumpkin API v{{required}}。此插件当前面向 API v{{current}}，在上传更新的 .wasm 构建之前无法在 Pumpkin {{pumpkin}} 服务器上加载。",
+      "api_unknown_desc": "Pumpkin {{pumpkin}} 需要 Pumpkin API v{{required}}。未在此插件中检测到 API v{{required}} 目标 — 请重新构建并上传更新的 .wasm 文件。",
+      "api_outdated_cta": "上传 API v{{required}} 构建"
     },
     "readiness": {
       "badge_publish": "发布",
@@ -1068,7 +1075,10 @@
       "wasm_hint": "仅限 .wasm · 最大 5 MB · 从二进制文件中自动检测 API 版本",
       "verified_wasm": "已验证 {{format}}",
       "publish_failed": "发布失败",
-      "publishing": "正在发布…"
+      "publishing": "正在发布…",
+      "api_outdated_title": "检测到较旧的 Pumpkin API（Pumpkin {{pumpkin}} 需要 API v{{required}}）",
+      "api_outdated_desc": "此 .wasm 面向 API v{{current}}。运行 Pumpkin {{pumpkin}} 的服务器需要 API v{{required}}，并将拒绝旧版本构建。",
+      "api_unknown_desc": "未在此 .wasm 中检测到 Pumpkin API 版本元数据。请确保它已针对 Pumpkin {{pumpkin}} 的 Pumpkin API v{{required}} 构建。"
     },
     "pricing": {
       "title": "价格设置",

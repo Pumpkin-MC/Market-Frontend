@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
     LayoutGrid, Tag, Upload, DollarSign, Trash2,
     BarChart3, Bug, Key, Star, ArrowRightLeft,
-    Rocket, Eye, PowerOff, Check
+    Rocket, Eye, PowerOff, Check, AlertTriangle
 } from 'lucide-react';
 
 import StoreListing from './StoreListing';
@@ -22,6 +22,11 @@ import Crashes from './Crashes';
 import PublishReadinessModal from './PublishReadinessModal';
 import { RejectionReasonsList } from '../../../components/GuidelineRejectionPicker';
 import { getPluginUrl } from '../../../lib/url';
+import {
+    CURRENT_PUMPKIN_VERSION,
+    REQUIRED_PUMPKIN_API_VERSION,
+    isOutdatedPumpkinApi,
+} from '../../../lib/pumpkinApi';
 import '../../../styles/studio.css';
 
 import type { Plugin, PluginCommand } from '../../../types/plugin';
@@ -241,6 +246,49 @@ const ManagePluginPage = () => {
                     )}
                 </div>
             </div>
+
+            {!plugin.is_preorder && isOutdatedPumpkinApi(plugin.api_version) && (
+                <div className="notice notice-warning" role="status">
+                    <span className="sticker sticker-warning">
+                        <AlertTriangle size={14} />{' '}
+                        {t('studio.manage.api_outdated_badge', {
+                            required: REQUIRED_PUMPKIN_API_VERSION,
+                            defaultValue: 'API v{{required}} Required',
+                        })}
+                    </span>
+                    <p className="notice-text">
+                        {plugin.api_version
+                            ? t('studio.manage.api_outdated_desc', {
+                                  current: plugin.api_version,
+                                  pumpkin: CURRENT_PUMPKIN_VERSION,
+                                  required: REQUIRED_PUMPKIN_API_VERSION,
+                                  defaultValue:
+                                      'Pumpkin {{pumpkin}} requires Pumpkin API v{{required}}. This plugin currently targets API v{{current}} and will not load on Pumpkin {{pumpkin}} servers until you upload an updated .wasm build.',
+                              })
+                            : t('studio.manage.api_unknown_desc', {
+                                  pumpkin: CURRENT_PUMPKIN_VERSION,
+                                  required: REQUIRED_PUMPKIN_API_VERSION,
+                                  defaultValue:
+                                      'Pumpkin {{pumpkin}} requires Pumpkin API v{{required}}. No API v{{required}} target was detected in this plugin — please rebuild and upload an updated .wasm binary.',
+                              })}
+                    </p>
+                    {can('publish_releases') && activeTab !== 'update' && (
+                        <div className="row">
+                            <button
+                                type="button"
+                                className="button button-primary button-sm"
+                                onClick={() => setActiveTab('update')}
+                            >
+                                <Upload />
+                                {t('studio.manage.api_outdated_cta', {
+                                    required: REQUIRED_PUMPKIN_API_VERSION,
+                                    defaultValue: 'Upload API v{{required}} Build',
+                                })}
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div className="tabs st-mp-tabs" role="tablist">
                 {navItems.map(({ key, labelKey, icon: Icon }) => (

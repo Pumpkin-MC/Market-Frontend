@@ -10,6 +10,11 @@ import SEO from '../../components/SEO';
 import { PluginVideoPlayer } from './PluginVideoPlayer';
 import { GuidelineRejectionPicker, RejectionReasonsList } from '../../components/GuidelineRejectionPicker';
 import { serializeRejectionReason } from '../../lib/guidelines';
+import {
+  CURRENT_PUMPKIN_VERSION,
+  REQUIRED_PUMPKIN_API_VERSION,
+  isOutdatedPumpkinApi,
+} from '../../lib/pumpkinApi';
 import { Sparkles, History, ChevronRight, ChevronLeft, Star, Check, Trash2, Flag, MessageSquare, Copy, Key, ChevronDown, ChevronUp, Package, Play, X, ShieldCheck, AlertTriangle, Lock, Cpu, Globe, HardDrive, Terminal, Fingerprint } from 'lucide-react';
 import type { PluginDetail, PluginCommand } from '../../types/plugin';
 import '../../styles/plugin.css';
@@ -1025,7 +1030,12 @@ const PluginPage = () => {
         <span aria-current="page">{plugin.name}</span>
       </nav>
 
-      {(isDraft || isUnderReview || isRejected || isSuspended || showPaymentSuccess || plugin.is_preorder || plugin.is_early_access) && (
+      {(() => {
+        const isOutdatedApi = !plugin.is_preorder && isOutdatedPumpkinApi(plugin.api_version);
+        if (!(isDraft || isUnderReview || isRejected || isSuspended || showPaymentSuccess || plugin.is_preorder || plugin.is_early_access || isOutdatedApi)) {
+          return null;
+        }
+        return (
         <div className="pd-notices">
           {isDraft && (
             <div className="notice notice-warning" role="status">
@@ -1184,8 +1194,33 @@ const PluginPage = () => {
               </p>
             </div>
           )}
+
+          {isOutdatedApi && (
+            <div className="notice notice-warning" role="status">
+              <span className="sticker sticker-warning">
+                <AlertTriangle /> {t('plugin.api_outdated_badge', { pumpkin: CURRENT_PUMPKIN_VERSION, defaultValue: 'Pumpkin {{pumpkin}} Compatibility' })}
+              </span>
+              <p className="notice-text">
+                {plugin.api_version
+                  ? t('plugin.api_outdated_desc', {
+                      current: plugin.api_version,
+                      pumpkin: CURRENT_PUMPKIN_VERSION,
+                      required: REQUIRED_PUMPKIN_API_VERSION,
+                      defaultValue:
+                        'This plugin targets Pumpkin API v{{current}}, but Pumpkin {{pumpkin}} requires API v{{required}}. It may not load on Pumpkin {{pumpkin}} servers until the developer publishes an update.',
+                    })
+                  : t('plugin.api_unknown_desc', {
+                      pumpkin: CURRENT_PUMPKIN_VERSION,
+                      required: REQUIRED_PUMPKIN_API_VERSION,
+                      defaultValue:
+                        'This plugin does not declare a Pumpkin API v{{required}} target and may not load on Pumpkin {{pumpkin}} servers until the developer publishes an updated build.',
+                    })}
+              </p>
+            </div>
+          )}
         </div>
-      )}
+        );
+      })()}
 
       <div className="pd-layout">
         <div className="pd-main">

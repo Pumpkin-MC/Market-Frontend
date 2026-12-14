@@ -101,7 +101,10 @@
       "copied": "コピーしました！",
       "show_all": "全 {{count}} 件のコマンドを表示",
       "show_less": "折りたたむ"
-    }
+    },
+    "api_outdated_badge": "Pumpkin {{pumpkin}} 互換性",
+    "api_outdated_desc": "このプラグインは Pumpkin API v{{current}} 向けですが、Pumpkin {{pumpkin}} には API v{{required}} が必要です。開発者が更新を公開するまで Pumpkin {{pumpkin}} サーバーで読み込めない場合があります。",
+    "api_unknown_desc": "このプラグインは Pumpkin API v{{required}} 対応を宣言しておらず、更新ビルドが公開されるまで Pumpkin {{pumpkin}} サーバーで読み込めない場合があります。"
   },
   "profile": {
     "title": "アカウント設定",
@@ -953,7 +956,11 @@
       "view_on_store": "ストアで表示",
       "unpublishing": "非公開化中…",
       "confirm_unpublish": "「{{name}}」を非公開にしますか？\n\n再度公開するまで、マーケットプレイスの検索およびカテゴリー一覧から非表示になります。",
-      "nav_crashes": "クラッシュ"
+      "nav_crashes": "クラッシュ",
+      "api_outdated_badge": "API v{{required}} が必要",
+      "api_outdated_desc": "Pumpkin {{pumpkin}} には Pumpkin API v{{required}} が必要です。このプラグインは現在 API v{{current}} 向けのため、更新された .wasm ビルドをアップロードするまで Pumpkin {{pumpkin}} サーバーで読み込めません。",
+      "api_unknown_desc": "Pumpkin {{pumpkin}} には Pumpkin API v{{required}} が必要です。API v{{required}} ターゲットが検出されなかったため、再ビルドして更新された .wasm をアップロードしてください。",
+      "api_outdated_cta": "API v{{required}} ビルドをアップロード"
     },
     "readiness": {
       "badge_publish": "公開",
@@ -1068,7 +1075,10 @@
       "wasm_hint": ".wasmのみ · 最大 5 MB · APIバージョンはバイナリから自動検出されます",
       "verified_wasm": "検証済み: {{format}}",
       "publish_failed": "公開に失敗しました",
-      "publishing": "公開中…"
+      "publishing": "公開中…",
+      "api_outdated_title": "古い Pumpkin API が検出されました（Pumpkin {{pumpkin}} には API v{{required}} が必要）",
+      "api_outdated_desc": "この .wasm は API v{{current}} 向けです。Pumpkin {{pumpkin}} サーバーは API v{{required}} を必要とし、古いビルドは拒否されます。",
+      "api_unknown_desc": "この .wasm から Pumpkin API バージョン情報が検出されませんでした。Pumpkin {{pumpkin}} 向けに Pumpkin API v{{required}} でビルドされているか確認してください。"
     },
     "pricing": {
       "title": "価格設定",

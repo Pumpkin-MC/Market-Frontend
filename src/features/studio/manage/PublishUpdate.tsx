@@ -6,6 +6,11 @@ import api from '../../../lib/api';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
 import { validateWasmFile } from '../../../lib/fileValidation';
+import {
+    CURRENT_PUMPKIN_VERSION,
+    REQUIRED_PUMPKIN_API_VERSION,
+    isOutdatedPumpkinApi,
+} from '../../../lib/pumpkinApi';
 
 type Props = { plugin: PluginData; onSaved: () => void };
 
@@ -261,18 +266,51 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                     )}
 
                     {wasmFile && !wasmValidationErr && (
-                        <div className="st-file">
-                            <span className="mark-box mark-box-success"><CheckCircle /></span>
-                            <strong className="st-file-name">{wasmFile.name}</strong>
-                            <span className="tag tag-success">{t('studio.update.verified_wasm', { format: wasmFormatInfo || '.wasm' })}</span>
-                            {detectedApiVersion && (
-                                <span className="tag tag-pumpkin">
-                                    Pumpkin API v{detectedApiVersion}
-                                </span>
+                        <>
+                            <div className="st-file">
+                                <span className="mark-box mark-box-success"><CheckCircle /></span>
+                                <strong className="st-file-name">{wasmFile.name}</strong>
+                                <span className="tag tag-success">{t('studio.update.verified_wasm', { format: wasmFormatInfo || '.wasm' })}</span>
+                                {detectedApiVersion && (
+                                    <span className="tag tag-pumpkin">
+                                        Pumpkin API v{detectedApiVersion}
+                                    </span>
+                                )}
+                                <span className="spacer" />
+                                <span className="mono small">{(wasmFile.size / 1024).toFixed(1)} KB</span>
+                            </div>
+
+                            {isOutdatedPumpkinApi(detectedApiVersion) && (
+                                <div className="notice notice-warning" role="status">
+                                    <span className="mark-box mark-box-warning"><AlertTriangle /></span>
+                                    <p className="notice-text">
+                                        <strong>
+                                            {t('studio.update.api_outdated_title', {
+                                                pumpkin: CURRENT_PUMPKIN_VERSION,
+                                                required: REQUIRED_PUMPKIN_API_VERSION,
+                                                defaultValue: 'Older Pumpkin API detected (Pumpkin {{pumpkin}} requires API v{{required}})',
+                                            })}
+                                        </strong>
+                                        <span className="ledger-sub">
+                                            {detectedApiVersion
+                                                ? t('studio.update.api_outdated_desc', {
+                                                      current: detectedApiVersion,
+                                                      pumpkin: CURRENT_PUMPKIN_VERSION,
+                                                      required: REQUIRED_PUMPKIN_API_VERSION,
+                                                      defaultValue:
+                                                          'This .wasm targets API v{{current}}. Servers running Pumpkin {{pumpkin}} require API v{{required}} and will reject older builds.',
+                                                  })
+                                                : t('studio.update.api_unknown_desc', {
+                                                      pumpkin: CURRENT_PUMPKIN_VERSION,
+                                                      required: REQUIRED_PUMPKIN_API_VERSION,
+                                                      defaultValue:
+                                                          'No Pumpkin API version metadata was detected in this .wasm. Make sure it was built against Pumpkin API v{{required}} for Pumpkin {{pumpkin}}.',
+                                                  })}
+                                        </span>
+                                    </p>
+                                </div>
                             )}
-                            <span className="spacer" />
-                            <span className="mono small">{(wasmFile.size / 1024).toFixed(1)} KB</span>
-                        </div>
+                        </>
                     )}
                 </div>
             </section>

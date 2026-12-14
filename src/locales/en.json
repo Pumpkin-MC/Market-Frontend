@@ -101,7 +101,10 @@
       "copied": "Copied!",
       "show_all": "Show all {{count}} commands",
       "show_less": "Show less"
-    }
+    },
+    "api_outdated_badge": "Pumpkin {{pumpkin}} Compatibility",
+    "api_outdated_desc": "This plugin targets Pumpkin API v{{current}}, but Pumpkin {{pumpkin}} requires API v{{required}}. It may not load on Pumpkin {{pumpkin}} servers until the developer publishes an update.",
+    "api_unknown_desc": "This plugin does not declare a Pumpkin API v{{required}} target and may not load on Pumpkin {{pumpkin}} servers until the developer publishes an updated build."
   },
   "profile": {
     "title": "Account & Settings",
@@ -953,7 +956,11 @@
       "submit_review": "Submit for Review",
       "view_on_store": "View on Store",
       "unpublishing": "Unpublishing…",
-      "confirm_unpublish": "Take \"{{name}}\" offline?\n\nThis will remove the plugin from marketplace search and category browsing until you publish it again."
+      "confirm_unpublish": "Take \"{{name}}\" offline?\n\nThis will remove the plugin from marketplace search and category browsing until you publish it again.",
+      "api_outdated_badge": "API v{{required}} Required",
+      "api_outdated_desc": "Pumpkin {{pumpkin}} requires Pumpkin API v{{required}}. This plugin currently targets API v{{current}} and will not load on Pumpkin {{pumpkin}} servers until you upload an updated .wasm build.",
+      "api_unknown_desc": "Pumpkin {{pumpkin}} requires Pumpkin API v{{required}}. No API v{{required}} target was detected in this plugin — please rebuild and upload an updated .wasm binary.",
+      "api_outdated_cta": "Upload API v{{required}} Build"
     },
     "readiness": {
       "badge_publish": "Publish",
@@ -1068,7 +1075,10 @@
       "wasm_hint": ".wasm only · max 5 MB · API version auto-detected from binary",
       "verified_wasm": "Verified {{format}}",
       "publish_failed": "Publish Failed",
-      "publishing": "Publishing…"
+      "publishing": "Publishing…",
+      "api_outdated_title": "Older Pumpkin API detected (Pumpkin {{pumpkin}} requires API v{{required}})",
+      "api_outdated_desc": "This .wasm targets API v{{current}}. Servers running Pumpkin {{pumpkin}} require API v{{required}} and will reject older builds.",
+      "api_unknown_desc": "No Pumpkin API version metadata was detected in this .wasm. Make sure it was built against Pumpkin API v{{required}} for Pumpkin {{pumpkin}}."
     },
     "pricing": {
       "title": "Pricing",

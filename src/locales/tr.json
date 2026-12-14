@@ -101,7 +101,10 @@
       "copied": "Kopyalandı!",
       "show_all": "Tüm {{count}} komutu göster",
       "show_less": "Daha az göster"
-    }
+    },
+    "api_outdated_badge": "Pumpkin {{pumpkin}} Uyumluluğu",
+    "api_outdated_desc": "Bu eklenti Pumpkin API v{{current}} sürümünü hedefliyor, ancak Pumpkin {{pumpkin}} için API v{{required}} gerekiyor. Geliştirici güncelleme yayınlayana kadar Pumpkin {{pumpkin}} sunucularında yüklenmeyebilir.",
+    "api_unknown_desc": "Bu eklenti Pumpkin API v{{required}} hedefi bildirmiyor ve güncel bir derleme yayınlanana kadar Pumpkin {{pumpkin}} sunucularında yüklenmeyebilir."
   },
   "profile": {
     "title": "Hesap ve Ayarlar",
@@ -953,7 +956,11 @@
       "view_on_store": "Mağazada Görüntüle",
       "unpublishing": "Yayından kaldırılıyor…",
       "confirm_unpublish": "\"{{name}}\" yayından kaldırılsın mı?\n\nBu işlem, siz tekrar yayınlayana kadar eklentiyi pazar yeri aramalarından ve kategori listelerinden kaldıracaktır.",
-      "nav_crashes": "Çökmeler"
+      "nav_crashes": "Çökmeler",
+      "api_outdated_badge": "API v{{required}} Gerekli",
+      "api_outdated_desc": "Pumpkin {{pumpkin}}, Pumpkin API v{{required}} gerektirir. Bu eklenti şu anda API v{{current}} hedefliyor ve güncel bir .wasm derlemesi yükleyene kadar Pumpkin {{pumpkin}} sunucularında çalışmayacaktır.",
+      "api_unknown_desc": "Pumpkin {{pumpkin}}, Pumpkin API v{{required}} gerektirir. Bu eklentide API v{{required}} hedefi algılanmadı — lütfen yeniden derleyip güncel bir .wasm yükleyin.",
+      "api_outdated_cta": "API v{{required}} Derlemesi Yükle"
     },
     "readiness": {
       "badge_publish": "Yayınla",
@@ -1068,7 +1075,10 @@
       "wasm_hint": "Yalnızca .wasm · maks. 5 MB · API sürümü ikili dosyadan otomatik algılanır",
       "verified_wasm": "Doğrulandı: {{format}}",
       "publish_failed": "Yayınlama Başarısız",
-      "publishing": "Yayınlanıyor…"
+      "publishing": "Yayınlanıyor…",
+      "api_outdated_title": "Eski Pumpkin API algılandı (Pumpkin {{pumpkin}} için API v{{required}} gerekli)",
+      "api_outdated_desc": "Bu .wasm dosyası API v{{current}} hedefliyor. Pumpkin {{pumpkin}} sunucuları API v{{required}} gerektirir ve eski derlemeleri reddeder.",
+      "api_unknown_desc": "Bu .wasm dosyasında Pumpkin API sürüm meta verisi algılanmadı. Pumpkin {{pumpkin}} için Pumpkin API v{{required}} ile derlendiğinden emin olun."
     },
     "pricing": {
       "title": "Fiyatlandırma",

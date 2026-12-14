@@ -101,7 +101,10 @@
       "copied": "Скопировано!",
       "show_all": "Показать все команды ({{count}})",
       "show_less": "Свернуть"
-    }
+    },
+    "api_outdated_badge": "Совместимость с Pumpkin {{pumpkin}}",
+    "api_outdated_desc": "Этот плагин собран под Pumpkin API v{{current}}, но Pumpkin {{pumpkin}} требует API v{{required}}. Он может не загрузиться на серверах Pumpkin {{pumpkin}}, пока разработчик не выпустит обновление.",
+    "api_unknown_desc": "Этот плагин не указывает целевую версию Pumpkin API v{{required}} и может не загрузиться на серверах Pumpkin {{pumpkin}} до выхода обновлённой сборки."
   },
   "profile": {
     "title": "Аккаунт и настройки",
@@ -953,7 +956,11 @@
       "view_on_store": "Открыть в магазине",
       "unpublishing": "Снятие с публикации…",
       "confirm_unpublish": "Снять «{{name}}» с публикации?\n\nПлагин будет скрыт из поиска и категорий магазина, пока вы снова его не опубликуете.",
-      "nav_crashes": "Сбои"
+      "nav_crashes": "Сбои",
+      "api_outdated_badge": "Требуется API v{{required}}",
+      "api_outdated_desc": "Pumpkin {{pumpkin}} требует Pumpkin API v{{required}}. Этот плагин сейчас использует API v{{current}} и не загрузится на серверах Pumpkin {{pumpkin}}, пока вы не загрузите обновлённый .wasm-файл.",
+      "api_unknown_desc": "Pumpkin {{pumpkin}} требует Pumpkin API v{{required}}. В этом плагине не обнаружена цель API v{{required}} — пересоберите и загрузите обновлённый .wasm.",
+      "api_outdated_cta": "Загрузить сборку API v{{required}}"
     },
     "readiness": {
       "badge_publish": "Публикация",
@@ -1068,7 +1075,10 @@
       "wasm_hint": "только .wasm · макс. 5 МБ · версия API определяется автоматически из бинарного файла",
       "verified_wasm": "Проверено: {{format}}",
       "publish_failed": "Ошибка публикации",
-      "publishing": "Публикация…"
+      "publishing": "Публикация…",
+      "api_outdated_title": "Обнаружена устаревшая Pumpkin API (для Pumpkin {{pumpkin}} требуется API v{{required}})",
+      "api_outdated_desc": "Этот .wasm собран под API v{{current}}. Серверы на Pumpkin {{pumpkin}} требуют API v{{required}} и отклонят старые сборки.",
+      "api_unknown_desc": "В этом .wasm не найдены метаданные версии Pumpkin API. Убедитесь, что он собран с Pumpkin API v{{required}} для Pumpkin {{pumpkin}}."
     },
     "pricing": {
       "title": "Цена",
