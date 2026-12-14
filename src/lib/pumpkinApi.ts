@@ -18,7 +18,7 @@ export function parseSemverTuple(raw?: string | null): [number, number, number] 
 }
 
 /**
- * Returns true when a plugin's detected API version is missing, unparseable,
+ * Returns true when a plugin's detected API version is missing, unparsable,
  * or older than the currently required Pumpkin API version.
  */
 export function isOutdatedPumpkinApi(
