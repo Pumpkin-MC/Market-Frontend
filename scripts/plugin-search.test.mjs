@@ -11,7 +11,7 @@ import {
 test('the API filter uses the exact patch version expected by the market', () => {
   expect(apiVersionFilter('v0.2')).toBe('0.2.0');
   expect(apiVersionFilter('0.2.1')).toBe('0.2.1');
-  expect(apiVersionFilter(' V1.0.0+42 ')).toBe('1.0.0+42');
+  expect(apiVersionFilter(' V1.0.0 ')).toBe('1.0.0');
   expect(apiVersionFilter(null)).toBe('');
   expect(apiVersionFilter('unknown')).toBe('');
 });
@@ -47,14 +47,14 @@ test('prereleases are ignored in direct links and API version options', () => {
   expect(collectApiVersions(['0.2.1'], plugins)).toEqual(['0.2.1']);
 });
 
-test('release build metadata survives filtering and sharing', () => {
-  const tags = ['0.3+42', '0.3.0+build-42'];
-  const versions = collectApiVersions([], tags.map(api_version => ({ api_version })));
+test('API versions with build metadata are ignored in direct links and filter options', () => {
+  const tags = ['0.3+42', '0.3.0+42', 'v0.3.0+build-42', ' V1.0.0+build.42 '];
   for (const tag of tags) {
-    expect(versions).toContain(tag);
-    const search = updatePluginSearch(new URLSearchParams(), { api_version: tag });
-    expect(apiVersionFilter(new URLSearchParams(search.toString()).get('api_version'))).toBe(tag);
+    const search = new URLSearchParams({ api_version: tag });
+    expect(apiVersionFilter(new URLSearchParams(search.toString()).get('api_version'))).toBe('');
   }
+  const plugins = tags.map(api_version => ({ api_version }));
+  expect(collectApiVersions([], plugins)).toEqual([]);
 });
 
 test('the search bar keeps filters on every matching route and ignores other pages', () => {

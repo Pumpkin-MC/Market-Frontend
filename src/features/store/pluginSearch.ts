@@ -24,11 +24,11 @@ export function priceInCents(value: string) {
   return Number.isSafeInteger(cents) ? cents : undefined;
 }
 
-// Expand bare shorthand links and keep build metadata on release versions.
+// Only accept numeric releases. Expand shorthand links to the exact patch version.
 export function apiVersionFilter(value?: string | null) {
   const version = value?.trim().replace(/^v/i, '') ?? '';
   if (/^\d+\.\d+$/.test(version)) return `${version}.0`;
-  return /^\d+\.\d+(?:\.\d+)?(?:\+[\w.-]+)?$/.test(version) ? version : '';
+  return /^\d+\.\d+\.\d+$/.test(version) ? version : '';
 }
 
 // Include published versions even when the first page or current query omits them.
