@@ -30,11 +30,32 @@ export interface PluginTelemetry {
 export interface DevMapItem {
   country: string;
   countryName: string;
-  servers: number;
-  players: number;
-  visitors: number;
-  freeDownloads: number;
-  buyers: number;
+  servers: number | null;
+  players: number | null;
+  visitors: number | null;
+  freeDownloads: number | null;
+  buyers: number | null;
+}
+
+const readCount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+export function readAudienceRows(data: unknown): DevMapItem[] {
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter(row => typeof row?.country === 'string')
+    .map(row => ({
+      country: row.country,
+      countryName: typeof row.countryName === 'string' ? row.countryName : row.country,
+      servers: readCount(row.servers),
+      players: readCount(row.players),
+      visitors: readCount(row.visitors),
+      freeDownloads: readCount(row.freeDownloads),
+      buyers: readCount(row.buyers),
+    }));
+}
+
+export function formatAudienceCount(value: number | null, language: string) {
+  return value?.toLocaleString(language) ?? '—';
 }
 
 export const useAnalytics = (pluginId?: number) => {
@@ -59,7 +80,7 @@ export const useAnalytics = (pluginId?: number) => {
       setTimeSeries(Array.isArray(res.data.timeSeries) ? res.data.timeSeries : []);
       setRatingSummary(res.data.ratingSummary || null);
       setReferrers(Array.isArray(res.data.referrers) ? res.data.referrers : []);
-      setMapData(Array.isArray(res.data.mapData) ? res.data.mapData : []);
+      setMapData(readAudienceRows(res.data.mapData));
       setTelemetry(res.data.telemetry || null);
       setBreakdowns(Array.isArray(res.data.breakdowns) ? res.data.breakdowns : []);
     } catch (error) {

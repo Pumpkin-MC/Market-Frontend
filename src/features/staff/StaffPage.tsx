@@ -41,6 +41,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import api from '../../lib/api';
 import { categoryLabel } from '../../lib/categories';
+import { createPluginMatcher } from '../../lib/pluginListSearch';
 import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
 import { SERVER_TAG_MAP } from '../servers/constants';
 import { useAuth } from '../../app/auth';
@@ -648,25 +649,17 @@ const StaffPage = () => {
             u.id.toString().includes(searchQuery)
     );
 
-    const matchesPluginSearch = (p: any, q: string, language: string) => {
-        if (!q) return true;
-        return (
-            p.name?.toLocaleLowerCase(language).includes(q) ||
-            p.dev_name?.toLocaleLowerCase(language).includes(q) ||
-            (p.public_id && p.public_id.toLocaleLowerCase(language).includes(q)) ||
-            (p.category && p.category.toLocaleLowerCase(language).includes(q)) ||
-            categoryLabel(p.category).toLocaleLowerCase(language).includes(q) ||
-            p.id.toString().includes(q)
-        );
-    };
+    const matchesPluginSearch = useMemo(
+        () => createPluginMatcher(searchQuery, i18n.language, categoryLabel),
+        [searchQuery, i18n.language],
+    );
 
     // Dedicated Review Queue list (separated from All Plugins catalog)
     const queuePlugins = useMemo(() => {
-        const q = searchQuery.toLocaleLowerCase(i18n.language).trim();
         return plugins
             .filter(p => {
                 if (p.deleted_at) return false;
-                if (!matchesPluginSearch(p, q, i18n.language)) return false;
+                if (!matchesPluginSearch(p)) return false;
                 if (queueFilter === 'under_review') return p.status === 'under_review';
                 if (queueFilter === 'unclaimed') return p.status === 'under_review' && !p.claimed_by_id;
                 if (queueFilter === 'claimed_by_me') return p.status === 'under_review' && p.claimed_by_id === currentUser?.id;
@@ -678,14 +671,13 @@ const StaffPage = () => {
                 if (a.status !== 'under_review' && b.status === 'under_review') return 1;
                 return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
             });
-    }, [plugins, searchQuery, queueFilter, currentUser?.id, i18n.language]);
+    }, [plugins, matchesPluginSearch, queueFilter, currentUser?.id]);
 
     // Dedicated All Plugins catalog list
     const filteredPlugins = useMemo(() => {
-        const q = searchQuery.toLocaleLowerCase(i18n.language).trim();
         return plugins
             .filter(p => {
-                if (!matchesPluginSearch(p, q, i18n.language)) return false;
+                if (!matchesPluginSearch(p)) return false;
                 if (pluginStatusFilter === 'deleted') return Boolean(p.deleted_at);
                 if (p.deleted_at) return false;
                 if (pluginStatusFilter === 'all') return true;
@@ -707,7 +699,7 @@ const StaffPage = () => {
                 }
                 return 0;
             });
-    }, [plugins, searchQuery, pluginStatusFilter, pluginSortBy, i18n.language]);
+    }, [plugins, matchesPluginSearch, pluginStatusFilter, pluginSortBy, i18n.language]);
 
     const filteredReports = reports.filter(r => {
         const q = searchQuery.toLowerCase();
@@ -788,9 +780,8 @@ const StaffPage = () => {
                 .sort((a, b) => new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime())
                 .slice(0, 25);
 
-        const q = searchQuery.toLocaleLowerCase(i18n.language).trim();
         return rawList.filter(p => {
-            if (!matchesPluginSearch(p, q, i18n.language)) return false;
+            if (!matchesPluginSearch(p)) return false;
             const createdMs = p.created_at ? new Date(p.created_at).getTime() : 0;
             const updatedMs = p.updated_at ? new Date(p.updated_at).getTime() : createdMs;
             const isUpdate = (p.versions_count || 1) > 1 || updatedMs - createdMs > 5 * 60 * 1000;
@@ -798,7 +789,7 @@ const StaffPage = () => {
             if (recentActivityFilter === 'uploads') return !isUpdate;
             return true;
         });
-    }, [adminAnalytics, plugins, searchQuery, recentActivityFilter, i18n.language]);
+    }, [adminAnalytics, plugins, matchesPluginSearch, recentActivityFilter]);
 
     const status = (deletedAt?: string) =>
         deletedAt ? (

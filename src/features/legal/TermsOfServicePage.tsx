@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import LegalDoc from './LegalDoc';
+import LegalDoc, { LegalLoadError } from './LegalDoc';
+import { readLegalSections } from './sections';
 import SEO from '../../components/SEO';
 import { useTranslation } from 'react-i18next';
 
 const TermsOfServicePage = () => {
   const { t } = useTranslation();
   const { t: text } = useTranslation('legal', { useSuspense: true });
-  const sections = Object.entries(text('terms.sections', { returnObjects: true }))
-    .map(([id, section]) => ({ id, ...section }));
+  const sections = readLegalSections(text('terms.sections', { returnObjects: true }));
+  if (!sections) return <LegalLoadError />;
 
   return (
     <>

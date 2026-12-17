@@ -12,6 +12,20 @@ interface LegalDocProps {
   footer?: ReactNode;
 }
 
+export const LegalLoadError = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="page sect">
+      <div className="blank" role="alert">
+        <p className="h2">{t('sharedUi.document_unavailable')}</p>
+        <button type="button" className="button" onClick={() => window.location.reload()}>
+          {t('storeUi.retry')}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const LegalDoc = ({ kicker, title, lede, updated, toc, children, footer }: LegalDocProps) => {
   const { t } = useTranslation();
   const [active, setActive] = useState<string | null>(null);

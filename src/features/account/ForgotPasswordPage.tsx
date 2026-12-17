@@ -1,4 +1,5 @@
 import SEO from '../../components/SEO';
+import { formErrorText, type FormError } from './formError';
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,8 +11,8 @@ import '../../styles/account.css';
 const ForgotPasswordPage = () => {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [error, setError] = useState<FormError | null>(null);
+  const [resetSent, setResetSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailValid, setEmailValid] = useState<boolean | null>(null);
@@ -42,13 +43,13 @@ const ForgotPasswordPage = () => {
     setEmailValid(isEmailValid);
 
     if (!isEmailValid) {
-      setError(t('accountUi.invalid_email'));
+      setError({ key: 'accountUi.invalid_email' });
       return;
     }
 
     setIsSubmitting(true);
-    setError('');
-    setMessage('');
+    setError(null);
+    setResetSent(false);
 
     let currentToken = captchaToken;
     if (!currentToken && turnstileRef.current) {
@@ -65,16 +66,16 @@ const ForgotPasswordPage = () => {
     }
 
     if (!currentToken) {
-      setError(t('accountUi.captcha_required'));
+      setError({ key: 'accountUi.captcha_required' });
       setIsSubmitting(false);
       return;
     }
 
     try {
       await api.post('/auth/forgot-password', { email, captchaToken: currentToken });
-      setMessage(t('accountUi.reset_sent'));
+      setResetSent(true);
     } catch (err: any) {
-      setError(err.response?.data?.error || t('common.error'));
+      setError({ key: 'common.error', detail: err.response?.data?.error });
       if (turnstileRef.current) {
         try {
           turnstileRef.current.reset();
@@ -104,13 +105,13 @@ const ForgotPasswordPage = () => {
           {error && (
             <div className="notice notice-danger ac-alert" role="alert">
               <span className="mark-box mark-box-danger"><AlertCircle /></span>
-              <p className="notice-text">{error}</p>
+              <p className="notice-text">{formErrorText(error, t)}</p>
             </div>
           )}
-          {message && (
+          {resetSent && (
             <div className="notice notice-success ac-alert" role="status">
               <span className="mark-box mark-box-success"><Check /></span>
-              <p className="notice-text">{message}</p>
+              <p className="notice-text">{t('accountUi.reset_sent')}</p>
             </div>
           )}
 

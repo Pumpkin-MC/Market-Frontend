@@ -5,7 +5,7 @@ import { ComposableMap, Geographies, Geography } from "@vnedyalk0v/react19-simpl
 import { Server, Users, Globe, Activity } from 'lucide-react';
 import { getCode } from 'country-list';
 import { regionName } from '../../lib/regions';
-import { useAnalytics } from './useAnalytics';
+import { formatAudienceCount, useAnalytics } from './useAnalytics';
 import '../../styles/studio.css';
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
@@ -94,7 +94,7 @@ const AudiencePage = () => {
                 {({ geographies }) =>
                   geographies.map((geo) => {
                     const countryCode = geo.properties?.ISO_A2 || geo.properties?.iso_a2 || geo.properties?.IS_A2 || getCode(geo.properties?.name || '');
-                    const d: any = mapData.find((s: any) => s.country?.toUpperCase() === countryCode?.toUpperCase());
+                    const d = mapData.find(s => s.country.toUpperCase() === countryCode?.toUpperCase());
                     const val = d ? (d[mapFilter === 'free_downloads' ? 'freeDownloads' : mapFilter] || 0) : 0;
 
                     return (
@@ -148,10 +148,10 @@ const AudiencePage = () => {
                     {mapData.slice(0, 10).map((row, idx) => (
                       <tr key={idx}>
                         <td><strong>{regionName(row, i18n.language)}</strong> <span className="muted mono">({row.country})</span></td>
-                        <td className="end"><strong className="pumpkin">{row.servers.toLocaleString(i18n.language)}</strong></td>
-                        <td className="end">{row.players.toLocaleString(i18n.language)}</td>
-                        <td className="end muted">{row.visitors.toLocaleString(i18n.language)}</td>
-                        <td className="end muted">{row.freeDownloads.toLocaleString(i18n.language)}</td>
+                        <td className="end"><strong className="pumpkin">{formatAudienceCount(row.servers, i18n.language)}</strong></td>
+                        <td className="end">{formatAudienceCount(row.players, i18n.language)}</td>
+                        <td className="end muted">{formatAudienceCount(row.visitors, i18n.language)}</td>
+                        <td className="end muted">{formatAudienceCount(row.freeDownloads, i18n.language)}</td>
                       </tr>
                     ))}
                   </tbody>

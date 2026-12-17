@@ -5,6 +5,7 @@ import { useAnalytics } from './useAnalytics';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Settings, Plus, ExternalLink, Search, BarChart2, Package, CheckCircle, X, AlertTriangle, Check } from 'lucide-react';
 import { categoryLabel, categoryOptions } from '../../lib/categories';
+import { createPluginMatcher } from '../../lib/pluginListSearch';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
 import DeveloperOnboardingModal from './DeveloperOnboardingModal';
@@ -212,21 +213,15 @@ const PluginsPage = () => {
     }, [plugins]);
 
     const filteredPlugins = useMemo(() => {
-        const term = searchTerm.trim().toLocaleLowerCase(i18n.language);
+        const matchesSearch = createPluginMatcher(searchTerm, i18n.language, categoryLabel);
         return plugins.filter((p: any) => {
-            const matchesSearch = !term ||
-                p.name?.toLocaleLowerCase(i18n.language).includes(term) ||
-                p.category?.toLocaleLowerCase(i18n.language).includes(term) ||
-                categoryLabel(p.category).toLocaleLowerCase(i18n.language).includes(term) ||
-                String(p.id).includes(term);
-
             const type = (p.pluginType || 'free').toLowerCase();
             const matchesType = filterType === 'all' ||
                 (filterType === 'paid' && type === 'paid') ||
                 (filterType === 'free' && type === 'free') ||
                 (filterType === 'early_access' && p.isEarlyAccess);
 
-            return matchesSearch && matchesType;
+            return matchesSearch(p) && matchesType;
         });
     }, [plugins, searchTerm, filterType, i18n.language]);
 

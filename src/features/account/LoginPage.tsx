@@ -1,4 +1,5 @@
 import SEO from '../../components/SEO';
+import { formErrorText, type FormError } from './formError';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,7 @@ import { useAuth } from '../../app/auth';
 const LoginPage = () => {
   const { t } = useTranslation();
   const [form, setForm] = useState({ email: '', password: '', website: '' });
-  const [error, setError] = useState('');
+  const [error, setError] = useState<FormError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailValid, setEmailValid] = useState<boolean | null>(null);
@@ -30,7 +31,7 @@ const LoginPage = () => {
   const [totpCode, setTotpCode] = useState('');
   const [useRecoveryCode, setUseRecoveryCode] = useState(false);
   const [recoveryCode, setRecoveryCode] = useState('');
-  const [codeError, setCodeError] = useState('');
+  const [codeError, setCodeError] = useState<FormError | null>(null);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -151,8 +152,8 @@ const LoginPage = () => {
 
     if (requires2fa) {
       setIsSubmitting(true);
-      setError('');
-      setCodeError('');
+      setError(null);
+      setCodeError(null);
       try {
         if (useRecoveryCode) {
           const res = await api.post('/auth/login/recovery-code', {
@@ -170,7 +171,10 @@ const LoginPage = () => {
           await finishSignIn(res.data.token);
         }
       } catch (err: any) {
-        setCodeError(err.response?.data?.error || (useRecoveryCode ? t('accountUi.invalid_recovery') : t('accountUi.invalid_otp')));
+        setCodeError({
+          key: useRecoveryCode ? 'accountUi.invalid_recovery' : 'accountUi.invalid_otp',
+          detail: err.response?.data?.error,
+        });
       } finally {
         setIsSubmitting(false);
       }
@@ -178,7 +182,7 @@ const LoginPage = () => {
     }
 
     if (form.website) {
-      setError(t('accountUi.reload_login'));
+      setError({ key: 'accountUi.reload_login' });
       return;
     }
 
@@ -187,12 +191,12 @@ const LoginPage = () => {
     setEmailValid(isEmailValid);
 
     if (!isEmailValid) {
-      setError(t('accountUi.invalid_email'));
+      setError({ key: 'accountUi.invalid_email' });
       return;
     }
 
     setIsSubmitting(true);
-    setError('');
+    setError(null);
 
     let currentToken = captchaToken;
     if (!currentToken && turnstileRef.current) {
@@ -209,7 +213,7 @@ const LoginPage = () => {
     }
 
     if (!currentToken) {
-      setError(t('accountUi.captcha_required'));
+      setError({ key: 'accountUi.captcha_required' });
       setIsSubmitting(false);
       return;
     }
@@ -229,14 +233,14 @@ const LoginPage = () => {
         await finishSignIn(res.data.token);
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || t('accountUi.invalid_credentials'));
+      setError({ key: 'accountUi.invalid_credentials', detail: err.response?.data?.error });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handlePasskeyLogin = async () => {
-    setError('');
+    setError(null);
     setIsSubmitting(true);
     try {
       const startRes = await api.post('/auth/passkey/login/start', {
@@ -264,7 +268,7 @@ const LoginPage = () => {
       }
     } catch (err: any) {
       if (err.name !== 'NotAllowedError') {
-        setError(err.response?.data?.error || err.message || t('accountUi.passkey_auth_failed'));
+        setError({ key: 'accountUi.passkey_auth_failed', detail: err.response?.data?.error || err.message });
       }
     } finally {
       setIsSubmitting(false);
@@ -289,7 +293,7 @@ const LoginPage = () => {
           {!requires2fa && error && (
             <div className="notice notice-danger ac-alert" role="alert">
               <span className="mark-box mark-box-danger"><AlertCircle /></span>
-              <p className="notice-text">{error}</p>
+              <p className="notice-text">{formErrorText(error, t)}</p>
             </div>
           )}
 
@@ -314,7 +318,7 @@ const LoginPage = () => {
                       maxLength={8}
                       value={totpCode}
                       onChange={e => {
-                        setCodeError('');
+                        setCodeError(null);
                         setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6));
                       }}
                       autoComplete="one-time-code"
@@ -330,7 +334,7 @@ const LoginPage = () => {
                 <button
                   type="button"
                   className="ac-text-button"
-                  onClick={() => { setUseRecoveryCode(true); setCodeError(''); setError(''); }}
+                  onClick={() => { setUseRecoveryCode(true); setCodeError(null); setError(null); }}
                 >
                   {t('accountUi.use_recovery')}
                 </button>
@@ -349,7 +353,7 @@ const LoginPage = () => {
                       placeholder="xxxx-xxxx-xxxx"
                       value={recoveryCode}
                       onChange={e => {
-                        setCodeError('');
+                        setCodeError(null);
                         setRecoveryCode(e.target.value);
                       }}
                       autoComplete="off"
@@ -363,7 +367,7 @@ const LoginPage = () => {
                 <button
                   type="button"
                   className="ac-text-button ac-text-button-muted"
-                  onClick={() => { setUseRecoveryCode(false); setCodeError(''); setError(''); }}
+                  onClick={() => { setUseRecoveryCode(false); setCodeError(null); setError(null); }}
                 >
                   {t('accountUi.back_to_authenticator')}
                 </button>
@@ -454,7 +458,7 @@ const LoginPage = () => {
             ) : codeError ? (
               <>
                 <AlertCircle />
-                <span>{codeError} — {t('accountUi.try_again')}</span>
+                <span>{formErrorText(codeError, t)} — {t('accountUi.try_again')}</span>
               </>
             ) : requires2fa ? (
               useRecoveryCode ? t('accountUi.verify_recovery') : t('auth.verify_code')

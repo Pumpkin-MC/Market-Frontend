@@ -1,4 +1,5 @@
 import SEO from '../../components/SEO';
+import { formErrorText, type FormError } from './formError';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -42,7 +43,7 @@ const RegisterPage = () => {
   const [form, setForm] = useState({ username: '', email: '', password: '', website: '' });
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<any>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<FormError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailValid, setEmailValid] = useState<boolean | null>(null);
@@ -98,11 +99,11 @@ const RegisterPage = () => {
     setEmailValid(isEmailValid);
     setPasswordTouched(true);
 
-    if (!isEmailValid) { setError(t('accountUi.invalid_email')); return; }
-    if (!allRequirementsMet) { setError(t('accountUi.password_requirements')); return; }
+    if (!isEmailValid) { setError({ key: 'accountUi.invalid_email' }); return; }
+    if (!allRequirementsMet) { setError({ key: 'accountUi.password_requirements' }); return; }
 
     setIsSubmitting(true);
-    setError('');
+    setError(null);
 
     let currentToken = captchaToken;
     if (!currentToken && turnstileRef.current) {
@@ -119,7 +120,7 @@ const RegisterPage = () => {
     }
 
     if (!currentToken) {
-      setError(t('accountUi.captcha_required'));
+      setError({ key: 'accountUi.captcha_required' });
       setIsSubmitting(false);
       return;
     }
@@ -134,7 +135,7 @@ const RegisterPage = () => {
       });
       navigate('/check-email', { state: { email: form.email, redirectTo } });
     } catch (err: any) {
-      setError(err.response?.data?.error || t('accountUi.registration_failed'));
+      setError({ key: 'accountUi.registration_failed', detail: err.response?.data?.error });
     } finally {
       setIsSubmitting(false);
     }
@@ -163,7 +164,7 @@ const RegisterPage = () => {
           {error && (
             <div className="notice notice-danger ac-alert" role="alert">
               <span className="mark-box mark-box-danger"><AlertCircle /></span>
-              <p className="notice-text">{error}</p>
+              <p className="notice-text">{formErrorText(error, t)}</p>
             </div>
           )}
 
