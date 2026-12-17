@@ -25,7 +25,7 @@ const getEffectivePrice = (plugin: any): { display: string; isSale: boolean; ori
     };
 };
 
-const PluginCard = ({ plugin }: { plugin: any; hideDescription?: boolean }) => {
+const PluginCard = ({ plugin, showApiVersion }: { plugin: any; hideDescription?: boolean; showApiVersion?: boolean }) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isHovering, setIsHovering] = useState(false);
     const timerRef = useRef<any>(null);
@@ -133,6 +133,9 @@ const PluginCard = ({ plugin }: { plugin: any; hideDescription?: boolean }) => {
                 <h3 className="entry-name">{plugin.name}</h3>
                 <p className="entry-by">{t('storeUi.by')} <strong>{plugin.dev_name}</strong></p>
 
+                {showApiVersion && plugin.api_version && (
+                    <span className="entry-by mono">API v{plugin.api_version.replace(/^v/i, '')}</span>
+                )}
                 <div className="entry-foot">
                     <span className="entry-stat"><Download />{(plugin.downloads ?? 0).toLocaleString(i18n.language)}</span>
                     {plugin.rating != null && (

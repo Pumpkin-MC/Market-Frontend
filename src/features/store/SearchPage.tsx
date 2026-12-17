@@ -4,6 +4,18 @@ import { useSearchParams } from 'react-router-dom';
 import { CircleAlert } from 'lucide-react';
 import { categoryOptions } from '../../lib/categories';
 import api from '../../lib/api';
+import type { AxiosResponse } from 'axios';
+import type { Plugin } from '../../types/plugin';
+import {
+  apiVersionFilter,
+  collectApiVersions,
+  priceInCents,
+  publishedApiVersions,
+  updatePluginSearch,
+  type PluginSearchChanges,
+} from './pluginSearch';
+import { ApiVersionFilter } from './ApiVersionFilter';
+import { useSearchDraft } from './useSearchDraft';
 import SEO from '../../components/SEO';
 import PluginCard from '../../components/PluginCard';
 import { Select } from '../../components/Select';
@@ -12,11 +24,15 @@ import '../../styles/store.css';
 
 const PAGE_SIZE = 24;
 
-const readPage = (res: any) => {
-  const items = res.data?.items || (Array.isArray(res.data) ? res.data : []);
+type SearchResponse = Plugin[] | { items: Plugin[]; has_more?: boolean };
+
+const readPage = ({ data, headers }: AxiosResponse<SearchResponse>) => {
+  const items = Array.isArray(data) ? data : data.items;
+  const more = Array.isArray(data) ? undefined : data.has_more;
+  const header = headers['x-has-more'];
   return {
     items,
-    more: res.data?.has_more ?? (res.headers?.['x-has-more'] === 'true' || items.length === PAGE_SIZE),
+    more: items.length > 0 && (more ?? (header == null ? items.length === PAGE_SIZE : header === 'true')),
   };
 };
 
@@ -24,100 +40,104 @@ const SearchPage = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchQuery = searchParams.get('q') || '';
-  const initialCategory = searchParams.get('category') || '';
-  const initialType = searchParams.get('type') || '';
-  const initialMinPrice = searchParams.get('min_price') || '';
-  const initialMaxPrice = searchParams.get('max_price') || '';
+  const sort = searchParams.get('sort') || '';
+  const category = searchParams.get('category') || '';
+  const apiVersion = apiVersionFilter(searchParams.get('api_version'));
+  const type = searchParams.get('type') || '';
+  const [minPrice, setMinPrice] = useSearchDraft(searchParams.get('min_price') ?? '');
+  const [maxPrice, setMaxPrice] = useSearchDraft(searchParams.get('max_price') ?? '');
 
-  const [plugins, setPlugins] = useState<any[]>([]);
+  const [plugins, setPlugins] = useState<Plugin[]>([]);
+  const [knownVersions, setKnownVersions] = useState(publishedApiVersions);
+  const apiVersions = apiVersion && !knownVersions.includes(apiVersion)
+    ? [apiVersion, ...knownVersions]
+    : knownVersions;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
-  const request = useRef(0);
+  const request = useRef<AbortController | null>(null);
+  const offset = useRef(0);
 
-  const [sort, setSort] = useState(searchParams.get('sort') || '');
-  const [category, setCategory] = useState(initialCategory);
-  const [type, setType] = useState(initialType);
-  const [minPrice, setMinPrice] = useState(initialMinPrice);
-  const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
+  const changeFilters = (changes: PluginSearchChanges) => {
+    if (changes.min_price !== undefined) setMinPrice(changes.min_price);
+    if (changes.max_price !== undefined) setMaxPrice(changes.max_price);
+    setSearchParams(updatePluginSearch(searchParams, changes), { replace: true });
+  };
 
   const filters = useMemo(() => ({
     q: searchQuery || undefined,
     sort: sort || undefined,
     category: category || undefined,
+    api_version: apiVersion || undefined,
     type: type || undefined,
-    min_price: minPrice ? parseInt(minPrice) * 100 : undefined,
-    max_price: maxPrice ? parseInt(maxPrice) * 100 : undefined,
+    min_price: priceInCents(minPrice),
+    max_price: priceInCents(maxPrice),
     paginated: true,
     limit: PAGE_SIZE,
-  }), [searchQuery, sort, category, type, minPrice, maxPrice]);
+  }), [searchQuery, sort, category, apiVersion, type, minPrice, maxPrice]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
+
     const fetchPlugins = async () => {
-      const id = ++request.current;
       setLoading(true);
       setError(false);
       setMoreFailed(false);
       setLoadingMore(false);
       try {
-        const page = readPage(await api.get('/plugins', { params: filters }));
-        if (id !== request.current) return;
+        const page = readPage(await api.get<SearchResponse>('/plugins', { params: filters, signal }));
+        if (signal.aborted) return;
+        offset.current = page.items.length;
         setPlugins(page.items);
-        setHasMore(page.more && page.items.length > 0);
-      } catch (err: any) {
-        if (id !== request.current) return;
+        setKnownVersions(known => collectApiVersions(known, page.items));
+        setHasMore(page.more);
+      } catch (err) {
+        if (signal.aborted) return;
         console.error('Error fetching plugins:', err);
         setError(true);
         setPlugins([]);
         setHasMore(false);
       } finally {
-        if (id === request.current) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
 
     fetchPlugins();
-
-    const newParams: any = {};
-    if (searchQuery) newParams.q = searchQuery;
-    if (sort) newParams.sort = sort;
-    if (category) newParams.category = category;
-    if (type) newParams.type = type;
-    if (minPrice) newParams.min_price = minPrice;
-    if (maxPrice) newParams.max_price = maxPrice;
-    setSearchParams(newParams, { replace: true });
-
-  }, [filters, searchQuery, sort, category, type, minPrice, maxPrice, setSearchParams]);
+    return () => controller.abort();
+  }, [filters]);
 
   const loadMore = async () => {
-    const id = request.current;
+    const signal = request.current?.signal;
+    if (!signal || signal.aborted || loadingMore) return;
     setLoadingMore(true);
     try {
-      const page = readPage(await api.get('/plugins', { params: { ...filters, offset: plugins.length } }));
-      if (id !== request.current) return;
-      setPlugins(prev => {
-        const seen = new Set(prev.map((p: any) => p.id));
-        return [...prev, ...page.items.filter((p: any) => !seen.has(p.id))];
-      });
-      setHasMore(page.more && page.items.length > 0);
+      const params = { ...filters, offset: offset.current };
+      const page = readPage(await api.get<SearchResponse>('/plugins', { params, signal }));
+      if (signal.aborted) return;
+      offset.current += page.items.length;
+      const seen = new Set(plugins.map(p => p.id));
+      const additions = page.items.filter(p => !seen.has(p.id));
+      setPlugins(prev => [...prev, ...additions]);
+      setKnownVersions(known => collectApiVersions(known, page.items));
+      setHasMore(page.more && additions.length > 0);
     } catch (err) {
-      if (id !== request.current) return;
+      if (signal.aborted) return;
       console.error('Failed to load more plugins:', err);
       setMoreFailed(true);
     } finally {
-      if (id === request.current) setLoadingMore(false);
+      if (!signal.aborted) setLoadingMore(false);
     }
   };
 
   const sentinel = useInfiniteScroll(loadMore, hasMore && !loading && !loadingMore && !moreFailed);
 
-  const clearFilters = () => {
-    setCategory('');
-    setType('');
-    setMinPrice('');
-    setMaxPrice('');
-  };
+  const clearFilters = () => changeFilters({
+    category: '', api_version: '', type: '', min_price: '', max_price: '',
+  });
 
   return (
     <div className="page sf-search-layout">
@@ -139,10 +159,16 @@ const SearchPage = () => {
             <Select
               options={[{ value: '', label: t('home.filter_all') }, ...categoryOptions()]}
               value={category}
-              onChange={setCategory}
+              onChange={category => changeFilters({ category })}
               aria-labelledby="sf-filter-category"
             />
           </label>
+
+          <ApiVersionFilter
+            versions={apiVersions}
+            value={apiVersion}
+            onChange={api_version => changeFilters({ api_version })}
+          />
 
           <label className="field">
             <span className="field-label" id="sf-filter-type">{t('storeUi.license_type')}</span>
@@ -154,7 +180,7 @@ const SearchPage = () => {
                 { value: 'adwall', label: t('storeUi.adwall') },
               ]}
               value={type}
-              onChange={setType}
+              onChange={type => changeFilters({ type })}
               aria-labelledby="sf-filter-type"
             />
           </label>
@@ -168,12 +194,14 @@ const SearchPage = () => {
                   name="minPrice"
                   className="input num"
                   type="number"
+                  min="0"
+                  step="0.01"
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder={t('storeUi.min_price')}
                   aria-label={t('storeUi.min_price')}
                   value={minPrice}
-                  onChange={e => setMinPrice(e.target.value)}
+                  onChange={e => changeFilters({ min_price: e.target.value })}
                 />
               </span>
               <span className="muted">-</span>
@@ -183,12 +211,14 @@ const SearchPage = () => {
                   name="maxPrice"
                   className="input num"
                   type="number"
+                  min="0"
+                  step="0.01"
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder={t('storeUi.max_price')}
                   aria-label={t('storeUi.max_price')}
                   value={maxPrice}
-                  onChange={e => setMaxPrice(e.target.value)}
+                  onChange={e => changeFilters({ max_price: e.target.value })}
                 />
               </span>
             </div>
@@ -215,7 +245,7 @@ const SearchPage = () => {
                 { value: 'price-desc', label: t('home.sort_price_high') },
               ]}
               value={sort}
-              onChange={setSort}
+              onChange={sort => changeFilters({ sort })}
               aria-labelledby="sort-by"
             />
           </label>
@@ -237,7 +267,7 @@ const SearchPage = () => {
           <>
             <div className="catalogue">
               {plugins.map((plugin) => (
-                <PluginCard key={plugin.id} plugin={plugin} />
+                <PluginCard key={plugin.id} plugin={plugin} showApiVersion />
               ))}
             </div>
             <div ref={sentinel} className="sf-sentinel" />
