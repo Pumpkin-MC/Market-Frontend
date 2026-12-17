@@ -40,4 +40,10 @@ src/
   locales/          translations; en.json is the reference
 ```
 
+The language picker and account settings share the options in
+`src/lib/languages.ts`. Simplified Chinese keeps the existing `zh` preference
+and uses `zh-CN` for the document language. Traditional Chinese uses `zh-TW`
+or `zh-HK` throughout. Plugin descriptions and commands prefer the author's
+matching regional translation before falling back to other available versions.
+
 The design system lives in `src/styles/system.css`.

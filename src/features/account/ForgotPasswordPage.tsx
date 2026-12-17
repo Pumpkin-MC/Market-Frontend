@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, Check } from 'lucide-react';
+import { turnstileLanguage } from '../../lib/languages';
 import api from '../../lib/api';
 import '../../styles/account.css';
 
 const ForgotPasswordPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -141,7 +142,11 @@ const ForgotPasswordPage = () => {
               onSuccess={(token) => setCaptchaToken(token)}
               onExpire={() => setCaptchaToken(null)}
               onError={() => setCaptchaToken(null)}
-              options={{ theme: 'dark', appearance: 'interaction-only' } as any}
+              options={{
+                theme: 'dark',
+                appearance: 'interaction-only',
+                language: turnstileLanguage(i18n.language),
+              }}
             />
           </div>
 

@@ -5,6 +5,7 @@ import { Turnstile } from '@marsidev/react-turnstile';
 import { startAuthentication, browserSupportsWebAuthnAutofill } from '@simplewebauthn/browser';
 import { Fingerprint, AlertCircle, Check } from 'lucide-react';
 import '../../styles/account.css';
+import { turnstileLanguage } from '../../lib/languages';
 import api from '../../lib/api';
 import {
   IS_ACCOUNTS_SURFACE,
@@ -15,7 +16,7 @@ import {
 import { useAuth } from '../../app/auth';
 
 const LoginPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState({ email: '', password: '', website: '' });
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -435,7 +436,11 @@ const LoginPage = () => {
                 onSuccess={(token) => setCaptchaToken(token)}
                 onExpire={() => setCaptchaToken(null)}
                 onError={() => setCaptchaToken(null)}
-                options={{ theme: 'dark', appearance: 'interaction-only' } as any}
+                options={{
+                  theme: 'dark',
+                  appearance: 'interaction-only',
+                  language: turnstileLanguage(i18n.language),
+                }}
               />
             </div>
           )}

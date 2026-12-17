@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
+import { resolveLanguage } from '../lib/languages';
 
 const SESSION_CACHE_KEY = 'pmk_cached_user';
 const AUTH_SYNC_CHANNEL = 'pmk_auth_sync';
@@ -83,10 +84,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const applyPreferredLanguage = useCallback((preferredLanguage?: string | null) => {
     if (!preferredLanguage) return;
-    const current = (i18nRef.current.resolvedLanguage || i18nRef.current.language || '').split('-')[0];
-    const target = preferredLanguage.split('-')[0];
+    const current = i18nRef.current.resolvedLanguage || i18nRef.current.language;
+    const target = resolveLanguage(preferredLanguage);
     if (target && current !== target) {
-      void i18nRef.current.changeLanguage(preferredLanguage);
+      void i18nRef.current.changeLanguage(target);
     }
   }, []);
 

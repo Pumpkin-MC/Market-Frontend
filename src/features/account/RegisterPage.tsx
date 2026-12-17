@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
+import { resolveLanguage, turnstileLanguage } from '../../lib/languages';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
 import {
@@ -124,7 +125,7 @@ const RegisterPage = () => {
     }
 
     try {
-      const language = i18n.language ? i18n.language.split('-')[0] : 'en';
+      const language = resolveLanguage(i18n.language);
       await api.post('/auth/register', {
         ...form,
         captchaToken: currentToken,
@@ -264,7 +265,11 @@ const RegisterPage = () => {
               onSuccess={(token) => setCaptchaToken(token)}
               onExpire={() => setCaptchaToken(null)}
               onError={() => setCaptchaToken(null)}
-              options={{ theme: 'dark', appearance: 'interaction-only' } as any}
+              options={{
+                theme: 'dark',
+                appearance: 'interaction-only',
+                language: turnstileLanguage(i18n.language),
+              }}
             />
           </div>
 

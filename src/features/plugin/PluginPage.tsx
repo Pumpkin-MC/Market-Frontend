@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
+import { pluginDescription } from '../../lib/pluginDescription';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useNavigate } from 'react-router-dom';
@@ -146,38 +147,6 @@ const formatDate = (dateStr: string) => {
   return `${day} ${month}, ${year}`;
 };
 
-const getLocalizedCommandDescription = (
-  rawDescription: string | Record<string, string> | undefined | null,
-  activeLanguage: string
-): string => {
-  if (!rawDescription) return '';
-  if (typeof rawDescription === 'object') {
-    const full = activeLanguage;
-    const short = activeLanguage.slice(0, 2);
-    return (
-      rawDescription[full] ||
-      rawDescription[short] ||
-      rawDescription['en-US'] ||
-      rawDescription['en'] ||
-      rawDescription['en-GB'] ||
-      Object.values(rawDescription)[0] ||
-      ''
-    );
-  }
-  if (typeof rawDescription === 'string') {
-    try {
-      const parsed = JSON.parse(rawDescription);
-      if (parsed && typeof parsed === 'object') {
-        return getLocalizedCommandDescription(parsed, activeLanguage);
-      }
-      return rawDescription;
-    } catch {
-      return rawDescription;
-    }
-  }
-  return '';
-};
-
 const PluginCommands = ({ commands }: { commands?: PluginCommand[] }) => {
   const { t, i18n } = useTranslation();
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -198,7 +167,7 @@ const PluginCommands = ({ commands }: { commands?: PluginCommand[] }) => {
     <div className="stack">
       <ul className="pd-cmds">
         {visibleCommands.map((cmd: any, index: number) => {
-          const desc = getLocalizedCommandDescription(cmd.description, activeLang);
+          const desc = pluginDescription(cmd.description, activeLang);
           const cmdCopyKey = `cmd-${cmd.id || index}`;
           const permCopyKey = `perm-${cmd.id || index}`;
           const formattedName = cmd.name?.startsWith('/') ? cmd.name : `/${cmd.name}`;
@@ -428,42 +397,10 @@ const PluginPage = () => {
   }, [user, id]);
 
   // ── Translations ─────────────────────────────────────────────────────────
-  const currentDescription = useMemo(() => {
-    const extractText = (val: unknown): string => {
-      if (typeof val === 'string') return val;
-      if (val && typeof val === 'object') {
-        const obj = val as Record<string, unknown>;
-        if (typeof obj.description === 'string') return obj.description;
-        if (typeof obj.shortDescription === 'string') return obj.shortDescription;
-      }
-      return '';
-    };
-
-    if (plugin?.translated_descriptions) {
-      try {
-        const translations = typeof plugin.translated_descriptions === 'string'
-          ? JSON.parse(plugin.translated_descriptions)
-          : plugin.translated_descriptions;
-        if (typeof translations === 'string') return translations;
-        if (translations && typeof translations === 'object') {
-          const fullLang = i18n.language || 'en-US';
-          const activeLang = fullLang.slice(0, 2);
-          const candidate =
-            translations[fullLang] ??
-            translations[activeLang] ??
-            translations['en-US'] ??
-            translations['en'] ??
-            translations['en-GB'] ??
-            Object.values(translations)[0];
-          const extracted = extractText(candidate);
-          if (extracted) return extracted;
-        }
-      } catch {
-        return typeof plugin.description === 'string' ? plugin.description : '';
-      }
-    }
-    return typeof plugin?.description === 'string' ? plugin.description : '';
-  }, [plugin, i18n.language]);
+  const currentDescription = useMemo(
+    () => pluginDescription(plugin?.translated_descriptions, i18n.language) || plugin?.description || '',
+    [plugin, i18n.language],
+  );
 
   // ── Lightbox helpers ─────────────────────────────────────────────────────
   const screenshots = plugin?.screenshots ?? [];

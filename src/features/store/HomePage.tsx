@@ -10,6 +10,7 @@ import PluginCard from '../../components/PluginCard';
 import { useAuth } from '../../app/auth';
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
 
+import { pluginDescription } from '../../lib/pluginDescription';
 import { getPluginUrl } from '../../lib/url';
 import '../../styles/store.css';
 
@@ -209,16 +210,8 @@ const HomePage = () => {
 
     const activeImage = featuredImages[heroSubImageIndex] || featuredImages[0];
 
-    const getDesc = (translated?: Record<string, string> | string) => {
-        if (!translated) return 'Discover this high performance Minecraft plugin.';
-        try {
-            const data = typeof translated === 'string' ? JSON.parse(translated) : translated;
-            const currentLang = i18n.language.split('-')[0];
-            return data[currentLang] || data.en || Object.values(data)[0] || 'Discover this high performance Minecraft plugin.';
-        } catch {
-            return typeof translated === 'string' ? translated : 'Discover this high performance Minecraft plugin.';
-        }
-    };
+    const getDesc = (translated?: Record<string, string> | string) =>
+        pluginDescription(translated, i18n.language) || activeFeatured?.description || '';
 
     if (loading && popular.length === 0) {
         return (
