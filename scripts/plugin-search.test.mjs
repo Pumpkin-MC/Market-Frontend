@@ -11,7 +11,7 @@ import {
 test('the API filter uses the exact patch version expected by the market', () => {
   expect(apiVersionFilter('v0.2')).toBe('0.2.0');
   expect(apiVersionFilter('0.2.1')).toBe('0.2.1');
-  expect(apiVersionFilter(' V1.0.0-rc.1+42 ')).toBe('1.0.0-rc.1+42');
+  expect(apiVersionFilter(' V1.0.0+42 ')).toBe('1.0.0+42');
   expect(apiVersionFilter(null)).toBe('');
   expect(apiVersionFilter('unknown')).toBe('');
 });
@@ -40,8 +40,15 @@ test('changing or clearing search terms preserves the selected API version and o
   expect(updatePluginSearch(filtered, { api_version: '' }).toString()).toBe(initial.toString());
 });
 
-test('uploaded two-part prereleases and builds survive filtering and sharing', () => {
-  const tags = ['0.3-rc.1', '0.3+42', '0.3-rc.1+42'];
+test('prereleases are ignored in direct links and API version options', () => {
+  const tags = ['0.3-rc.1', 'v0.3.0-alpha', '0.3.0-beta.2', '0.3-rc.1+42', ' V1.0.0-rc.1+42 '];
+  for (const tag of tags) expect(apiVersionFilter(tag)).toBe('');
+  const plugins = tags.map(api_version => ({ api_version }));
+  expect(collectApiVersions(['0.2.1'], plugins)).toEqual(['0.2.1']);
+});
+
+test('release build metadata survives filtering and sharing', () => {
+  const tags = ['0.3+42', '0.3.0+build-42'];
   const versions = collectApiVersions([], tags.map(api_version => ({ api_version })));
   for (const tag of tags) {
     expect(versions).toContain(tag);

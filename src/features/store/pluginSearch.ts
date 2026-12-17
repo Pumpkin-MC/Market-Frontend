@@ -24,11 +24,11 @@ export function priceInCents(value: string) {
   return Number.isSafeInteger(cents) ? cents : undefined;
 }
 
-// Only expand bare shorthand links. Preserve the exact prerelease or build tag from the upload.
+// Expand bare shorthand links and keep build metadata on release versions.
 export function apiVersionFilter(value?: string | null) {
   const version = value?.trim().replace(/^v/i, '') ?? '';
   if (/^\d+\.\d+$/.test(version)) return `${version}.0`;
-  return /^\d+\.\d+(?:\.\d+)?(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version) ? version : '';
+  return /^\d+\.\d+(?:\.\d+)?(?:\+[\w.-]+)?$/.test(version) ? version : '';
 }
 
 // Include published versions even when the first page or current query omits them.
