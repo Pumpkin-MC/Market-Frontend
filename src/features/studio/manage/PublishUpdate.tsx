@@ -15,7 +15,7 @@ import {
 type Props = { plugin: PluginData; onSaved: () => void };
 
 const PublishUpdate = ({ plugin, onSaved }: Props) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user } = useAuth();
     const navigate = useNavigate();
     const TRACKS = [
@@ -36,6 +36,11 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
     const [published, setPublished] = useState(false);
     const [publishError, setPublishError] = useState<string | null>(null);
 
+    const trackLabel = t(`storeUi.track_${track}`);
+    const formatLabel = wasmFormatInfo === 'Core Module (v1)' ? t('studioUi.wasm_core')
+        : wasmFormatInfo === 'Component Model (WIT / Preview 2)' ? t('studioUi.wasm_component')
+        : wasmFormatInfo || t('studioUi.wasm_binary');
+
     const handleFileValidation = async (file: File | null) => {
         if (!file) {
             setWasmFile(null);
@@ -49,21 +54,21 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
         try {
             const res = await validateWasmFile(file);
             if (!res.valid) {
-                setWasmValidationErr(res.error || 'Invalid WebAssembly binary.');
+                setWasmValidationErr(res.error || t('studioUi.invalid_wasm'));
                 setWasmFile(null);
                 setWasmFormatInfo(null);
                 setDetectedApiVersion(null);
                 return;
             }
             setWasmFile(file);
-            setWasmFormatInfo(res.details?.format || 'WebAssembly Binary');
+            setWasmFormatInfo(res.details?.format ?? null);
             setDetectedApiVersion(res.details?.apiVersion || null);
             if (res.details?.pluginVersion && !version.trim()) {
                 setVersion(res.details.pluginVersion);
             }
             setWasmValidationErr(null);
         } catch (err: any) {
-            setWasmValidationErr(err.message || 'Failed to inspect file.');
+            setWasmValidationErr(err.message || t('studioUi.inspect_failed'));
             setWasmFile(null);
             setWasmFormatInfo(null);
             setDetectedApiVersion(null);
@@ -104,7 +109,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                 setReleaseNotes('');
             }, 3000);
         } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || 'Publish failed. Please check your inputs and try again.';
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.publish_failed');
             setPublishError(msg);
         } finally {
             setUploading(false);
@@ -123,7 +128,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                     <span className="mark-box mark-box-success st-mark-lg"><CheckCircle /></span>
                     <p className="h2">{t('studio.update.published_title')}</p>
                     <p className="small">
-                        {t('studio.update.published_desc', { track })}
+                        {t('studio.update.published_desc', { track: trackLabel })}
                     </p>
                 </div>
             </div>
@@ -171,7 +176,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                             >
                                 <span className="row st-tight">
                                     <strong>{tr.label}</strong>
-                                    <span className={`tag ${tr.key === 'stable' ? 'tag-success' : tr.key === 'beta' ? 'tag-warning' : 'tag-pumpkin'}`}>{tr.key}</span>
+                                    <span className={`tag ${tr.key === 'stable' ? 'tag-success' : tr.key === 'beta' ? 'tag-warning' : 'tag-pumpkin'}`}>{t(`storeUi.track_${tr.key}`)}</span>
                                 </span>
                                 <span className="small">{tr.desc}</span>
                             </button>
@@ -186,7 +191,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                     ) : (
                         <p className="status small">
                             <span className="mark-box st-mark-info"><Clock /></span>
-                            {t('studio.update.prerelease_notice', { track })}
+                            {t('studio.update.prerelease_notice', { track: trackLabel })}
                         </p>
                     )}
                 </div>
@@ -270,14 +275,14 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                             <div className="st-file">
                                 <span className="mark-box mark-box-success"><CheckCircle /></span>
                                 <strong className="st-file-name">{wasmFile.name}</strong>
-                                <span className="tag tag-success">{t('studio.update.verified_wasm', { format: wasmFormatInfo || '.wasm' })}</span>
+                                <span className="tag tag-success">{t('studio.update.verified_wasm', { format: formatLabel })}</span>
                                 {detectedApiVersion && (
                                     <span className="tag tag-pumpkin">
                                         Pumpkin API v{detectedApiVersion}
                                     </span>
                                 )}
                                 <span className="spacer" />
-                                <span className="mono small">{(wasmFile.size / 1024).toFixed(1)} KB</span>
+                                <span className="mono small">{(wasmFile.size / 1024).toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KB</span>
                             </div>
 
                             {isOutdatedPumpkinApi(detectedApiVersion) && (

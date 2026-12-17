@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, type ReactNode } from 'react';
 import '../../styles/legal.css';
 
@@ -12,6 +13,7 @@ interface LegalDocProps {
 }
 
 const LegalDoc = ({ kicker, title, lede, updated, toc, children, footer }: LegalDocProps) => {
+  const { t } = useTranslation();
   const [active, setActive] = useState<string | null>(null);
 
   return (
@@ -25,8 +27,8 @@ const LegalDoc = ({ kicker, title, lede, updated, toc, children, footer }: Legal
 
       <div className={`lg-layout${toc ? '' : ' lg-solo'}`}>
         {toc && (
-          <nav className="lg-toc" aria-label="On this page">
-            <span className="label">On this page</span>
+          <nav className="lg-toc" aria-label={t('sharedUi.contents')}>
+            <span className="label">{t('sharedUi.contents')}</span>
             <ol>
               {toc.map(s => (
                 <li key={s.id}>

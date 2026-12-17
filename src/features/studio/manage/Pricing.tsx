@@ -10,7 +10,7 @@ type LicenseType = 'free' | 'paid';
 type Props = { plugin: PluginData; onSaved: () => void };
 
 const Pricing = ({ plugin, onSaved }: Props) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { user }  = useAuth();
     const PRICING_OPTIONS: { key: LicenseType; label: string; icon: React.ReactNode; desc: string }[] = [
@@ -45,8 +45,10 @@ const Pricing = ({ plugin, onSaved }: Props) => {
 
     const priceCents        = Math.round(price * 100);
     const salePriceCents    = Math.round(priceCents * (1 - discountPercent / 100));
-    const salePriceDisplay  = (salePriceCents / 100).toFixed(2);
-    const savingsDisplay    = ((priceCents - salePriceCents) / 100).toFixed(2);
+    const priceFormat = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmt = (c: number) => priceFormat.format(c / 100);
+    const salePriceDisplay  = fmt(salePriceCents);
+    const savingsDisplay    = fmt(priceCents - salePriceCents);
 
     const calcEarnings = (cents: number) => {
         const stripeCents   = Math.ceil(cents * 0.015 + 25);
@@ -55,7 +57,6 @@ const Pricing = ({ plugin, onSaved }: Props) => {
     };
     const baseEarnings = calcEarnings(priceCents);
     const saleEarnings = calcEarnings(salePriceCents);
-    const fmt = (c: number) => (c / 100).toFixed(2);
 
     const handlePriceChange = (val: string) => {
         const n = parseFloat(val) || 0;
@@ -89,7 +90,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
             onSaved();
             setTimeout(() => setPricingSuccess(false), 3000);
         } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || 'Failed to save pricing.';
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.save_pricing_failed');
             setPricingError(msg);
         } finally {
             setSaving(false);
@@ -222,7 +223,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
 
                                 <div className="stack st-tight">
                                     <span className="row st-tight">
-                                        <span className="cost cost-sale cost-lg"><s>€{price.toFixed(2)}</s>€{salePriceDisplay}</span>
+                                        <span className="cost cost-sale cost-lg"><s>€{fmt(priceCents)}</s>€{salePriceDisplay}</span>
                                         <span className="sticker sticker-sm">-{discountPercent}%</span>
                                     </span>
                                     <span className="small">{t('studio.pricing.save_amount', { amount: savingsDisplay })}</span>

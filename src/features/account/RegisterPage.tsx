@@ -1,6 +1,7 @@
+import SEO from '../../components/SEO';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
 import api from '../../lib/api';
@@ -18,26 +19,26 @@ interface PasswordRequirement {
   test: (pw: string) => boolean;
 }
 
-const PASSWORD_REQUIREMENTS: PasswordRequirement[] = [
-  { label: 'At least 8 characters',           test: pw => pw.length >= 8 },
-  { label: 'At least one uppercase letter',   test: pw => /[A-Z]/.test(pw) },
-  { label: 'At least one lowercase letter',   test: pw => /[a-z]/.test(pw) },
-  { label: 'At least one number',             test: pw => /[0-9]/.test(pw) },
-  { label: 'At least one special character',  test: pw => /[^A-Za-z0-9]/.test(pw) },
-];
-
-function getStrength(pw: string): { score: number; label: string; color: string } {
-  if (!pw) return { score: 0, label: '', color: 'var(--line-2)' };
-  const passed = PASSWORD_REQUIREMENTS.filter(r => r.test(pw)).length;
-  if (passed <= 1) return { score: 1, label: 'Very weak',  color: 'var(--danger)' };
-  if (passed === 2) return { score: 2, label: 'Weak',       color: 'var(--pumpkin)' };
-  if (passed === 3) return { score: 3, label: 'Fair',       color: 'var(--warning)' };
-  if (passed === 4) return { score: 4, label: 'Strong',     color: 'var(--success)' };
-  return              { score: 5, label: 'Very strong', color: 'var(--success)' };
-}
-
 const RegisterPage = () => {
   const { t, i18n } = useTranslation();
+  const passwordRequirements: PasswordRequirement[] = [
+    { label: t('accountUi.min_length'), test: pw => pw.length >= 8 },
+    { label: t('accountUi.uppercase'), test: pw => /[A-Z]/.test(pw) },
+    { label: t('accountUi.lowercase'), test: pw => /[a-z]/.test(pw) },
+    { label: t('accountUi.number'), test: pw => /[0-9]/.test(pw) },
+    { label: t('accountUi.special'), test: pw => /[^A-Za-z0-9]/.test(pw) },
+  ];
+
+  function getStrength(pw: string): { score: number; label: string; color: string } {
+    if (!pw) return { score: 0, label: '', color: 'var(--line-2)' };
+    const passed = passwordRequirements.filter(r => r.test(pw)).length;
+    if (passed <= 1) return { score: 1, label: t('accountUi.very_weak'), color: 'var(--danger)' };
+    if (passed === 2) return { score: 2, label: t('accountUi.weak'), color: 'var(--pumpkin)' };
+    if (passed === 3) return { score: 3, label: t('accountUi.fair'), color: 'var(--warning)' };
+    if (passed === 4) return { score: 4, label: t('accountUi.strong'), color: 'var(--success)' };
+    return              { score: 5, label: t('accountUi.very_strong'), color: 'var(--success)' };
+  }
+
   const [form, setForm] = useState({ username: '', email: '', password: '', website: '' });
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<any>(null);
@@ -86,7 +87,7 @@ const RegisterPage = () => {
   };
 
   const strength = getStrength(form.password);
-  const allRequirementsMet = PASSWORD_REQUIREMENTS.every(r => r.test(form.password));
+  const allRequirementsMet = passwordRequirements.every(r => r.test(form.password));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,8 +98,8 @@ const RegisterPage = () => {
     setEmailValid(isEmailValid);
     setPasswordTouched(true);
 
-    if (!isEmailValid) { setError('Please enter a valid email address.'); return; }
-    if (!allRequirementsMet) { setError('Please meet all password requirements.'); return; }
+    if (!isEmailValid) { setError(t('accountUi.invalid_email')); return; }
+    if (!allRequirementsMet) { setError(t('accountUi.password_requirements')); return; }
 
     setIsSubmitting(true);
     setError('');
@@ -118,7 +119,7 @@ const RegisterPage = () => {
     }
 
     if (!currentToken) {
-      setError('Please complete the security check.');
+      setError(t('accountUi.captcha_required'));
       setIsSubmitting(false);
       return;
     }
@@ -133,7 +134,7 @@ const RegisterPage = () => {
       });
       navigate('/check-email', { state: { email: form.email, redirectTo } });
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Registration failed. Please try again.');
+      setError(err.response?.data?.error || t('accountUi.registration_failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -145,15 +146,16 @@ const RegisterPage = () => {
 
   const title = t('auth.register_title');
   const cut = title.lastIndexOf(' ') + 1;
-  const metCount = PASSWORD_REQUIREMENTS.filter(r => r.test(form.password)).length;
+  const metCount = passwordRequirements.filter(r => r.test(form.password)).length;
 
   return (
     <div className="ac-auth">
+      <SEO title={t('nav.register')} />
       <div className="panel panel-fg ac-card">
         <div className="ac-card-head">
           <h1 className="h1">{title.slice(0, cut)}<span className="mark">{title.slice(cut)}</span></h1>
           {serviceLabel && (
-            <p className="small">One Pumpkin Account works across {serviceLabel} and all PumpkinMC services.</p>
+            <p className="small">{t('accountUi.register_service', { service: serviceLabel })}</p>
           )}
         </div>
 
@@ -197,10 +199,10 @@ const RegisterPage = () => {
               {emailIsValid && <Check className="ac-ok" />}
             </span>
             {emailIsInvalid && (
-              <span className="field-error"><AlertCircle size={14} />Please enter a valid email address</span>
+              <span className="field-error"><AlertCircle size={14} />{t('accountUi.invalid_email')}</span>
             )}
             {emailIsValid && (
-              <span className="field-hint ac-hint-ok">Looks good!</span>
+              <span className="field-hint ac-hint-ok">{t('accountUi.valid_email')}</span>
             )}
           </label>
 
@@ -212,7 +214,7 @@ const RegisterPage = () => {
                 name="password"
                 className="input"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Create a strong password"
+                placeholder={t('accountUi.create_password')}
                 value={form.password}
                 onChange={handlePasswordChange}
                 required disabled={isSubmitting} autoComplete="new-password"
@@ -221,7 +223,7 @@ const RegisterPage = () => {
                 type="button"
                 className="ac-eye"
                 onClick={() => setShowPassword(p => !p)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? t('accountUi.hide_password') : t('accountUi.show_password')}
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff /> : <Eye />}
@@ -239,11 +241,11 @@ const RegisterPage = () => {
                 <div className="row small">
                   <span className="ac-strength-label">{strength.label}</span>
                   <span className="spacer" />
-                  <span>{metCount}/{PASSWORD_REQUIREMENTS.length} requirements met</span>
+                  <span>{t('accountUi.met_requirements', { count: metCount, total: passwordRequirements.length })}</span>
                 </div>
 
                 <ul className="ac-reqs">
-                  {PASSWORD_REQUIREMENTS.map((req, idx) => {
+                  {passwordRequirements.map((req, idx) => {
                     const met = req.test(form.password);
                     return (
                       <li key={idx} data-state={met ? 'met' : passwordTouched ? 'unmet' : undefined}>
@@ -269,13 +271,12 @@ const RegisterPage = () => {
           </div>
 
           <button className="button button-primary button-lg button-block" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
-            {isSubmitting ? 'Creating account…' : t('auth.create_account')}
+            {isSubmitting ? t('accountUi.creating_account') : t('auth.create_account')}
           </button>
         </form>
 
         <p className="small ac-center">
-          By creating an account, you agree to our{' '}
-          <Link to="/terms" className="link">Terms of Service</Link> and <Link to="/privacy" className="link">Privacy Policy</Link>
+          <Trans i18nKey="accountUi.register_consent" components={{ terms: <Link to="/terms" className="link" />, privacy: <Link to="/privacy" className="link" /> }} />
         </p>
 
         <p className="ac-card-foot small">

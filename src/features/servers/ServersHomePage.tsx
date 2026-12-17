@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowBigUp,
@@ -24,6 +25,8 @@ import {
   getServerDetailPath,
   useCrossSubdomainSso,
 } from '../../lib/domains';
+import { regionName } from '../../lib/regions';
+import { serverTagLabel } from './format';
 import { ServerTagBadge } from './ServerTagBadge';
 import {
   MAX_SERVER_TAGS,
@@ -38,13 +41,6 @@ import '../../styles/store.css';
 import '../../styles/servers.css';
 
 const PAGE_LIMIT = 20;
-
-const SORT_OPTIONS = [
-  { value: 'popular', label: 'Sort: Trending & Active' },
-  { value: 'players', label: 'Sort: Most Players Online' },
-  { value: 'upvotes', label: 'Sort: Most Upvoted' },
-  { value: 'newest', label: 'Sort: Recently Listed' },
-];
 
 function parseSelectedTagsFromUrl(params: URLSearchParams): string[] {
   const out: string[] = [];
@@ -62,7 +58,14 @@ function parseSelectedTagsFromUrl(params: URLSearchParams): string[] {
 }
 
 const ServersHomePage = () => {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const sortOptions = [
+    { value: 'popular', label: t('serversUi.sortPopular') },
+    { value: 'players', label: t('serversUi.sortPlayers') },
+    { value: 'upvotes', label: t('serversUi.sortUpvotes') },
+    { value: 'newest', label: t('serversUi.sortNewest') },
+  ];
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -148,7 +151,7 @@ const ServersHomePage = () => {
       });
       setData(res.data);
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Failed to load Pumpkin Server List.');
+      setError(err?.response?.data?.error || '');
     } finally {
       setLoading(false);
     }
@@ -206,7 +209,7 @@ const ServersHomePage = () => {
           : prev
       );
     } catch (err: any) {
-      alert(err?.response?.data?.error || 'Could not update server upvote.');
+      alert(err?.response?.data?.error || t('serversUi.upvoteFailed'));
     } finally {
       setUpvotingId(null);
     }
@@ -220,8 +223,8 @@ const ServersHomePage = () => {
   return (
     <>
       <SEO
-        title="Pumpkin Servers"
-        description="Discover community Pumpkin Minecraft servers with live player counts, Rust performance, and community upvotes."
+        title={t('serversUi.seoTitle')}
+        description={t('serversUi.seoDescription')}
       />
 
       <section className="band">
@@ -229,22 +232,21 @@ const ServersHomePage = () => {
           <div className="sv-hero">
             <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}>
               <h1 className="display-2">
-                <span className="mark">Pumpkin</span> Server List
+                <Trans i18nKey="serversUi.title" components={{ highlight: <span className="mark" /> }} />
               </h1>
               <p className="lede">
-                Explore community Minecraft servers powered by <strong>Pumpkin</strong>, with live
-                player counts and zero fake slots.
+                <Trans i18nKey="serversUi.intro" components={{ strong: <strong /> }} />
               </p>
             </div>
 
             <div className="row" style={{ gap: '0.6rem', flexWrap: 'wrap' }}>
               {sso ? (
                 <a href={listServerHref} className="button button-primary brutal">
-                  <Plus size={16} /> List Your Server
+                  <Plus size={16} /> {t('serversUi.listServer')}
                 </a>
               ) : (
                 <Link to={listServerHref} className="button button-primary brutal">
-                  <Plus size={16} /> List Your Server
+                  <Plus size={16} /> {t('serversUi.listServer')}
                 </Link>
               )}
             </div>
@@ -252,33 +254,33 @@ const ServersHomePage = () => {
 
           <div className="sv-stats">
             <div className="sv-stat">
-              <span className="label">Online Servers</span>
+              <span className="label">{t('serversUi.onlineServers')}</span>
               <span className="sv-stat-val">
                 <span
                   className="dot"
                   style={{ background: 'var(--success)', width: 10, height: 10 }}
                 />
-                {(data?.stats.onlineServers ?? 0).toLocaleString()}
+                {(data?.stats.onlineServers ?? 0).toLocaleString(i18n.language)}
               </span>
-              <span className="small muted">Active heartbeat in last 15m</span>
+              <span className="small muted">{t('serversUi.heartbeatHint')}</span>
             </div>
 
             <div className="sv-stat">
-              <span className="label">Players Online Now</span>
+              <span className="label">{t('serversUi.playersNow')}</span>
               <span className="sv-stat-val">
                 <Users size={22} className="pumpkin" />
-                {(data?.stats.onlinePlayers ?? 0).toLocaleString()}
+                {(data?.stats.onlinePlayers ?? 0).toLocaleString(i18n.language)}
               </span>
-              <span className="small muted">Across listed servers</span>
+              <span className="small muted">{t('serversUi.listedHint')}</span>
             </div>
 
             <div className="sv-stat">
-              <span className="label">Listed Servers</span>
+              <span className="label">{t('serversUi.listedServers')}</span>
               <span className="sv-stat-val">
                 <Server size={22} className="pumpkin" />
-                {(data?.stats.totalServers ?? 0).toLocaleString()}
+                {(data?.stats.totalServers ?? 0).toLocaleString(i18n.language)}
               </span>
-              <span className="small muted">Linked via console pumpkin link</span>
+              <span className="small muted">{t('serversUi.linkedHint')}</span>
             </div>
           </div>
         </div>
@@ -293,7 +295,7 @@ const ServersHomePage = () => {
               <input
                 type="search"
                 className="input"
-                placeholder="Search servers by name, tagline, tag, owner, or IP…"
+                placeholder={t('serversUi.searchPlaceholder')}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 autoComplete="off"
@@ -313,7 +315,7 @@ const ServersHomePage = () => {
                   background: onlineOnly ? 'var(--on-pumpkin)' : 'var(--success)',
                 }}
               />
-              Online Only
+              {t('serversUi.onlineOnly')}
             </button>
 
             <button
@@ -322,20 +324,20 @@ const ServersHomePage = () => {
               aria-pressed={bedrockOnly}
               onClick={() => updateFilterParam({ edition: bedrockOnly ? null : 'bedrock' })}
             >
-              <Smartphone size={13} /> Bedrock / Crossplay
+              <Smartphone size={13} /> {t('serversUi.bedrockOnly')}
             </button>
 
             <Select
-              options={SORT_OPTIONS}
+              options={sortOptions}
               value={sort}
               onChange={(nextSort) => updateFilterParam({ sort: nextSort })}
-              aria-label="Sort servers"
+              aria-label={t('serversUi.sort')}
             />
           </div>
 
           {/* Categorized Multi-Tag Filter Box */}
-          <div className="sv-filter-box" role="region" aria-label="Filter servers by tags">
-            <div className="sv-cat-tabs" role="tablist" aria-label="Tag categories">
+          <div className="sv-filter-box" role="region" aria-label={t('serversUi.filterByTags')}>
+            <div className="sv-cat-tabs" role="tablist" aria-label={t('serversUi.categories')}>
               <button
                 type="button"
                 role="tab"
@@ -344,7 +346,7 @@ const ServersHomePage = () => {
                 aria-pressed={tagTab === 'popular'}
                 onClick={() => setTagTab('popular')}
               >
-                Popular
+                {t('serversUi.popular')}
               </button>
               {SERVER_TAG_CATEGORIES.map((cat) => (
                 <button
@@ -356,7 +358,7 @@ const ServersHomePage = () => {
                   aria-pressed={tagTab === cat.id}
                   onClick={() => setTagTab(cat.id)}
                 >
-                  {cat.label}
+                  {t(cat.labelKey)}
                 </button>
               ))}
               <button
@@ -367,7 +369,7 @@ const ServersHomePage = () => {
                 aria-pressed={tagTab === 'all'}
                 onClick={() => setTagTab('all')}
               >
-                All Tags ({SERVER_TAGS.length})
+                {t('serversUi.allTags', { total: SERVER_TAGS.length })}
               </button>
             </div>
 
@@ -386,7 +388,7 @@ const ServersHomePage = () => {
 
             {selectedTags.length > 0 && (
               <div className="sv-active-filters">
-                <span className="small muted">Matching tags:</span>
+                <span className="small muted">{t('serversUi.matchingTags')}</span>
                 {selectedTags.map((tagVal) => (
                   <ServerTagBadge
                     key={tagVal}
@@ -402,22 +404,22 @@ const ServersHomePage = () => {
                   className="button button-ghost button-sm"
                   onClick={() => updateFilterParam({ tags: null })}
                 >
-                  <X size={13} /> Clear tags
+                  <X size={13} /> {t('serversUi.clearTags')}
                 </button>
               </div>
             )}
           </div>
 
-          {error && (
+          {error !== null && (
             <div className="notice notice-danger">
-              <p className="notice-text">{error}</p>
+              <p className="notice-text">{error || t('serversUi.loadFailed')}</p>
             </div>
           )}
 
           {loading && !data ? (
             <div className="sf-loader">
               <span className="loading" />
-              <p className="small">Loading Pumpkin servers…</p>
+              <p className="small">{t('serversUi.loading')}</p>
             </div>
           ) : !data || data.servers.length === 0 ? (
             <div className="panel">
@@ -426,21 +428,20 @@ const ServersHomePage = () => {
                 <p className="h2">
                   {hasActiveFilters ? (
                     <>
-                      No matching <span className="mark">servers</span> found
+                      <Trans i18nKey="serversUi.noResults" components={{ highlight: <span className="mark" /> }} />
                     </>
                   ) : (
                     <>
-                      Be the first to list your <span className="mark">Pumpkin</span> server
+                      <Trans i18nKey="serversUi.firstServer" components={{ highlight: <span className="mark" /> }} />
                     </>
                   )}
                 </p>
                 <p className="small" style={{ maxWidth: '44ch' }}>
                   {hasActiveFilters ? (
-                    'Try removing one of your selected tag filters or clearing your search query.'
+                    t('serversUi.filterHint')
                   ) : (
                     <>
-                      Run <code>pumpkin link</code> in your Pumpkin server console, claim it on your
-                      Pumpkin Account, and toggle your public listing on in seconds.
+                      <Trans i18nKey="serversUi.listHint" components={{ code: <code /> }} />
                     </>
                   )}
                 </p>
@@ -455,16 +456,16 @@ const ServersHomePage = () => {
                         setSearchParams({}, { replace: true });
                       }}
                     >
-                      Clear All Filters
+                      {t('serversUi.clearFilters')}
                     </button>
                   )}
                   {sso ? (
                     <a href={listServerHref} className="button button-primary">
-                      <Terminal size={15} /> Link &amp; List Your Server
+                      <Terminal size={15} /> {t('serversUi.linkAndList')}
                     </a>
                   ) : (
                     <Link to={listServerHref} className="button button-primary">
-                      <Terminal size={15} /> Link &amp; List Your Server
+                      <Terminal size={15} /> {t('serversUi.linkAndList')}
                     </Link>
                   )}
                 </div>
@@ -483,7 +484,7 @@ const ServersHomePage = () => {
                     <article key={srv.publicId} className="sv-card">
                       <Link to={detailPath} className="sv-icon" aria-label={srv.name}>
                         {srv.iconUrl ? (
-                          <img src={srv.iconUrl} alt={`${srv.name} icon`} loading="lazy" />
+                          <img src={srv.iconUrl} alt={t('serversUi.iconAlt', { name: srv.name })} loading="lazy" />
                         ) : (
                           srv.name.charAt(0).toUpperCase()
                         )}
@@ -504,12 +505,12 @@ const ServersHomePage = () => {
                               }}
                             />
                             {srv.isOnline
-                              ? `${srv.onlinePlayers}/${srv.maxPlayers} Players`
-                              : 'Offline'}
+                              ? t('serversUi.playerCount', { online: srv.onlinePlayers, max: srv.maxPlayers })
+                              : t('serversUi.offline')}
                           </span>
                           {srv.bedrockAddress && !srv.tags.includes('crossplay') && (
-                            <span className="tag tag-info" title={`Bedrock: ${srv.bedrockAddress}`}>
-                              Crossplay
+                            <span className="tag tag-info" title={t('serversUi.bedrockAddress', { address: srv.bedrockAddress })}>
+                              {t('serversUi.crossplay')}
                             </span>
                           )}
                         </div>
@@ -531,7 +532,9 @@ const ServersHomePage = () => {
                               to={detailPath}
                               className="tag tag-fg"
                               style={{ textDecoration: 'none' }}
-                              title={srv.tags.slice(4).join(', ')}
+                              title={new Intl.ListFormat(i18n.language, { type: 'unit' }).format(
+                                srv.tags.slice(4).map((tag) => serverTagLabel(tag, t))
+                              )}
                             >
                               +{extraTagsCount}
                             </Link>
@@ -539,16 +542,16 @@ const ServersHomePage = () => {
                           {srv.minecraftVersion && (
                             <span className="muted mono">MC {srv.minecraftVersion}</span>
                           )}
-                          {srv.countryName && (
+                          {(srv.countryName || srv.country) && (
                             <span className="muted">
                               <Globe
                                 size={12}
                                 style={{ verticalAlign: '-2px', marginRight: 4 }}
                               />
-                              {srv.countryName}
+                              {regionName(srv, i18n.language)}
                             </span>
                           )}
-                          <span className="muted">by @{srv.ownerUsername}</span>
+                          <span className="muted">{t('serversUi.byOwner', { user: srv.ownerUsername })}</span>
                         </div>
                       </div>
 
@@ -557,7 +560,7 @@ const ServersHomePage = () => {
                           type="button"
                           className="sv-ip-btn"
                           onClick={() => handleCopyAddress(srv.publicId, srv.javaAddress)}
-                          title="Click to copy Java join IP"
+                          title={isCopied ? t('serversUi.copied') : t('serversUi.copyJava')}
                         >
                           <span>{srv.javaAddress}</span>
                           {isCopied ? (
@@ -571,18 +574,19 @@ const ServersHomePage = () => {
                           type="button"
                           className="sv-upvote-btn"
                           data-active={srv.hasUpvoted}
+                          aria-pressed={srv.hasUpvoted}
                           disabled={upvotingId === srv.publicId}
                           onClick={() => void handleToggleUpvote(srv)}
                           title={
                             user
                               ? srv.hasUpvoted
-                                ? 'Remove upvote'
-                                : 'Upvote this server'
-                              : 'Sign in with Pumpkin Account to upvote'
+                                ? t('serversUi.removeUpvote')
+                                : t('serversUi.upvoteServer')
+                              : t('serversUi.signInToUpvote')
                           }
                         >
                           <ArrowBigUp size={18} />
-                          <span>{srv.upvotesCount.toLocaleString()}</span>
+                          <span>{srv.upvotesCount.toLocaleString(i18n.language)}</span>
                         </button>
                       </div>
                     </article>
@@ -596,7 +600,11 @@ const ServersHomePage = () => {
                   style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem' }}
                 >
                   <span className="small muted">
-                    Page {data.page} of {totalPages} ({data.total.toLocaleString()} servers)
+                    {t('serversUi.page', {
+                      page: data.page,
+                      pages: totalPages,
+                      total: data.total.toLocaleString(i18n.language),
+                    })}
                   </span>
                   <div className="row" style={{ gap: '0.5rem' }}>
                     <button
@@ -605,7 +613,7 @@ const ServersHomePage = () => {
                       disabled={data.page <= 1}
                       onClick={() => updateFilterParam({ page: String(data.page - 1) })}
                     >
-                      <ChevronLeft size={15} /> Previous
+                      <ChevronLeft size={15} /> {t('serversUi.previous')}
                     </button>
                     <button
                       type="button"
@@ -613,7 +621,7 @@ const ServersHomePage = () => {
                       disabled={data.page >= totalPages}
                       onClick={() => updateFilterParam({ page: String(data.page + 1) })}
                     >
-                      Next <ChevronRight size={15} />
+                      {t('serversUi.next')} <ChevronRight size={15} />
                     </button>
                   </div>
                 </div>

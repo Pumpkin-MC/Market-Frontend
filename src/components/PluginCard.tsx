@@ -1,6 +1,8 @@
 import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Download, Star } from 'lucide-react';
+import { categoryLabel } from '../lib/categories';
 import { getPluginUrl } from '../lib/url';
 import { extractYoutubeVideoId } from '../lib/youtube';
 import '../styles/store.css';
@@ -29,6 +31,7 @@ const PluginCard = ({ plugin }: { plugin: any; hideDescription?: boolean }) => {
     const timerRef = useRef<any>(null);
     const cycleRef = useRef<any>(null);
 
+    const { t, i18n } = useTranslation();
     const priceInfo = useMemo(() => (plugin ? getEffectivePrice(plugin) : { display: '€0.00', isSale: false, originalDisplay: '' }), [plugin]);
     const isSale = plugin?.type === 'paid' && priceInfo.isSale;
     const initial = (plugin?.name || '?').charAt(0).toUpperCase();
@@ -117,26 +120,26 @@ const PluginCard = ({ plugin }: { plugin: any; hideDescription?: boolean }) => {
 
                 <div className="entry-flags">
                     {isSale && <span className="sticker sticker-sm">-{plugin.sale_discount_percent}%</span>}
-                    {plugin.is_preorder && <span className="sticker sticker-sm sticker-fg">Pre-Order</span>}
-                    {plugin.is_early_access && <span className="sticker sticker-sm sticker-warning">Early Access</span>}
+                    {plugin.is_preorder && <span className="sticker sticker-sm sticker-fg">{t('storeUi.preorder')}</span>}
+                    {plugin.is_early_access && <span className="sticker sticker-sm sticker-warning">{t('storeUi.early_access')}</span>}
                 </div>
             </div>
 
             <div className="entry-body">
                 <div className="entry-meta">
-                    <span className="label">{plugin.category}</span>
+                    <span className="label">{categoryLabel(plugin.category)}</span>
                     {plugin.version && <span className="label mono">v{plugin.version}</span>}
                 </div>
                 <h3 className="entry-name">{plugin.name}</h3>
-                <p className="entry-by">by <strong>{plugin.dev_name}</strong></p>
+                <p className="entry-by">{t('storeUi.by')} <strong>{plugin.dev_name}</strong></p>
 
                 <div className="entry-foot">
-                    <span className="entry-stat"><Download />{(plugin.downloads ?? 0).toLocaleString()}</span>
+                    <span className="entry-stat"><Download />{(plugin.downloads ?? 0).toLocaleString(i18n.language)}</span>
                     {plugin.rating != null && (
                         <span className="entry-stat"><Star />{Number(plugin.rating).toFixed(1)}</span>
                     )}
                     {plugin.type === 'free' ? (
-                        <span className="cost cost-free">Free</span>
+                        <span className="cost cost-free">{t('plugin.free')}</span>
                     ) : isSale ? (
                         <span className="cost cost-sale"><s>{priceInfo.originalDisplay}</s>{priceInfo.display}</span>
                     ) : (

@@ -9,6 +9,7 @@ import {
   Download, MousePointer2, Star, Globe,
   Server, Users, Radio, Cpu, Layers, Activity
 } from 'lucide-react';
+import { regionName } from '../../../lib/regions';
 import { useAnalytics } from '../useAnalytics';
 import '../../../styles/studio.css';
 
@@ -17,10 +18,22 @@ type Props = {
   pluginName: string;
 };
 
-export const formatValue = (val: number) => {
-  if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
-  return val.toString();
-};
+export function useChartFormatters() {
+  const { t, i18n } = useTranslation();
+  return React.useMemo(() => {
+    const number = new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 });
+    const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeZone: 'UTC' });
+    return {
+      formatValue: number.format,
+      formatDate(label: string) {
+        if (!label || label === 'Unknown') return t('studioUi.unknown');
+        // Daily API buckets already identify a calendar date.
+        const time = Date.parse(label);
+        return /^\d{4}-\d{2}-\d{2}/.test(label) && Number.isFinite(time) ? date.format(time) : label;
+      },
+    };
+  }, [i18n.language, t]);
+}
 
 export const AXIS = { axisLine: false, tickLine: false, tick: { fill: 'var(--muted)', fontSize: 12 } } as const;
 
@@ -29,14 +42,16 @@ export const GRID = <CartesianGrid stroke="var(--line)" vertical={false} />;
 export const CURSOR = { stroke: 'var(--fg)', strokeWidth: 1 };
 
 export const ChartTip = ({ active, payload, label }: any) => {
+  const { i18n } = useTranslation();
+  const { formatDate } = useChartFormatters();
   if (!active || !payload?.length) return null;
   return (
     <div className="st-tip">
-      <span className="label label-fg">{label}</span>
+      <span className="label label-fg">{formatDate(label)}</span>
       {payload.map((entry: any, index: number) => (
         <span key={index} className="st-tip-row">
           <span className="dot" style={{ background: entry.color }} />
-          {entry.name}: {entry.dataKey === 'earnings' ? `€${entry.value.toLocaleString()}` : entry.value}
+          {entry.name}: {entry.dataKey === 'earnings' ? entry.value.toLocaleString(i18n.language, { style: 'currency', currency: 'EUR' }) : entry.value.toLocaleString(i18n.language)}
         </span>
       ))}
     </div>
@@ -72,7 +87,7 @@ export const KpiCard = ({ title, value, comparison, icon: Icon, chartData, dataK
 };
 
 export const RatingBars = ({ summary }: { summary: any }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <div className="st-an-bars">
       {summary.breakdown?.map((b: any) => {
@@ -81,7 +96,7 @@ export const RatingBars = ({ summary }: { summary: any }) => {
           <div key={b.stars}>
             <span className="small">{t('studio.analytics.stars_count', { count: b.stars })}</span>
             <div className="meter meter-pumpkin"><span style={{ width: `${pct}%` }} /></div>
-            <span className="small num">{b.count}</span>
+            <span className="small num">{b.count.toLocaleString(i18n.language)}</span>
           </div>
         );
       })}
@@ -98,7 +113,8 @@ const Telemetry = ({ icon: Icon, label, value, hint, text }: any) => (
 );
 
 export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { formatDate, formatValue } = useChartFormatters();
   const { processedData, totals, ratingSummary, referrers, telemetry, timeframe, setTimeframe, loading } = useAnalytics(pluginId);
   const timeframes: [string, string][] = [
     ['Today', t('studio.analytics.tf_today')],
@@ -133,7 +149,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
       <div className="stats st-an-stats">
         <KpiCard
           title={t('studio.analytics.kpi_revenue')}
-          value={`€${totals.earnings.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
+          value={totals.earnings.toLocaleString(i18n.language, { style: 'currency', currency: 'EUR' })}
           comparison={0}
           icon={DollarSign}
           chartData={processedData}
@@ -141,7 +157,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
         />
         <KpiCard
           title={t('studio.analytics.kpi_downloads')}
-          value={totals.downloads.toLocaleString()}
+          value={totals.downloads.toLocaleString(i18n.language)}
           comparison={0}
           icon={Download}
           chartData={processedData}
@@ -149,7 +165,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
         />
         <KpiCard
           title={t('studio.analytics.kpi_views')}
-          value={totals.views.toLocaleString()}
+          value={totals.views.toLocaleString(i18n.language)}
           comparison={0}
           icon={MousePointer2}
           chartData={processedData}
@@ -165,7 +181,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
         />
         <KpiCard
           title={t('studio.analytics.kpi_avg_rating')}
-          value={ratingSummary?.averageRating ? `${ratingSummary.averageRating.toFixed(1)} / 5.0` : '--'}
+          value={ratingSummary?.averageRating ? `${ratingSummary.averageRating.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5` : '--'}
           comparison={0}
           icon={Star}
           chartData={processedData}
@@ -188,19 +204,19 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
             <Telemetry
               icon={Server}
               label={t('studio.analytics.active_servers_24h')}
-              value={telemetry?.activeServers24h?.toLocaleString() ?? 0}
+              value={telemetry?.activeServers24h?.toLocaleString(i18n.language) ?? 0}
               hint={t('studio.analytics.weekly_active_7d', { count: telemetry?.activeServers7d ?? 0 })}
             />
             <Telemetry
               icon={Users}
               label={t('studio.analytics.total_player_reach')}
-              value={telemetry?.totalPlayersOnline?.toLocaleString() ?? 0}
+              value={telemetry?.totalPlayersOnline?.toLocaleString(i18n.language) ?? 0}
               hint={t('studio.analytics.concurrent_players')}
             />
             <Telemetry
               icon={Activity}
               label={t('studio.analytics.peak_24h_players')}
-              value={telemetry?.peakPlayers24h?.toLocaleString() ?? 0}
+              value={telemetry?.peakPlayers24h?.toLocaleString(i18n.language) ?? 0}
               hint={t('studio.analytics.highest_concurrency')}
             />
             <Telemetry
@@ -241,7 +257,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                   <span className="label">{t('studio.analytics.server_software')}</span>
                   <div className="row st-an-tight">
                     {telemetry.serverTypes.map((st, i) => (
-                      <span key={i} className="tag tag-fg">{st.label}: {st.count} ({st.percentage}%)</span>
+                      <span key={i} className="tag tag-fg">{st.label}: {st.count.toLocaleString(i18n.language)} ({st.percentage}%)</span>
                     ))}
                   </div>
                 </div>
@@ -269,7 +285,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                     ))}
                   </div>
                 ) : (
-                  <span className="small">Linux / Bare Metal</span>
+                  <span className="small">{t('studioUi.bare_metal')}</span>
                 )}
               </div>
             </div>
@@ -280,7 +296,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                 <dl className="specs st-an-scroll">
                   {telemetry.countries.slice(0, 6).map((c, i) => (
                     <React.Fragment key={i}>
-                      <dt className="st-an-clip" title={c.countryName}>{c.countryName}</dt>
+                      <dt className="st-an-clip" title={regionName(c, i18n.language)}>{regionName(c, i18n.language)}</dt>
                       <dd className="small">
                         {t('studio.analytics.locations_row', { servers: c.servers, players: c.players })}
                       </dd>
@@ -310,7 +326,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={processedData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     {GRID}
-                    <XAxis dataKey="date" {...AXIS} dy={8} />
+                    <XAxis dataKey="date" {...AXIS} tickFormatter={formatDate} dy={8} />
                     <YAxis {...AXIS} tickFormatter={formatValue} />
                     <Tooltip content={<ChartTip />} cursor={CURSOR} />
                     <Area type="linear" dataKey="downloads" name={t('studio.analytics.downloads')} stroke="var(--fg)" strokeWidth={3} fill="var(--fg)" fillOpacity={0.06} />
@@ -331,7 +347,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={processedData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                     {GRID}
-                    <XAxis dataKey="date" {...AXIS} dy={8} />
+                    <XAxis dataKey="date" {...AXIS} tickFormatter={formatDate} dy={8} />
                     <YAxis domain={[1, 5]} {...AXIS} />
                     <Tooltip content={<ChartTip />} cursor={CURSOR} />
                     <Line type="linear" dataKey="avgRating" name={t('studio.analytics.kpi_avg_rating')} stroke="var(--pumpkin)" strokeWidth={3} dot={{ r: 3, fill: 'var(--pumpkin)', strokeWidth: 0 }} />
@@ -351,7 +367,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
               </div>
               <div className="panel-body stack">
                 <div className="st-an-score">
-                  <span className="stat-value">{ratingSummary.averageRating.toFixed(1)}</span>
+                  <span className="stat-value">{ratingSummary.averageRating.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
                   <span className="small">{t('studio.analytics.customer_reviews_count', { count: ratingSummary.totalReviews })}</span>
                 </div>
                 <RatingBars summary={ratingSummary} />
@@ -373,7 +389,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                         <strong>{r.referrer}</strong>
                         <span className="ledger-sub">{t('studio.analytics.views_downloads', { views: r.views, downloads: r.downloads })}</span>
                       </span>
-                      <span className="tag tag-success">{r.ctr}% CTR</span>
+                      <span className="tag tag-success">{t('studioUi.ctr', { percent: r.ctr })}</span>
                     </li>
                   ))}
                 </ul>

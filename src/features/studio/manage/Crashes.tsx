@@ -9,7 +9,7 @@ import {
     ChevronDown, ChevronUp, Terminal, Layers, Cpu
 } from 'lucide-react';
 import api from '../../../lib/api';
-import { AXIS, GRID, CURSOR, ChartTip, formatValue } from './Analytics';
+import { AXIS, GRID, CURSOR, ChartTip, useChartFormatters } from './Analytics';
 import type { PluginData } from './ManagePluginPage';
 
 interface CrashBacktraceFrame {
@@ -75,7 +75,8 @@ type Props = {
 };
 
 const Crashes: React.FC<Props> = ({ plugin }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const { formatDate, formatValue } = useChartFormatters();
     const [data, setData] = useState<PluginCrashOverview | null>(null);
     const [loading, setLoading] = useState(true);
     const [range, setRange] = useState<string>('30d');
@@ -142,15 +143,16 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
 
     const handleCopyTrace = (issue: PluginCrashGroupItem) => {
         const lines = [
-            `Plugin: ${plugin.name} v${issue.pluginVersion}${issue.apiVersion ? ` (API v${issue.apiVersion})` : ''}`,
-            `Trap: ${issue.trapCode}`,
-            issue.entryHook ? `Hook: ${issue.entryHook}` : null,
-            issue.location ? `Location: ${issue.location}` : null,
-            `Error: ${issue.errorMessage}`,
-            `Fingerprint: ${issue.fingerprint}`,
+            t('studioUi.trace_plugin', { name: plugin.name, version: issue.pluginVersion }) +
+                (issue.apiVersion ? ` (API v${issue.apiVersion})` : ''),
+            t('studioUi.trace_trap', { code: issue.trapCode }),
+            issue.entryHook ? t('studioUi.trace_hook', { hook: issue.entryHook }) : null,
+            issue.location ? t('studioUi.trace_location', { location: issue.location }) : null,
+            t('studioUi.trace_error', { error: issue.errorMessage }),
+            t('studioUi.trace_fingerprint', { fingerprint: issue.fingerprint }),
             '',
             ...issue.wasmBacktrace.map((f, idx) => {
-                const fnLabel = f.func_name || (f.func_index !== undefined ? `wasm-function[${f.func_index}]` : '<unknown>');
+                const fnLabel = f.func_name || (f.func_index !== undefined ? `wasm-function[${f.func_index}]` : `<${t('studioUi.unknown')}>`);
                 const modLabel = f.module_name ? ` (${f.module_name})` : '';
                 const offLabel = f.wasm_offset !== undefined ? ` @ 0x${f.wasm_offset.toString(16)}` : '';
                 return `  #${idx} ${fnLabel}${modLabel}${offLabel}`;
@@ -206,7 +208,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                 <div className="stat">
                     <span className="label st-an-label"><ShieldCheck />{t('studio.crashes.kpi_crash_free')}</span>
                     <span className={`stat-value st-an-value ${crashFreePct >= 99 ? 'st-pos' : crashFreePct < 95 ? 'st-neg' : ''}`}>
-                        {crashFreePct.toFixed(1)}%
+                        {crashFreePct.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
                     </span>
                     <span className="small">
                         {t('studio.crashes.kpi_crash_free_hint', {
@@ -218,7 +220,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
 
                 <div className="stat">
                     <span className="label st-an-label"><AlertTriangle />{t('studio.crashes.kpi_open_issues')}</span>
-                    <span className="stat-value st-an-value">{(data?.openIssuesCount ?? 0).toLocaleString()}</span>
+                    <span className="stat-value st-an-value">{(data?.openIssuesCount ?? 0).toLocaleString(i18n.language)}</span>
                     <span className="small">
                         {t('studio.crashes.kpi_open_issues_hint', {
                             resolved: data?.resolvedIssuesCount ?? 0,
@@ -229,13 +231,13 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
 
                 <div className="stat">
                     <span className="label st-an-label"><Activity />{t('studio.crashes.kpi_total_events')}</span>
-                    <span className="stat-value st-an-value">{(data?.totalOccurrences ?? 0).toLocaleString()}</span>
+                    <span className="stat-value st-an-value">{(data?.totalOccurrences ?? 0).toLocaleString(i18n.language)}</span>
                     <span className="small">{t('studio.crashes.kpi_total_events_hint')}</span>
                 </div>
 
                 <div className="stat">
                     <span className="label st-an-label"><Server />{t('studio.crashes.kpi_affected_servers')}</span>
-                    <span className="stat-value st-an-value">{(data?.crashedServersCount ?? 0).toLocaleString()}</span>
+                    <span className="stat-value st-an-value">{(data?.crashedServersCount ?? 0).toLocaleString(i18n.language)}</span>
                     <span className="small">{t('studio.crashes.kpi_affected_servers_hint')}</span>
                 </div>
             </div>
@@ -255,7 +257,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={data?.dailyTrend ?? []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                 {GRID}
-                                <XAxis dataKey="date" {...AXIS} dy={8} />
+                                <XAxis dataKey="date" {...AXIS} tickFormatter={formatDate} dy={8} />
                                 <YAxis {...AXIS} tickFormatter={formatValue} allowDecimals={false} />
                                 <Tooltip content={<ChartTip />} cursor={CURSOR} />
                                 <Area
@@ -382,6 +384,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                                             className="button button-ghost button-sm"
                                             onClick={() => toggleExpand(issue.id)}
                                             aria-expanded={isExpanded}
+                                            aria-label={isExpanded ? t('plugin.commands.show_less') : t('storeUi.expand')}
                                         >
                                             {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                                         </button>
@@ -408,7 +411,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                                             <span className="spacer" />
                                             <span>
                                                 {t('studio.crashes.last_seen', {
-                                                    date: new Date(issue.lastSeen).toLocaleString(),
+                                                    date: new Date(issue.lastSeen).toLocaleString(i18n.language),
                                                 })}
                                             </span>
                                         </div>
@@ -442,7 +445,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                                                                         f.func_name ||
                                                                         (f.func_index !== undefined
                                                                             ? `wasm-function[${f.func_index}]`
-                                                                            : '<unknown>');
+                                                                            : `<${t('studioUi.unknown')}>`);
                                                                     const modName = f.module_name ? ` (${f.module_name})` : '';
                                                                     const offset =
                                                                         f.wasm_offset !== undefined
@@ -466,12 +469,12 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                                                         <div className="row st-an-tight">
                                                             {issue.serverVersionDistribution.map((sw, i) => (
                                                                 <span key={i} className="tag tag-fg">
-                                                                    {sw.label}: {sw.count} ({sw.percentage}%)
+                                                                    {sw.label}: {sw.count.toLocaleString(i18n.language)} ({sw.percentage}%)
                                                                 </span>
                                                             ))}
                                                             {issue.osDistribution.map((os, i) => (
                                                                 <span key={i} className="tag">
-                                                                    {os.label}: {os.count} ({os.percentage}%)
+                                                                    {os.label}: {os.count.toLocaleString(i18n.language)} ({os.percentage}%)
                                                                 </span>
                                                             ))}
                                                             {issue.latestMinecraftVersion && (
@@ -490,7 +493,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                                                         <code className="mono small st-add-break">{issue.fingerprint}</code>
                                                         <span className="small muted">
                                                             {t('studio.crashes.first_seen', {
-                                                                date: new Date(issue.firstSeen).toLocaleString(),
+                                                                date: new Date(issue.firstSeen).toLocaleString(i18n.language),
                                                             })}
                                                         </span>
                                                     </div>

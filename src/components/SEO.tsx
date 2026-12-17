@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   ACCOUNTS_ORIGIN,
+  APP_SURFACE,
   IS_ACCOUNTS_SURFACE,
   IS_SERVERS_SURFACE,
   MARKET_ORIGIN,
@@ -38,24 +40,12 @@ const SITE_NAME = IS_ACCOUNTS_SURFACE
     ? 'Pumpkin Servers'
     : 'Pumpkin Market';
 
-const DEFAULT_DESCRIPTION = IS_ACCOUNTS_SURFACE
-  ? 'Single sign-on, passkeys, 2FA security, and server management across PumpkinMC services.'
-  : IS_SERVERS_SURFACE
-    ? 'Explore community Minecraft servers powered by Pumpkin, with live player counts and zero fake slots.'
-    : 'Discover, download, and publish high-performance WebAssembly plugins for PumpkinMC Minecraft servers.';
-
-const DEFAULT_KEYWORDS = IS_ACCOUNTS_SURFACE
-  ? 'pumpkinmc, pumpkin account, minecraft sso, passkeys, server telemetry'
-  : IS_SERVERS_SURFACE
-    ? 'minecraft servers, pumpkin servers, pumpkinmc server list, rust minecraft server'
-    : 'minecraft, plugins, wasm, marketplace, mc plugins, development';
-
 const SEO = ({
   title,
   ogTitle,
-  description = DEFAULT_DESCRIPTION,
+  description: customDescription,
   ogDescription,
-  keywords = DEFAULT_KEYWORDS,
+  keywords: customKeywords,
   canonical,
   ogType = 'website',
   ogImage = '/icon.png',
@@ -63,6 +53,9 @@ const SEO = ({
   twitterLabels,
 }: SEOProps) => {
   const location = useLocation();
+  const { t } = useTranslation();
+  const description = customDescription ?? t(`sharedUi.${APP_SURFACE}_description`);
+  const keywords = customKeywords ?? t(`sharedUi.${APP_SURFACE}_keywords`);
   const fullTitle =
     !title || title === SITE_NAME || title.endsWith(`| ${SITE_NAME}`) || title.endsWith(`— ${SITE_NAME}`)
       ? title || SITE_NAME

@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, Menu, Plus, Server, Store, X } from 'lucide-react';
 import { Select } from '../components/Select';
-import SEO from '../components/SEO';
 import { openCookiePreferencesModal } from '../lib/consent';
 import api from '../lib/api';
 import { getAccountsUrl, getMarketUrl, getServersUrl, useCrossSubdomainSso } from '../lib/domains';
@@ -70,11 +69,14 @@ const UserChip = ({ user, onNavigate }: { user: any; onNavigate: () => void }) =
   );
 };
 
-const MenuToggle = ({ open, onToggle }: { open: boolean; onToggle: () => void }) => (
-  <button type="button" className="button button-icon button-sm menu-toggle" onClick={onToggle} aria-label="Toggle menu" aria-expanded={open}>
-    {open ? <X /> : <Menu />}
-  </button>
-);
+const MenuToggle = ({ open, onToggle }: { open: boolean; onToggle: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <button type="button" className="button button-icon button-sm menu-toggle" onClick={onToggle} aria-label={t('sharedUi.toggle_menu')} aria-expanded={open}>
+      {open ? <X /> : <Menu />}
+    </button>
+  );
+};
 
 const useMenu = () => {
   const [open, setOpen] = useState(false);
@@ -91,9 +93,9 @@ const Masthead = ({ user }: any) => {
     <>
       <NavLink to="/search" onClick={menu.close}>{t('nav.browse')}</NavLink>
       {sso ? (
-        <a href={getServersUrl('/')} onClick={menu.close}>Servers</a>
+        <a href={getServersUrl('/')} onClick={menu.close}>{t('sharedUi.servers')}</a>
       ) : (
-        <NavLink to="/servers" onClick={menu.close}>Servers</NavLink>
+        <NavLink to="/servers" onClick={menu.close}>{t('sharedUi.servers')}</NavLink>
       )}
       {user && (user.plugin_count > 0 || user.is_developer) && <NavLink to="/dashboard" onClick={menu.close}>{t('nav.dashboard')}</NavLink>}
       {user && <NavLink to={user.is_developer ? '/dashboard/plugins?create=true' : '/dashboard/plugins'} onClick={menu.close}>{t('nav.publish', 'Publish')}</NavLink>}
@@ -115,9 +117,9 @@ const Masthead = ({ user }: any) => {
         <div className="masthead-bar">
           <Link to="/" className="brand" onClick={menu.close}>
             <img src="/icon.png" alt="Pumpkin" />
-            <span className="brand-name"><span>Market</span></span>
+            <span className="brand-name"><span>{t('nav.market')}</span></span>
           </Link>
-          <nav className="navlinks" aria-label="Main">{links}</nav>
+          <nav className="navlinks" aria-label={t('sharedUi.main')}>{links}</nav>
           <div className="masthead-search">
             <NavSearch onNavigate={menu.close} />
           </div>
@@ -126,7 +128,7 @@ const Masthead = ({ user }: any) => {
         </div>
       </div>
       {menu.open && (
-        <nav className="mobile-menu" aria-label="Menu">
+        <nav className="mobile-menu" aria-label={t('sharedUi.menu')}>
           <div className="page">
             {links}
             <div className="mobile-menu-actions">{actions}</div>
@@ -165,15 +167,15 @@ const StudioMasthead = ({ user }: any) => {
         <div className="masthead-bar">
           <Link to="/dashboard/plugins" className="brand" onClick={menu.close}>
             <img src="/icon.png" alt="Pumpkin" />
-            <span className="brand-name"><span>Studio</span></span>
+            <span className="brand-name"><span>{t('sharedUi.studio')}</span></span>
           </Link>
-          <nav className="navlinks" aria-label="Studio">{links}</nav>
+          <nav className="navlinks" aria-label={t('sharedUi.studio')}>{links}</nav>
           <div className="masthead-actions">{actions}</div>
           <MenuToggle open={menu.open} onToggle={menu.toggle} />
         </div>
       </div>
       {menu.open && (
-        <nav className="mobile-menu" aria-label="Menu">
+        <nav className="mobile-menu" aria-label={t('sharedUi.menu')}>
           <div className="page">
             {links}
             <div className="mobile-menu-actions">{actions}</div>
@@ -210,7 +212,7 @@ const AccountsMasthead = ({ user }: any) => {
       {user && (
         <>
           <NavLink to="/settings" end onClick={menu.close}>{t('nav.profile')}</NavLink>
-          <a href={getServersUrl('/')} onClick={menu.close}>Servers</a>
+          <a href={getServersUrl('/')} onClick={menu.close}>{t('sharedUi.servers')}</a>
           <a href={getMarketUrl('/search')} onClick={menu.close}>{t('nav.market', 'Market')}</a>
           {(user.plugin_count > 0 || user.is_developer) && (
             <a href={getMarketUrl('/dashboard')} onClick={menu.close}>
@@ -221,7 +223,7 @@ const AccountsMasthead = ({ user }: any) => {
       )}
       {!user && (
         <>
-          <a href={getServersUrl('/')} onClick={menu.close}>Servers</a>
+          <a href={getServersUrl('/')} onClick={menu.close}>{t('sharedUi.servers')}</a>
           <a href={getMarketUrl('/')} onClick={menu.close}>{t('nav.market', 'Market')}</a>
         </>
       )}
@@ -248,16 +250,16 @@ const AccountsMasthead = ({ user }: any) => {
         <div className="masthead-bar">
           <Link to={user ? '/settings' : '/login'} className="brand" onClick={menu.close}>
             <img src="/icon.png" alt="Pumpkin" />
-            <span className="brand-name"><span>Account</span></span>
+            <span className="brand-name"><span>{t('sharedUi.account')}</span></span>
           </Link>
-          <nav className="navlinks" aria-label="Account">{links}</nav>
+          <nav className="navlinks" aria-label={t('sharedUi.account')}>{links}</nav>
           <span className="spacer" />
           <div className="masthead-actions">{actions}</div>
           <MenuToggle open={menu.open} onToggle={menu.toggle} />
         </div>
       </div>
       {menu.open && (
-        <nav className="mobile-menu" aria-label="Menu">
+        <nav className="mobile-menu" aria-label={t('sharedUi.menu')}>
           <div className="page">
             {links}
             <div className="mobile-menu-actions">{actions}</div>
@@ -277,15 +279,15 @@ const AccountsFooter = () => {
           <div>
             <Link to="/" className="brand">
               <img src="/icon.png" alt="" />
-              <span className="brand-name">Pumpkin <span>Account</span></span>
+              <span className="brand-name">Pumpkin <span>{t('sharedUi.account')}</span></span>
             </Link>
           </div>
           <div className="colophon-col">
-            <span className="label">Ecosystem</span>
+            <span className="label">{t('sharedUi.ecosystem')}</span>
             <ul>
               <li><a href="https://pumpkinmc.org">PumpkinMC</a></li>
-              <li><a href={getServersUrl('/')}>Pumpkin Servers</a></li>
-              <li><a href={getMarketUrl('/')}>Pumpkin Market</a></li>
+              <li><a href={getServersUrl('/')}>Pumpkin {t('sharedUi.servers')}</a></li>
+              <li><a href={getMarketUrl('/')}>Pumpkin {t('nav.market')}</a></li>
             </ul>
           </div>
           <div className="colophon-col">
@@ -297,7 +299,7 @@ const AccountsFooter = () => {
             </ul>
           </div>
           <div className="colophon-col">
-            <span className="label">Preferences</span>
+            <span className="label">{t('sharedUi.preferences')}</span>
             <ul>
               <li><button type="button" onClick={openCookiePreferencesModal}>{t('nav.cookie_preferences', 'Cookie Preferences')}</button></li>
             </ul>
@@ -305,7 +307,7 @@ const AccountsFooter = () => {
         </div>
         <div className="colophon-base">
           <span>© 2026 PumpkinMC</span>
-          <span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+          <span>{t('sharedUi.disclaimer')}</span>
           <span className="spacer" />
           <LanguageSelector />
         </div>
@@ -318,7 +320,6 @@ export const AccountsLayout = () => {
   const { user } = useAuth();
   return (
     <>
-      <SEO />
       <AccountsMasthead user={user} />
       <main className="shell-main">
         <Suspense fallback={<PageLoader />}>
@@ -340,9 +341,9 @@ const ServersMasthead = ({ user }: any) => {
     <>
       <NavLink to="/" end onClick={menu.close}>{t('nav.browse')}</NavLink>
       {sso ? (
-        <a href={listServerHref} onClick={menu.close}>Your Servers</a>
+        <a href={listServerHref} onClick={menu.close}>{t('sharedUi.your_servers')}</a>
       ) : (
-        <Link to={listServerHref} onClick={menu.close}>Your Servers</Link>
+        <Link to={listServerHref} onClick={menu.close}>{t('sharedUi.your_servers')}</Link>
       )}
       <a href={getMarketUrl('/')} onClick={menu.close}>{t('nav.market', 'Market')}</a>
     </>
@@ -352,11 +353,11 @@ const ServersMasthead = ({ user }: any) => {
     <>
       {sso ? (
         <a href={listServerHref} className="button button-sm" onClick={menu.close}>
-          <Plus size={15} /> List Server
+          <Plus size={15} /> {t('sharedUi.list_server')}
         </a>
       ) : (
         <Link to={listServerHref} className="button button-sm" onClick={menu.close}>
-          <Plus size={15} /> List Server
+          <Plus size={15} /> {t('sharedUi.list_server')}
         </Link>
       )}
       {user ? (
@@ -376,16 +377,16 @@ const ServersMasthead = ({ user }: any) => {
         <div className="masthead-bar">
           <Link to="/" className="brand" onClick={menu.close}>
             <img src="/icon.png" alt="Pumpkin" />
-            <span className="brand-name"><span>Servers</span></span>
+            <span className="brand-name"><span>{t('sharedUi.servers')}</span></span>
           </Link>
-          <nav className="navlinks" aria-label="Servers">{links}</nav>
+          <nav className="navlinks" aria-label={t('sharedUi.servers')}>{links}</nav>
           <span className="spacer" />
           <div className="masthead-actions">{actions}</div>
           <MenuToggle open={menu.open} onToggle={menu.toggle} />
         </div>
       </div>
       {menu.open && (
-        <nav className="mobile-menu" aria-label="Menu">
+        <nav className="mobile-menu" aria-label={t('sharedUi.menu')}>
           <div className="page">
             {links}
             <div className="mobile-menu-actions">{actions}</div>
@@ -408,21 +409,21 @@ const ServersFooter = () => {
           <div>
             <Link to="/" className="brand">
               <img src="/icon.png" alt="" />
-              <span className="brand-name">Pumpkin <span>Servers</span></span>
+              <span className="brand-name">Pumpkin <span>{t('sharedUi.servers')}</span></span>
             </Link>
           </div>
           <div className="colophon-col">
-            <span className="label">Directory</span>
+            <span className="label">{t('sharedUi.directory')}</span>
             <ul>
-              <li><Link to="/"><Server size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />Browse Servers</Link></li>
+              <li><Link to="/"><Server size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />{t('sharedUi.browse_servers')}</Link></li>
               <li>
                 {sso ? (
-                  <a href={listServerHref}>List Your Server</a>
+                  <a href={listServerHref}>{t('sharedUi.list_your_server')}</a>
                 ) : (
-                  <Link to={listServerHref}>List Your Server</Link>
+                  <Link to={listServerHref}>{t('sharedUi.list_your_server')}</Link>
                 )}
               </li>
-              <li><a href={getMarketUrl('/')}>Pumpkin Market</a></li>
+              <li><a href={getMarketUrl('/')}>Pumpkin {t('nav.market')}</a></li>
               <li><a href="https://pumpkinmc.org">PumpkinMC</a></li>
             </ul>
           </div>
@@ -436,7 +437,7 @@ const ServersFooter = () => {
             </ul>
           </div>
           <div className="colophon-col">
-            <span className="label">Preferences</span>
+            <span className="label">{t('sharedUi.preferences')}</span>
             <ul>
               <li><button type="button" onClick={openCookiePreferencesModal}>{t('nav.cookie_preferences', 'Cookie Preferences')}</button></li>
             </ul>
@@ -444,7 +445,7 @@ const ServersFooter = () => {
         </div>
         <div className="colophon-base">
           <span>© 2026 PumpkinMC</span>
-          <span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+          <span>{t('sharedUi.disclaimer')}</span>
           <span className="spacer" />
           <LanguageSelector />
         </div>
@@ -485,7 +486,7 @@ const LANGUAGES = [
 ];
 
 const LanguageSelector = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, login } = useAuth();
 
   const handleLanguageChange = async (newLang: string) => {
@@ -509,7 +510,7 @@ const LanguageSelector = () => {
       options={LANGUAGES}
       value={currentLang}
       onChange={handleLanguageChange}
-      aria-label="Language selection"
+      aria-label={t('sharedUi.languages')}
       className="language-select"
     />
   );
@@ -524,14 +525,14 @@ const Footer = () => {
           <div>
             <Link to="/" className="brand">
               <img src="/icon.png" alt="" />
-              <span className="brand-name">Pumpkin <span>Market</span></span>
+              <span className="brand-name">Pumpkin <span>{t('nav.market')}</span></span>
             </Link>
           </div>
           <div className="colophon-col">
             <span className="label">{t('nav.market', 'Market')}</span>
             <ul>
               <li><Link to="/search">{t('nav.browse')}</Link></li>
-              <li><a href={getServersUrl('/')}>Pumpkin Servers</a></li>
+              <li><a href={getServersUrl('/')}>Pumpkin {t('sharedUi.servers')}</a></li>
               <li><Link to="/dashboard/plugins">{t('nav.publish', 'Publish')}</Link></li>
               <li><a href="https://pumpkinmc.org">Pumpkin</a></li>
             </ul>
@@ -555,7 +556,7 @@ const Footer = () => {
         </div>
         <div className="colophon-base">
           <span>© 2026 PumpkinMC</span>
-          <span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+          <span>{t('sharedUi.disclaimer')}</span>
           <span className="spacer" />
           <LanguageSelector />
         </div>

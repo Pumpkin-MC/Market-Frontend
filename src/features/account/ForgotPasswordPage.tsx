@@ -1,3 +1,4 @@
+import SEO from '../../components/SEO';
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +42,7 @@ const ForgotPasswordPage = () => {
     setEmailValid(isEmailValid);
 
     if (!isEmailValid) {
-      setError('Please enter a valid email address.');
+      setError(t('accountUi.invalid_email'));
       return;
     }
 
@@ -64,16 +65,16 @@ const ForgotPasswordPage = () => {
     }
 
     if (!currentToken) {
-      setError('Please complete the security check.');
+      setError(t('accountUi.captcha_required'));
       setIsSubmitting(false);
       return;
     }
 
     try {
       await api.post('/auth/forgot-password', { email, captchaToken: currentToken });
-      setMessage('If an account exists with that email, a reset link has been sent.');
+      setMessage(t('accountUi.reset_sent'));
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Something went wrong. Please try again.');
+      setError(err.response?.data?.error || t('common.error'));
       if (turnstileRef.current) {
         try {
           turnstileRef.current.reset();
@@ -85,15 +86,18 @@ const ForgotPasswordPage = () => {
     }
   };
 
+  const title = t('auth.reset_password_title');
+  const cut = title.lastIndexOf(' ') + 1;
   const emailIsInvalid = emailTouched && emailValid === false;
   const emailIsValid   = emailTouched && emailValid === true;
 
   return (
     <div className="ac-auth">
+      <SEO title={t('auth.reset_password_title')} />
       <div className="panel panel-fg ac-card">
         <div className="ac-card-head">
-          <h1 className="h1">Reset your <span className="mark">password</span></h1>
-          <p className="small">Enter your email and we'll send you a link to reset your password.</p>
+          <h1 className="h1">{title.slice(0, cut)}<span className="mark">{title.slice(cut)}</span></h1>
+          <p className="small">{t('auth.reset_password_instructions')}</p>
         </div>
 
         <form className="stack" onSubmit={handleSubmit} noValidate>
@@ -130,7 +134,7 @@ const ForgotPasswordPage = () => {
               {emailIsValid && <Check className="ac-ok" />}
             </span>
             {emailIsInvalid && (
-              <span className="field-error"><AlertCircle size={14} />Please enter a valid email address</span>
+              <span className="field-error"><AlertCircle size={14} />{t('accountUi.invalid_email')}</span>
             )}
           </label>
 
@@ -146,12 +150,12 @@ const ForgotPasswordPage = () => {
           </div>
 
           <button className="button button-primary button-lg button-block" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
-            {isSubmitting ? 'Sending...' : 'Send reset link'}
+            {isSubmitting ? t('accountUi.sending') : t('auth.send_reset_link')}
           </button>
         </form>
 
         <p className="ac-card-foot small">
-          Remembered your password? <Link to="/login" className="link link-pumpkin">Sign in</Link>
+          {t('accountUi.remember_password')} <Link to="/login" className="link link-pumpkin">{t('auth.sign_in')}</Link>
         </p>
       </div>
     </div>

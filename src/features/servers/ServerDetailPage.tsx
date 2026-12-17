@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -33,33 +34,25 @@ import {
   getMarketUrl,
   useCrossSubdomainSso,
 } from '../../lib/domains';
+import { categoryLabel } from '../../lib/categories';
+import { regionName } from '../../lib/regions';
+import { relativeServerTime } from './format';
 import { getPluginUrl } from '../../lib/url';
 import { ServerTagBadge } from './ServerTagBadge';
 import { type PublicServerDetailResponse } from './constants';
 import '../../styles/store.css';
 import '../../styles/servers.css';
 
-const formatRelativeTime = (iso: string | null | undefined): string => {
-  if (!iso) return '—';
-  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (diffSec < 60) return 'Just now';
-  const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-};
-
 const safeMarkdownComponents = {
-  img: ({ src, alt }: { src?: string | Blob; alt?: string }) => {
+  img: function ServerIllustration({ src, alt }: { src?: string | Blob; alt?: string }) {
+    const { t } = useTranslation();
     const isSafe =
       typeof src === 'string' &&
       (src.startsWith('https://') || src.startsWith('http://') || src.startsWith('/'));
     return isSafe ? (
       <img
         src={src}
-        alt={alt || 'Server illustration'}
+        alt={alt || t('serversUi.illustration')}
         loading="lazy"
         decoding="async"
         style={{ maxWidth: '100%', borderRadius: 0, border: '2px solid var(--line)', marginTop: 8 }}
@@ -80,6 +73,7 @@ const safeMarkdownComponents = {
 
 const ServerDetailPage = () => {
   const { id } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -99,7 +93,7 @@ const ServerDetailPage = () => {
       const res = await api.get<PublicServerDetailResponse>(`/servers/${encodeURIComponent(id)}`);
       setDetail(res.data);
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Server listing not found.');
+      setError(err?.response?.data?.error || '');
     } finally {
       setLoading(false);
     }
@@ -144,7 +138,7 @@ const ServerDetailPage = () => {
           : prev
       );
     } catch (err: any) {
-      alert(err?.response?.data?.error || 'Could not update server upvote.');
+      alert(err?.response?.data?.error || t('serversUi.upvoteFailed'));
     } finally {
       setUpvoting(false);
     }
@@ -156,22 +150,22 @@ const ServerDetailPage = () => {
     return (
       <div className="sf-loader">
         <span className="loading" />
-        <p className="small">Loading server showcase…</p>
+        <p className="small">{t('serversUi.showcaseLoading')}</p>
       </div>
     );
   }
 
-  if (error || !detail) {
+  if (error !== null || !detail) {
     return (
       <section className="band">
         <div className="page">
           <div className="panel">
             <div className="blank">
               <Server size={36} className="muted" />
-              <p className="h2">Server not found</p>
-              <p className="small">{error || 'This server listing may have been unlisted or removed.'}</p>
+              <p className="h2">{t('serversUi.notFound')}</p>
+              <p className="small">{error === null ? t('serversUi.removed') : error || t('serversUi.notListed')}</p>
               <Link to={backPath} className="button button-primary">
-                <ArrowLeft size={15} /> Back to Server List
+                <ArrowLeft size={15} /> {t('serversUi.back')}
               </Link>
             </div>
           </div>
@@ -184,7 +178,7 @@ const ServerDetailPage = () => {
   const chartData = detail.samples.map((pt) => {
     const dt = new Date(pt.timestamp);
     return {
-      label: dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      label: dt.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }),
       onlinePlayers: pt.onlinePlayers,
     };
   });
@@ -202,7 +196,7 @@ const ServerDetailPage = () => {
         <div className="page stack" style={{ '--gap': '1.25rem' } as React.CSSProperties}>
           <div>
             <Link to={backPath} className="button button-sm">
-              <ArrowLeft size={14} /> All Pumpkin Servers
+              <ArrowLeft size={14} /> {t('serversUi.allServers')}
             </Link>
           </div>
 
@@ -218,7 +212,7 @@ const ServerDetailPage = () => {
             >
               <div className="sv-icon sv-icon-lg">
                 {server.iconUrl ? (
-                  <img src={server.iconUrl} alt={`${server.name} icon`} />
+                  <img src={server.iconUrl} alt={t('serversUi.iconAlt', { name: server.name })} />
                 ) : (
                   server.name.charAt(0).toUpperCase()
                 )}
@@ -232,7 +226,7 @@ const ServerDetailPage = () => {
                   <span
                     className={`sticker sticker-sm ${server.isOnline ? 'sticker-success' : ''}`}
                   >
-                    {server.isOnline ? 'Online' : 'Offline'}
+                    {server.isOnline ? t('serversUi.online') : t('serversUi.offline')}
                   </span>
                 </div>
 
@@ -253,7 +247,7 @@ const ServerDetailPage = () => {
                   ))}
                   {server.bedrockAddress && !server.tags.includes('crossplay') && (
                     <span className="tag tag-info">
-                      <Smartphone size={11} /> Crossplay
+                      <Smartphone size={11} /> {t('serversUi.crossplay')}
                     </span>
                   )}
                 </div>
@@ -264,11 +258,12 @@ const ServerDetailPage = () => {
                   type="button"
                   className="sv-upvote-btn"
                   data-active={server.hasUpvoted}
+                  aria-pressed={server.hasUpvoted}
                   disabled={upvoting}
                   onClick={() => void handleUpvote()}
                 >
                   <ArrowBigUp size={20} />
-                  <span>Upvote • {server.upvotesCount.toLocaleString()}</span>
+                  <span>{server.hasUpvoted ? t('serversUi.removeUpvote') : t('serversUi.upvote')} • {server.upvotesCount.toLocaleString(i18n.language)}</span>
                 </button>
               </div>
             </div>
@@ -291,7 +286,7 @@ const ServerDetailPage = () => {
                 onClick={() => handleCopy('java', server.javaAddress)}
               >
                 <span className="label" style={{ fontSize: 11 }}>
-                  Java IP
+                  {t('serversUi.javaIp')}
                 </span>
                 <strong>{server.javaAddress}</strong>
                 {copiedField === 'java' ? (
@@ -308,7 +303,7 @@ const ServerDetailPage = () => {
                   onClick={() => handleCopy('bedrock', server.bedrockAddress!)}
                 >
                   <span className="label" style={{ fontSize: 11 }}>
-                    Bedrock
+                    {t('serversUi.bedrock')}
                   </span>
                   <strong>{server.bedrockAddress}</strong>
                   {copiedField === 'bedrock' ? (
@@ -339,7 +334,7 @@ const ServerDetailPage = () => {
                   rel="noopener noreferrer"
                   className="button button-sm"
                 >
-                  <Globe size={15} /> Website <ExternalLink size={12} />
+                  <Globe size={15} /> {t('serversUi.website')} <ExternalLink size={12} />
                 </a>
               )}
             </div>
@@ -351,7 +346,7 @@ const ServerDetailPage = () => {
               {/* About / Markdown Description */}
               <section className="panel">
                 <header className="panel-head">
-                  <h2 className="h3">About {server.name}</h2>
+                  <h2 className="h3">{t('serversUi.about', { name: server.name })}</h2>
                 </header>
                 <div className="panel-body">
                   {detail.description ? (
@@ -379,11 +374,15 @@ const ServerDetailPage = () => {
                         className="pumpkin"
                         style={{ verticalAlign: '-2px', marginRight: 6 }}
                       />
-                      Player Activity (Last 24h)
+                      {t('serversUi.activityDay')}
                     </h2>
                     <span className="spacer" />
                     <span className="small muted">
-                      24h Peak: <strong>{detail.peakPlayers24h}</strong> players
+                      <Trans
+                        i18nKey="serversUi.dayPeak"
+                        values={{ peak: detail.peakPlayers24h }}
+                        components={{ strong: <strong /> }}
+                      />
                     </span>
                   </div>
                 </header>
@@ -406,7 +405,7 @@ const ServerDetailPage = () => {
                           <Area
                             type="monotone"
                             dataKey="onlinePlayers"
-                            name="Players Online"
+                            name={t('serversUi.playersOnline')}
                             stroke="var(--pumpkin)"
                             fill="var(--pumpkin)"
                             fillOpacity={0.22}
@@ -417,8 +416,7 @@ const ServerDetailPage = () => {
                     </div>
                   ) : (
                     <p className="small muted">
-                      24-hour player trend chart will populate automatically as periodic telemetry
-                      heartbeats arrive.
+                      {t('serversUi.chartHint')}
                     </p>
                   )}
                 </div>
@@ -435,7 +433,7 @@ const ServerDetailPage = () => {
                           className="pumpkin"
                           style={{ verticalAlign: '-2px', marginRight: 6 }}
                         />
-                        Powered by Pumpkin Market Plugins ({detail.marketPlugins.length})
+                        {t('serversUi.marketPlugins', { total: detail.marketPlugins.length })}
                       </h2>
                     </div>
                   </header>
@@ -468,9 +466,9 @@ const ServerDetailPage = () => {
                                 {pl.name}
                               </strong>
                               <span className="small muted">
-                                {[pl.version ? `v${pl.version}` : null, pl.category]
+                                {[pl.version ? `v${pl.version}` : null, pl.category ? categoryLabel(pl.category) : null]
                                   .filter(Boolean)
-                                  .join(' • ') || 'WASM Plugin'}
+                                  .join(' • ') || t('serversUi.wasmPlugin')}
                               </span>
                             </div>
                             <ExternalLink size={14} className="muted" />
@@ -500,14 +498,14 @@ const ServerDetailPage = () => {
             {/* Right Sidebar Specs */}
             <aside className="panel">
               <header className="panel-head">
-                <h2 className="h3">Live Telemetry</h2>
+                <h2 className="h3">{t('serversUi.telemetry')}</h2>
               </header>
               <div className="panel-body stack">
                 <div>
                   <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
                     <span className="small muted">
                       <Users size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-                      Players Online
+                      {t('serversUi.playersOnline')}
                     </span>
                     <strong>
                       {server.onlinePlayers} / {server.maxPlayers}
@@ -527,26 +525,26 @@ const ServerDetailPage = () => {
                 </div>
 
                 <dl className="specs">
-                  <dt>Status</dt>
-                  <dd>{server.isOnline ? 'Online' : 'Offline'}</dd>
+                  <dt>{t('serversUi.status')}</dt>
+                  <dd>{server.isOnline ? t('serversUi.online') : t('serversUi.offline')}</dd>
 
                   <dt>Minecraft</dt>
                   <dd className="mono">{server.minecraftVersion || '—'}</dd>
 
-                  <dt>Runtime</dt>
+                  <dt>{t('serversUi.runtime')}</dt>
                   <dd className="mono">
                     {server.serverType === 'vine' ? 'Vine' : 'Pumpkin'}{' '}
                     {server.serverVersion || ''}
                   </dd>
 
-                  {server.countryName && (
+                  {(server.countryName || server.country) && (
                     <>
-                      <dt>Region</dt>
-                      <dd>{server.countryName}</dd>
+                      <dt>{t('serversUi.region')}</dt>
+                      <dd>{regionName(server, i18n.language)}</dd>
                     </>
                   )}
 
-                  <dt>Owner</dt>
+                  <dt>{t('serversUi.owner')}</dt>
                   <dd>
                     {sso || IS_SERVERS_SURFACE ? (
                       <a
@@ -562,8 +560,8 @@ const ServerDetailPage = () => {
                     )}
                   </dd>
 
-                  <dt>Last Heartbeat</dt>
-                  <dd>{formatRelativeTime(server.lastPing)}</dd>
+                  <dt>{t('serversUi.lastHeartbeat')}</dt>
+                  <dd>{server.lastPing ? relativeServerTime(server.lastPing, t) : '—'}</dd>
                 </dl>
               </div>
             </aside>

@@ -1,10 +1,12 @@
+import SEO from '../../components/SEO';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import api from '../../lib/api';
+import { categoryLabel } from '../../lib/categories';
 import { useAuth } from '../../app/auth';
-import { getCodeList } from 'country-list';
+import { getCountryOptions, regionName } from '../../lib/regions';
 import DeveloperOnboardingModal from '../studio/DeveloperOnboardingModal';
 import { IS_ACCOUNTS_SURFACE, getMarketUrl } from '../../lib/domains';
 import { getPluginUrl } from '../../lib/url';
@@ -41,17 +43,17 @@ interface LibraryEntry {
 
 type Tab = 'account' | 'security' | 'servers' | 'api_keys' | 'developer' | 'notifications' | 'library' | 'privacy' | 'danger';
 
-const NAV: { key: Tab; label: string; icon: React.FC<{ size?: number }> ; danger?: boolean }[] = [
-  { key: 'account',       label: 'Account',             icon: User        },
-  { key: 'security',      label: 'Security',            icon: Shield      },
-  { key: 'servers',       label: 'Your Servers',        icon: Server      },
-  { key: 'api_keys',      label: 'API Keys',            icon: Key         },
-  { key: 'developer',     label: 'Developer Profile',   icon: Code        },
-  { key: 'notifications', label: 'Notifications',       icon: Bell        },
-  { key: 'library',       label: 'Library',             icon: BookOpen    },
-  { key: 'privacy',       label: 'Privacy & Data',      icon: ShieldCheck },
-  { key: 'danger',        label: 'Danger Zone',         icon: AlertTriangle, danger: true },
-];
+const NAV = [
+  { key: 'account',       label: 'accountUi.account',              icon: User           },
+  { key: 'security',      label: 'accountUi.security',             icon: Shield         },
+  { key: 'servers',       label: 'accountUi.your_servers',         icon: Server         },
+  { key: 'api_keys',      label: 'accountUi.api_keys',             icon: Key            },
+  { key: 'developer',     label: 'accountUi.developer_profile',    icon: Code           },
+  { key: 'notifications', label: 'accountUi.notifications',        icon: Bell           },
+  { key: 'library',       label: 'accountUi.library',              icon: BookOpen       },
+  { key: 'privacy',       label: 'accountUi.privacy_data',         icon: ShieldCheck    },
+  { key: 'danger',        label: 'developer.dashboard.danger_zone', icon: AlertTriangle  },
+] as const satisfies { key: Tab; label: string; icon: React.FC<{ size?: number }> }[];
 
 interface SettingsCardProps {
   title?: string;
@@ -92,14 +94,17 @@ const Field: React.FC<FieldProps> = ({ label, hint, children }) => (
 interface SaveBtnProps {
   isSaving?: boolean;
   disabled?: boolean;
-  label?: string;
+  label: string;
 }
 
-const SaveBtn: React.FC<SaveBtnProps> = ({ isSaving = false, disabled = false, label = 'Save Changes' }) => (
-  <button type="submit" className="button button-primary" disabled={isSaving || disabled} aria-busy={isSaving}>
-    {isSaving ? `${label.replace('Save', 'Saving')}…` : label}
-  </button>
-);
+const SaveBtn: React.FC<SaveBtnProps> = ({ isSaving = false, disabled = false, label }) => {
+  const { t } = useTranslation();
+  return (
+    <button type="submit" className="button button-primary" disabled={isSaving || disabled} aria-busy={isSaving}>
+      {isSaving ? t('studio.listing.saving') : label}
+    </button>
+  );
+};
 
 interface ToggleProps {
   checked: boolean;
@@ -135,31 +140,27 @@ interface PwInputProps {
   name?: string;
 }
 
-const PwInput: React.FC<PwInputProps> = ({ placeholder, value, onChange, show, onToggle, autoComplete, id, name }) => (
-  <span className="control">
-    <input
-      id={id}
-      name={name}
-      type={show ? 'text' : 'password'}
-      className="input"
-      placeholder={placeholder}
-      value={value}
-      onChange={e => onChange(e.target.value)}
-      autoComplete={autoComplete}
-      required
-    />
-    <button type="button" className="ac-eye" onClick={onToggle} tabIndex={-1} aria-label={show ? 'Hide password' : 'Show password'}>
-      {show ? <EyeOff /> : <Eye />}
-    </button>
-  </span>
-);
-
-const COUNTRY_OPTIONS = [
-  { value: '', label: 'Select a country…' },
-  ...Object.entries(getCodeList())
-    .sort((a, b) => a[1].localeCompare(b[1]))
-    .map(([code, name]) => ({ value: code, label: name })),
-];
+const PwInput: React.FC<PwInputProps> = ({ placeholder, value, onChange, show, onToggle, autoComplete, id, name }) => {
+  const { t } = useTranslation();
+  return (
+    <span className="control">
+      <input
+        id={id}
+        name={name}
+        type={show ? 'text' : 'password'}
+        className="input"
+        placeholder={placeholder}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        required
+      />
+      <button type="button" className="ac-eye" onClick={onToggle} tabIndex={-1} aria-label={show ? t('accountUi.hide_password') : t('accountUi.show_password')}>
+        {show ? <EyeOff /> : <Eye />}
+      </button>
+    </span>
+  );
+};
 
 const LANGUAGE_OPTIONS = [
   { value: 'en', label: 'English' },
@@ -178,12 +179,12 @@ const LANGUAGE_OPTIONS = [
 ];
 
 const EXPIRY_OPTIONS = [
-  { value: '30', label: '30 Days' },
-  { value: '90', label: '90 Days (Recommended)' },
-  { value: '180', label: '180 Days' },
-  { value: '365', label: '1 Year' },
-  { value: '0', label: 'No Expiration' },
-];
+  { value: '30', label: 'accountUi.days_30' },
+  { value: '90', label: 'accountUi.days_90' },
+  { value: '180', label: 'accountUi.days_180' },
+  { value: '365', label: 'accountUi.one_year' },
+  { value: '0', label: 'accountUi.no_expiration' },
+] as const;
 
 const SectionHead: React.FC<{ lead: React.ReactNode; rest: string; sub?: string; children?: React.ReactNode }> = ({ lead, rest, sub, children }) => (
   <header className="ac-section-head">
@@ -197,6 +198,11 @@ const SettingsPage = () => {
   const { t, i18n } = useTranslation();
   const navigate  = useNavigate();
   const location  = useLocation();
+
+  const countryOptions = React.useMemo(() => [
+    { value: '', label: t('accountUi.select_country') },
+    ...getCountryOptions(i18n.language),
+  ], [i18n.language, t]);
 
   const [activeTab, setActiveTab] = useState<Tab>('account');
 
@@ -219,7 +225,7 @@ const SettingsPage = () => {
 
   const [library, setLibrary]           = useState<LibraryEntry[]>([]);
   const [libraryLoading, setLibraryLoading] = useState(false);
-  const [libraryError, setLibraryError] = useState<string | null>(null);
+  const [libraryError, setLibraryError] = useState(false);
 
   const [is2faEnabled, setIs2faEnabled] = useState(false);
   const [setup2faData, setSetup2faData] = useState<{ uri: string; secret: string } | null>(null);
@@ -266,14 +272,14 @@ const SettingsPage = () => {
     }
 
     if (trimmed.length < 2) {
-      setDevNameError('Developer name must be at least 2 characters');
+      setDevNameError(t('accountUi.dev_name_short'));
       setDevNameChecking(false);
       setDevNameAvailable(false);
       return;
     }
 
     if (trimmed.length > 50) {
-      setDevNameError('Developer name cannot exceed 50 characters');
+      setDevNameError(t('accountUi.dev_name_long'));
       setDevNameChecking(false);
       setDevNameAvailable(false);
       return;
@@ -328,16 +334,16 @@ const SettingsPage = () => {
   const handleUpdateDevProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (devNameError || devNameChecking) {
-      showToast(devNameError || 'Checking developer name availability...', 'error');
+      showToast(devNameError || t('studio.settings.checking_availability'), 'error');
       return;
     }
     await withSaving('devProfile', async () => {
       try {
         const res = await api.put('/user/developer/profile', devProfileForm);
         setDevProfile(res.data.profile);
-        showToast('Developer profile updated!');
+        showToast(t('accountUi.dev_updated'));
       } catch (err: any) {
-        showToast(err.response?.data?.error || 'Failed to update developer profile.', 'error');
+        showToast(err.response?.data?.error || t('accountUi.dev_update_failed'), 'error');
       }
     });
   };
@@ -422,140 +428,140 @@ const SettingsPage = () => {
   const SCOPE_CATEGORIES: ScopeCategory[] = [
     {
       id: 'plugins',
-      name: 'Plugins',
-      description: 'Permissions for reading, downloading, creating, updating, and publishing plugins',
+      name: t('nav.plugins'),
+      description: t('accountUi.scope_plugins'),
       scopes: [
         {
           key: API_KEY_SCOPES.PLUGINS_READ,
-          name: 'Read Plugins',
-          description: 'View plugin metadata, draft status, and version history',
+          name: t('accountUi.read_plugins'),
+          description: t('accountUi.read_plugins_desc'),
         },
         {
           key: API_KEY_SCOPES.PLUGINS_DOWNLOAD,
-          name: 'Download Plugins',
-          description: 'Download free and owned plugin WebAssembly binaries and release artifacts',
+          name: t('accountUi.download_plugins'),
+          description: t('accountUi.download_plugins_desc'),
         },
         {
           key: API_KEY_SCOPES.PLUGINS_CREATE,
-          name: 'Create Plugins',
-          description: 'Register and create new plugin listings on the marketplace',
+          name: t('accountUi.create_plugins'),
+          description: t('accountUi.create_plugins_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.PLUGINS_UPDATE,
-          name: 'Update Details',
-          description: 'Edit plugin descriptions, categories, links, icons, and pricing',
+          name: t('accountUi.update_details'),
+          description: t('accountUi.update_details_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.PLUGINS_VERSIONS_UPLOAD,
-          name: 'Upload Versions',
-          description: 'Upload new WebAssembly release binaries and version archives',
+          name: t('accountUi.upload_versions'),
+          description: t('accountUi.upload_versions_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.PLUGINS_MEDIA_UPLOAD,
-          name: 'Upload Media',
-          description: 'Upload screenshots, promotional images, and media gallery assets',
+          name: t('accountUi.upload_media'),
+          description: t('accountUi.upload_media_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.PLUGINS_PUBLISH,
-          name: 'Publish & Unpublish',
-          description: 'Publish draft plugins or toggle release visibility status',
+          name: t('accountUi.publish_plugins'),
+          description: t('accountUi.publish_plugins_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.PLUGINS_DELETE,
-          name: 'Delete Plugins',
-          description: 'Permanently remove owned plugins and associated artifacts',
+          name: t('accountUi.delete_plugins'),
+          description: t('accountUi.delete_plugins_desc'),
           devOnly: true,
         },
       ],
     },
     {
       id: 'licenses',
-      name: 'Licenses',
-      description: 'Permissions for customer licenses on paid/premium plugins',
+      name: t('developer.dashboard.licenses'),
+      description: t('accountUi.scope_licenses'),
       scopes: [
         {
           key: API_KEY_SCOPES.LICENSES_READ,
-          name: 'View Licenses',
-          description: 'List issued customer licenses and inspect activation status',
+          name: t('accountUi.view_licenses'),
+          description: t('accountUi.view_licenses_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.LICENSES_CREATE,
-          name: 'Issue Licenses',
-          description: 'Generate and issue new customer license keys',
+          name: t('accountUi.issue_licenses'),
+          description: t('accountUi.issue_licenses_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.LICENSES_REVOKE,
-          name: 'Revoke Licenses',
-          description: 'Toggle revocation status for issued customer licenses',
+          name: t('accountUi.revoke_licenses'),
+          description: t('accountUi.revoke_licenses_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.LICENSES_DELETE,
-          name: 'Delete Licenses',
-          description: 'Permanently remove license records from the database',
+          name: t('accountUi.delete_licenses'),
+          description: t('accountUi.delete_licenses_desc'),
           devOnly: true,
         },
       ],
     },
     {
       id: 'coupons',
-      name: 'Coupons',
-      description: 'Permissions for promotional discount codes',
+      name: t('developer.dashboard.coupons'),
+      description: t('accountUi.scope_coupons'),
       scopes: [
         {
           key: API_KEY_SCOPES.COUPONS_READ,
-          name: 'View Coupons',
-          description: 'List active, scheduled, and expired promotional discount codes',
+          name: t('accountUi.view_coupons'),
+          description: t('accountUi.view_coupons_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.COUPONS_WRITE,
-          name: 'Manage Coupons',
-          description: 'Create, update, and delete promotional discount codes',
+          name: t('accountUi.manage_coupons'),
+          description: t('accountUi.manage_coupons_desc'),
           devOnly: true,
         },
       ],
     },
     {
       id: 'reviews',
-      name: 'Reviews',
-      description: 'Permissions for reading and replying to community reviews',
+      name: t('developer.dashboard.reviews'),
+      description: t('accountUi.scope_reviews'),
       scopes: [
         {
           key: API_KEY_SCOPES.REVIEWS_READ,
-          name: 'View Reviews',
-          description: 'Read plugin user ratings and feedback reviews',
+          name: t('accountUi.view_reviews'),
+          description: t('accountUi.view_reviews_desc'),
         },
         {
           key: API_KEY_SCOPES.REVIEWS_REPLY,
-          name: 'Reply to Reviews',
-          description: 'Post official developer replies to customer reviews',
+          name: t('accountUi.reply_reviews'),
+          description: t('accountUi.reply_reviews_desc'),
           devOnly: true,
         },
       ],
     },
     {
       id: 'analytics',
-      name: 'Analytics & Telemetry',
-      description: 'Permissions for developer statistics, revenue metrics, and runtime telemetry',
+      name: t('accountUi.analytics'),
+      description: t('accountUi.scope_analytics'),
       scopes: [
         {
           key: API_KEY_SCOPES.ANALYTICS_READ,
-          name: 'Read Analytics',
-          description: 'Query developer download charts, visitor statistics, and revenue telemetry',
+          name: t('accountUi.read_analytics'),
+          description: t('accountUi.read_analytics_desc'),
           devOnly: true,
         },
         {
           key: API_KEY_SCOPES.TELEMETRY_READ,
-          name: 'Read Telemetry',
-          description: 'Query runtime heartbeat metrics, active player counts, and server distributions',
+          name: t('accountUi.read_telemetry'),
+          description: t('accountUi.read_telemetry_desc'),
           devOnly: true,
         },
       ],
@@ -613,7 +619,7 @@ const SettingsPage = () => {
     e.preventDefault();
     if (!newKeyName.trim()) return;
     if (selectedScopes.length === 0) {
-      showToast('Please select at least one permission scope for this key.', 'error');
+      showToast(t('accountUi.select_scope'), 'error');
       return;
     }
     setCreatingKey(true);
@@ -628,23 +634,23 @@ const SettingsPage = () => {
       setNewKeyExpiresIn(90);
       setSelectedScopes([API_KEY_SCOPES.PLUGINS_DOWNLOAD]);
       await fetchApiKeys();
-      showToast('API Key created successfully!');
+      showToast(t('accountUi.key_created'));
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to create API key', 'error');
+      showToast(err.response?.data?.error || t('accountUi.key_create_failed'), 'error');
     } finally {
       setCreatingKey(false);
     }
   };
 
   const handleRevokeApiKey = async (id: number) => {
-    if (!window.confirm('Are you sure you want to revoke this API key? External tools and servers using it will immediately lose access.')) return;
+    if (!window.confirm(t('accountUi.key_revoke_confirm'))) return;
     setRevokingKeyId(id);
     try {
       await api.delete(`/user/api-keys/${id}`);
       setApiKeys(prev => prev.filter(k => k.id !== id));
-      showToast('API Key revoked successfully.');
+      showToast(t('accountUi.key_revoked'));
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to revoke API key', 'error');
+      showToast(err.response?.data?.error || t('accountUi.key_revoke_failed'), 'error');
     } finally {
       setRevokingKeyId(null);
     }
@@ -689,9 +695,9 @@ const SettingsPage = () => {
       setRegenPassword('');
       setShowCodesModal(true);
       fetchRecoveryStatus();
-      showToast('New recovery codes generated.');
+      showToast(t('accountUi.codes_generated'));
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to generate recovery codes.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.codes_failed'), 'error');
     } finally {
       setRegenLoading(false);
     }
@@ -721,14 +727,14 @@ const SettingsPage = () => {
         credential,
       });
       if (finishRes.data.token) login(finishRes.data.token);
-      showToast('Passkey registered successfully!');
+      showToast(t('accountUi.passkey_registered'));
       setNewPasskeyName('');
       setShowAddPasskeyModal(false);
       fetchPasskeys();
       refreshUser?.();
     } catch (err: any) {
       if (err.name !== 'NotAllowedError') {
-        showToast(err.response?.data?.error || err.message || 'Failed to register passkey.', 'error');
+        showToast(err.response?.data?.error || err.message || t('accountUi.passkey_register_failed'), 'error');
       }
     } finally {
       setPasskeyRegistering(false);
@@ -746,26 +752,26 @@ const SettingsPage = () => {
     setPasskeyRenaming(true);
     try {
       await api.patch(`/user/passkeys/${id}`, { name: trimmed });
-      showToast('Passkey renamed.');
+      showToast(t('accountUi.passkey_renamed'));
       setEditingPasskeyId(null);
       fetchPasskeys();
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to rename passkey.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.passkey_rename_failed'), 'error');
     } finally {
       setPasskeyRenaming(false);
     }
   };
 
   const handleDeletePasskey = async (id: number) => {
-    if (!window.confirm('Are you sure you want to remove this passkey?')) return;
+    if (!window.confirm(t('accountUi.passkey_remove_confirm'))) return;
     try {
       const res = await api.delete(`/user/passkeys/${id}`);
       if (res.data.token) login(res.data.token);
-      showToast('Passkey removed.');
+      showToast(t('accountUi.passkey_removed'));
       fetchPasskeys();
       refreshUser?.();
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to remove passkey.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.passkey_remove_failed'), 'error');
     }
   };
 
@@ -786,23 +792,23 @@ const SettingsPage = () => {
     try {
       await api.delete(`/user/sessions/${sessionId}`);
       setSessions(prev => prev.filter(s => s.id !== sessionId));
-      showToast('Session revoked successfully.');
+      showToast(t('accountUi.session_revoked'));
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to revoke session.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.session_revoke_failed'), 'error');
     } finally {
       setRevokingSessionId(null);
     }
   };
 
   const handleRevokeOtherSessions = async () => {
-    if (!window.confirm('Are you sure you want to sign out of all other devices?')) return;
+    if (!window.confirm(t('accountUi.logout_confirm'))) return;
     setRevokingAllSessions(true);
     try {
       await api.post('/user/sessions/revoke-others');
       setSessions(prev => prev.filter(s => s.is_current));
-      showToast('Signed out of all other devices.');
+      showToast(t('accountUi.logout_success'));
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to sign out of other sessions.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.logout_failed'), 'error');
     } finally {
       setRevokingAllSessions(false);
     }
@@ -811,17 +817,17 @@ const SettingsPage = () => {
   useEffect(() => {
     if (activeTab !== 'library') return;
     setLibraryLoading(true);
-    setLibraryError(null);
+    setLibraryError(false);
     api.get('/user/library')
       .then(res => setLibrary(Array.isArray(res.data) ? res.data : []))
-      .catch(() => setLibraryError('Failed to load your library. Please try again.'))
+      .catch(() => setLibraryError(true))
       .finally(() => setLibraryLoading(false));
   }, [activeTab]);
 
-  const showToast = (text: string, type: 'success' | 'error' = 'success') => {
+  const showToast = React.useCallback((text: string, type: 'success' | 'error' = 'success') => {
     setToast({ text, type });
     setTimeout(() => setToast(null), 4000);
-  };
+  }, []);
 
   const withSaving = async (key: string, fn: () => Promise<void>) => {
     setSaving(s => ({ ...s, [key]: true }));
@@ -839,7 +845,7 @@ const SettingsPage = () => {
           if (res.data.token) login(res.data.token);
           updatedAny = true;
         } catch (err: any) {
-          showToast(err.response?.data?.error || 'Failed to update username.', 'error');
+          showToast(err.response?.data?.error || t('accountUi.username_failed'), 'error');
           return;
         }
       }
@@ -849,7 +855,7 @@ const SettingsPage = () => {
           await api.post('/user/change-email', { newEmail: formData.email });
           updatedAny = true;
         } catch (err: any) {
-          showToast(err.response?.data?.error || 'Failed to update email.', 'error');
+          showToast(err.response?.data?.error || t('accountUi.email_failed'), 'error');
           return;
         }
       }
@@ -860,7 +866,7 @@ const SettingsPage = () => {
           if (res.data.token) login(res.data.token);
           updatedAny = true;
         } catch (err: any) {
-          showToast(err.response?.data?.error || 'Failed to update country.', 'error');
+          showToast(err.response?.data?.error || t('accountUi.country_failed'), 'error');
           return;
         }
       }
@@ -872,16 +878,16 @@ const SettingsPage = () => {
           i18n.changeLanguage(formData.language);
           updatedAny = true;
         } catch (err: any) {
-          showToast(err.response?.data?.error || 'Failed to update preferred language.', 'error');
+          showToast(err.response?.data?.error || t('accountUi.language_failed'), 'error');
           return;
         }
       }
 
       if (updatedAny) {
-        showToast('Account details updated successfully!');
+        showToast(i18n.t('accountUi.account_saved'));
         refreshUser?.();
       } else {
-        showToast('No changes to save.');
+        showToast(t('accountUi.no_changes'));
       }
     });
   };
@@ -894,7 +900,7 @@ const SettingsPage = () => {
       const res = await api.post('/stripe/onboard');
       if (res.data.url) window.location.href = res.data.url;
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to start payout onboarding.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.payout_setup_failed'), 'error');
       setIsStripeLoading(false);
     }
   };
@@ -905,7 +911,7 @@ const SettingsPage = () => {
       const res = await api.get('/stripe/dashboard');
       if (res.data.url) window.location.href = res.data.url;
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to open payout dashboard.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.payout_open_failed'), 'error');
       setIsStripeLoading(false);
     }
   };
@@ -929,7 +935,7 @@ const SettingsPage = () => {
         quality: 0.88,
       });
       if (!validation.valid || !validation.file) {
-        showToast(validation.error || 'Invalid image file.', 'error');
+        showToast(validation.error || t('accountUi.invalid_image'), 'error');
         return;
       }
 
@@ -947,11 +953,11 @@ const SettingsPage = () => {
         setDevProfile(res.data.profile);
       }
       refreshUser?.();
-      showToast('Profile picture updated successfully!');
+      showToast(t('accountUi.avatar_updated'));
     } catch (err: any) {
       const msg = typeof err.response?.data === 'string'
         ? err.response.data
-        : err.response?.data?.error || 'Failed to upload profile picture.';
+        : err.response?.data?.error || t('accountUi.avatar_upload_failed');
       showToast(msg, 'error');
     } finally {
       setAvatarBusy(false);
@@ -972,11 +978,11 @@ const SettingsPage = () => {
         setDevProfile({ ...devProfile, avatar_url: null, avatar_path: null });
       }
       refreshUser?.();
-      showToast('Profile picture removed.');
+      showToast(t('accountUi.avatar_removed'));
     } catch (err: any) {
       const msg = typeof err.response?.data === 'string'
         ? err.response.data
-        : err.response?.data?.error || 'Failed to remove profile picture.';
+        : err.response?.data?.error || t('accountUi.avatar_remove_failed');
       showToast(msg, 'error');
     } finally {
       setAvatarBusy(false);
@@ -994,22 +1000,22 @@ const SettingsPage = () => {
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      showToast('Personal data export downloaded successfully!');
+      showToast(t('accountUi.export_downloaded'));
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to export your data.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.export_error'), 'error');
     } finally {
       setIsExporting(false);
     }
   };
 
   const handleDeleteAccount = async () => {
-    if (!window.confirm('Are you sure you want to permanently delete your account? Under GDPR Article 17 (Right to erasure), all your account data, developer profile, uploaded plugins, and reviews will be permanently wiped.')) return;
+    if (!window.confirm(t('accountUi.delete_confirm'))) return;
     try {
       await api.delete('/user');
       logout();
       navigate('/login');
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to delete account.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.delete_error'), 'error');
     }
   };
 
@@ -1018,7 +1024,7 @@ const SettingsPage = () => {
       const res = await api.post('/user/2fa/setup');
       setSetup2faData(res.data);
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to start 2FA setup.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.otp_setup_failed'), 'error');
       if (err.response?.status === 400 && err.response?.data?.error === '2FA is already enabled') {
         setIs2faEnabled(true);
         refreshUser?.();
@@ -1037,10 +1043,10 @@ const SettingsPage = () => {
       setSetup2faData(null);
       setVerify2faCode('');
       setVerify2faError('');
-      showToast('2FA enabled successfully!');
+      showToast(t('accountUi.otp_enabled'));
       refreshUser?.();
     } catch (err: any) {
-      setVerify2faError(err.response?.data?.error || 'Invalid 2FA code');
+      setVerify2faError(err.response?.data?.error || t('accountUi.invalid_otp'));
     } finally {
       setVerify2faLoading(false);
     }
@@ -1053,17 +1059,18 @@ const SettingsPage = () => {
       if (res.data.token) login(res.data.token);
       setIs2faEnabled(false);
       setFormData({ ...formData, disable2faPassword: '' });
-      showToast('2FA has been disabled.');
+      showToast(t('accountUi.otp_disabled'));
       refreshUser?.();
     } catch (err: any) {
-      showToast(err.response?.data?.error || 'Failed to disable 2FA.', 'error');
+      showToast(err.response?.data?.error || t('accountUi.otp_disable_failed'), 'error');
     }
   };
 
   return (
     <div className="page ac-settings">
+      <SEO title={t('sharedUi.settings')} />
       <header className="ac-settings-head">
-        <h1 className="display-2">Account <span className="mark">Settings</span></h1>
+        <h1 className="display-2"><Trans i18nKey="accountUi.settings_title" components={{ accent: <span className="mark" /> }} /></h1>
       </header>
 
       <input
@@ -1083,23 +1090,23 @@ const SettingsPage = () => {
         </div>
       )}
 
-      <div className="tabs ac-tabs" role="tablist" aria-label="Settings">
-        {NAV.map(({ key, label, icon: Icon, danger }) => (
+      <div className="tabs ac-tabs" role="tablist" aria-label={t('accountUi.settings')}>
+        {NAV.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             type="button"
             role="tab"
             aria-selected={activeTab === key}
-            data-danger={danger || undefined}
+            data-danger={key === 'danger' || undefined}
             onClick={() => setActiveTab(key)}
           >
             <Icon size={15} />
-            {label}
+            {t(label)}
           </button>
         ))}
         <button type="button" role="tab" aria-selected={false} onClick={handleLogout}>
           <LogOut size={15} />
-          Sign Out
+          {t('nav.logout')}
         </button>
       </div>
 
@@ -1111,8 +1118,8 @@ const SettingsPage = () => {
               className="avatar ac-avatar-trigger"
               onClick={() => avatarInputRef.current?.click()}
               disabled={avatarBusy}
-              title="Change profile picture"
-              aria-label="Change profile picture"
+              title={t('accountUi.change_avatar')}
+              aria-label={t('accountUi.change_avatar')}
             >
               {user?.avatar_url ? (
                 <img src={user.avatar_url} alt={user.username || ''} />
@@ -1127,17 +1134,17 @@ const SettingsPage = () => {
             </div>
           </div>
 
-          <nav className="sidenav ac-sidenav" aria-label="Settings">
-            {NAV.map(({ key, label, icon: Icon, danger }) => (
+          <nav className="sidenav ac-sidenav" aria-label={t('accountUi.settings')}>
+            {NAV.map(({ key, label, icon: Icon }) => (
               <a
                 key={key}
                 href={`?tab=${key}`}
                 aria-current={activeTab === key ? 'page' : undefined}
-                data-danger={danger || undefined}
+                data-danger={key === 'danger' || undefined}
                 onClick={e => { e.preventDefault(); setActiveTab(key); }}
               >
                 <Icon />
-                {label}
+                {t(label)}
                 {activeTab === key && <ChevronRight size={14} className="count" />}
               </a>
             ))}
@@ -1146,7 +1153,7 @@ const SettingsPage = () => {
           <div className="ac-signout">
             <button type="button" className="button button-ghost" onClick={handleLogout}>
               <LogOut />
-              Sign Out
+              {t('nav.logout')}
             </button>
           </div>
         </aside>
@@ -1155,9 +1162,9 @@ const SettingsPage = () => {
 
           {activeTab === 'account' && (
             <>
-              <SectionHead lead="Account" rest="Details" />
+              <SectionHead lead={t('accountUi.account')} rest={t('accountUi.details')} />
 
-              <SettingsCard title="Account Profile" icon={User}>
+              <SettingsCard title={t('accountUi.account_profile')} icon={User}>
                 <div className="ac-avatar-row">
                   <span className="avatar avatar-xl">
                     {user?.avatar_url ? (
@@ -1167,8 +1174,8 @@ const SettingsPage = () => {
                     )}
                   </span>
                   <div className="stack ac-tight">
-                    <span className="field-label">Profile Picture</span>
-                    <span className="field-hint">PNG, JPEG, or WebP. Max 2 MB. Recommended 512×512px.</span>
+                    <span className="field-label">{t('accountUi.avatar')}</span>
+                    <span className="field-hint">{t('accountUi.avatar_requirements')}</span>
                     <div className="row" style={{ marginTop: 4 }}>
                       <button
                         type="button"
@@ -1177,7 +1184,7 @@ const SettingsPage = () => {
                         disabled={avatarBusy}
                       >
                         <Upload size={14} />
-                        {avatarBusy ? 'Uploading…' : user?.avatar_url ? 'Change Picture' : 'Upload Picture'}
+                        {avatarBusy ? t('studio.onboarding.uploading') : user?.avatar_url ? t('studio.onboarding.change_picture') : t('studio.onboarding.upload_picture')}
                       </button>
                       {user?.avatar_url && (
                         <button
@@ -1187,7 +1194,7 @@ const SettingsPage = () => {
                           disabled={avatarBusy}
                         >
                           <Trash2 size={14} />
-                          Remove
+                          {t('studio.onboarding.remove_picture')}
                         </button>
                       )}
                     </div>
@@ -1196,7 +1203,7 @@ const SettingsPage = () => {
 
                 <form className="stack" onSubmit={handleSaveAccountInfo}>
                   <div className="fields ac-fields-2">
-                    <Field label="Username">
+                    <Field label={t('auth.username')}>
                       <span className="control">
                         <input
                           id="accountUsername"
@@ -1205,14 +1212,14 @@ const SettingsPage = () => {
                           type="text"
                           value={formData.username}
                           onChange={e => setFormData({ ...formData, username: e.target.value })}
-                          placeholder="Your username"
+                          placeholder={t('accountUi.your_username')}
                           autoComplete="username"
                           required
                         />
                       </span>
                     </Field>
 
-                    <Field label="Email Address">
+                    <Field label={t('auth.email')}>
                       <span className="control">
                         <input
                           id="accountEmail"
@@ -1228,12 +1235,12 @@ const SettingsPage = () => {
                       </span>
                     </Field>
 
-                    <Field label="Country">
+                    <Field label={t('accountUi.country')}>
                       <Select
-                        options={COUNTRY_OPTIONS}
+                        options={countryOptions}
                         value={formData.country}
                         onChange={v => setFormData({ ...formData, country: v })}
-                        placeholder="Select a country…"
+                        placeholder={t('accountUi.select_country')}
                       />
                       <input
                         className="ac-required"
@@ -1246,7 +1253,7 @@ const SettingsPage = () => {
                       />
                     </Field>
 
-                    <Field label="Preferred Language">
+                    <Field label={t('accountUi.preferred_language')}>
                       <Select
                         options={LANGUAGE_OPTIONS}
                         value={formData.language ? formData.language.split('-')[0] : 'en'}
@@ -1256,7 +1263,7 @@ const SettingsPage = () => {
                   </div>
 
                   <div className="row">
-                    <SaveBtn isSaving={saving['accountInfo']} label="Save Changes" />
+                    <SaveBtn isSaving={saving['accountInfo']} label={t('accountUi.save_changes')} />
                   </div>
                 </form>
               </SettingsCard>
@@ -1265,31 +1272,31 @@ const SettingsPage = () => {
 
           {activeTab === 'security' && (
             <>
-              <SectionHead lead="Security" rest="Settings" sub="Protect your account with a strong password and two-factor authentication." />
+              <SectionHead lead={t('accountUi.security')} rest={t('accountUi.settings')} sub={t('accountUi.security_desc')} />
 
-              <SettingsCard title="Password" description="Use a strong, unique password you don't use elsewhere." icon={Key}>
+              <SettingsCard title={t('auth.password')} description={t('accountUi.password_suggestion')} icon={Key}>
                 <div className="ac-split">
                   <p className="small">
-                    Protect your account with a strong password. You can also choose to log out of other active devices when updating your password.
+                    {t('accountUi.change_password_desc')}
                   </p>
                   <button
                     type="button"
                     className="button button-sm"
                     onClick={() => setShowChangePasswordModal(true)}
                   >
-                    <Key /> Change Password
+                    <Key /> {t('profile.security.change_password')}
                   </button>
                 </div>
               </SettingsCard>
 
               <SettingsCard
-                title="Passkeys & Biometrics"
+                title={t('accountUi.passkeys')}
                 icon={Fingerprint}
-                description="Sign in securely and instantly with Touch ID, Face ID, Windows Hello, or physical security keys."
+                description={t('accountUi.passkeys_desc')}
               >
                 <div className="ac-split">
                   <p className="small">
-                    Passkeys provide phishing-resistant security backed by hardware cryptographic keys on your device.
+                    {t('accountUi.passkeys_phishing')}
                   </p>
                   <button
                     type="button"
@@ -1299,14 +1306,14 @@ const SettingsPage = () => {
                       setShowAddPasskeyModal(true);
                     }}
                   >
-                    <Plus /> Add Passkey
+                    <Plus /> {t('accountUi.add_passkey')}
                   </button>
                 </div>
 
                 {showAddPasskeyModal && (
                   <form className="ac-inset" onSubmit={handleRegisterPasskey}>
-                    <p className="h3">Register a New Passkey</p>
-                    <Field label="Passkey Name (e.g. MacBook Pro Touch ID, Windows Hello)" hint="Give your passkey a descriptive nickname so you recognize the device later.">
+                    <p className="h3">{t('accountUi.new_passkey')}</p>
+                    <Field label={t('accountUi.passkey_name')} hint={t('accountUi.passkey_name_hint')}>
                       <span className="control">
                         <input
                           type="text"
@@ -1325,25 +1332,25 @@ const SettingsPage = () => {
                         disabled={passkeyRegistering}
                         aria-busy={passkeyRegistering}
                       >
-                        <Fingerprint /> {passkeyRegistering ? 'Prompting Device...' : 'Continue with Biometrics'}
+                        <Fingerprint /> {passkeyRegistering ? t('accountUi.prompting_device') : t('accountUi.use_biometrics')}
                       </button>
                       <button
                         type="button"
                         className="button button-ghost"
                         onClick={() => { setShowAddPasskeyModal(false); setNewPasskeyName(''); }}
                       >
-                        Cancel
+                        {t('common.cancel')}
                       </button>
                     </div>
                   </form>
                 )}
 
                 {passkeysLoading ? (
-                  <p className="small">Loading registered passkeys...</p>
+                  <p className="small">{t('accountUi.loading_passkeys')}</p>
                 ) : passkeys.length === 0 ? (
                   <p className="status">
                     <span className="mark-box mark-box-warning"><AlertCircle /></span>
-                    <span>No passkeys registered yet. Add one to enable passwordless biometrics.</span>
+                    <span>{t('accountUi.no_passkeys')}</span>
                   </p>
                 ) : (
                   <div className="ac-list">
@@ -1361,7 +1368,7 @@ const SettingsPage = () => {
                                   onChange={e => setEditingPasskeyName(e.target.value)}
                                   disabled={passkeyRenaming}
                                   autoFocus
-                                  aria-label="Rename Passkey"
+                                  aria-label={t('accountUi.rename_passkey')}
                                   onKeyDown={e => {
                                     if (e.key === 'Enter') handleSaveRenamePasskey(pk.id);
                                     if (e.key === 'Escape') setEditingPasskeyId(null);
@@ -1373,8 +1380,8 @@ const SettingsPage = () => {
                                 className="ac-icon-btn"
                                 onClick={() => handleSaveRenamePasskey(pk.id)}
                                 disabled={passkeyRenaming}
-                                title="Save Name"
-                                aria-label="Save Name"
+                                title={t('accountUi.save_name')}
+                                aria-label={t('accountUi.save_name')}
                               >
                                 <Check />
                               </button>
@@ -1383,8 +1390,8 @@ const SettingsPage = () => {
                                 className="ac-icon-btn"
                                 onClick={() => setEditingPasskeyId(null)}
                                 disabled={passkeyRenaming}
-                                title="Cancel"
-                                aria-label="Cancel"
+                                title={t('common.cancel')}
+                                aria-label={t('common.cancel')}
                               >
                                 <X />
                               </button>
@@ -1396,29 +1403,29 @@ const SettingsPage = () => {
                                 type="button"
                                 className="ac-icon-btn"
                                 onClick={() => handleStartRenamePasskey(pk)}
-                                title="Rename Passkey"
-                                aria-label="Rename Passkey"
+                                title={t('accountUi.rename_passkey')}
+                                aria-label={t('accountUi.rename_passkey')}
                               >
                                 <Pencil />
                               </button>
                               {pk.synced !== false ? (
-                                <span className="tag tag-info"><Cloud /> Synced</span>
+                                <span className="tag tag-info"><Cloud /> {t('accountUi.synced')}</span>
                               ) : (
-                                <span className="tag tag-fg"><Key /> Hardware Key</span>
+                                <span className="tag tag-fg"><Key /> {t('accountUi.hardware_key')}</span>
                               )}
                             </div>
                           )}
                           <div className="ac-meta">
-                            <span>Added {pk.createdAt ? new Date(pk.createdAt).toLocaleDateString() : 'recently'}</span>
-                            {pk.lastUsedAt && <span>Last used {new Date(pk.lastUsedAt).toLocaleDateString()}</span>}
+                            <span>{pk.createdAt ? t('accountUi.passkey_added', { date: new Date(pk.createdAt).toLocaleDateString(i18n.language) }) : t('accountUi.added_recently')}</span>
+                            {pk.lastUsedAt && <span>{t('accountUi.last_used', { date: new Date(pk.lastUsedAt).toLocaleDateString(i18n.language) })}</span>}
                           </div>
                         </div>
                         <button
                           type="button"
                           className="button button-ghost button-sm button-icon"
                           onClick={() => handleDeletePasskey(pk.id)}
-                          title="Delete Passkey"
-                          aria-label="Delete Passkey"
+                          title={t('accountUi.delete_passkey')}
+                          aria-label={t('accountUi.delete_passkey')}
                         >
                           <Trash2 />
                         </button>
@@ -1428,13 +1435,13 @@ const SettingsPage = () => {
                 )}
               </SettingsCard>
 
-              <SettingsCard title="Two-Factor Authentication" icon={Smartphone}
-                description="Add an extra layer of security using an authenticator app like Google Authenticator or Authy.">
+              <SettingsCard title={t('auth.two_factor_title')} icon={Smartphone}
+                description={t('accountUi.otp_desc')}>
                 {is2faEnabled ? (
                   <>
                     <p className="status">
                       <span className="mark-box mark-box-success"><Check /></span>
-                      <span>2FA is currently <strong>enabled</strong> on your account.</span>
+                      <span>{t('profile.security.tfa_enabled')}</span>
                     </p>
                     {user?.role === 'admin' || user?.role === 'moderator' || user?.role === 'reviewer' ? (
                       <p className="status">
@@ -1448,11 +1455,11 @@ const SettingsPage = () => {
                       </p>
                     ) : (
                       <form className="stack" onSubmit={disable2fa}>
-                        <Field label="Confirm with your password to disable">
+                        <Field label={t('accountUi.otp_disable_confirm')}>
                           <PwInput
                             id="disable2faPassword"
                             name="disable2faPassword"
-                            placeholder="Your current password"
+                            placeholder={t('accountUi.your_current_password')}
                             value={formData.disable2faPassword}
                             onChange={v => setFormData({ ...formData, disable2faPassword: v })}
                             show={show2faPw}
@@ -1462,7 +1469,7 @@ const SettingsPage = () => {
                         </Field>
                         <div className="row">
                           <button type="submit" className="button button-danger">
-                            Disable 2FA
+                            {t('profile.security.disable_tfa')}
                           </button>
                         </div>
                       </form>
@@ -1472,25 +1479,25 @@ const SettingsPage = () => {
                   <>
                     <p className="status">
                       <span className="mark-box mark-box-warning"><AlertCircle /></span>
-                      <span>2FA is <strong>not enabled</strong>. We recommend enabling it for account protection.</span>
+                      <span>{t('profile.security.tfa_disabled')}</span>
                     </p>
                     <div className="row">
                       <button className="button button-primary" onClick={start2faSetup}>
-                        Set Up 2FA
+                        {t('accountUi.setup_otp')}
                       </button>
                     </div>
                   </>
                 ) : (
                   <>
-                    <p className="ac-step"><span className="mark-box ac-num">1</span> Scan this QR code with your authenticator app:</p>
+                    <p className="ac-step"><span className="mark-box ac-num">1</span> {t('accountUi.scan_qr')}</p>
                     <div className="ac-qr">
                       <QRCodeSVG value={setup2faData.uri} size={140} />
                     </div>
                     <div className="field">
-                      <span className="field-hint">Or enter this code manually:</span>
+                      <span className="field-hint">{t('accountUi.manual_code')}</span>
                       <div className="ac-secret"><code>{setup2faData.secret}</code></div>
                     </div>
-                    <p className="ac-step"><span className="mark-box ac-num">2</span> Enter the 6-digit code from your app:</p>
+                    <p className="ac-step"><span className="mark-box ac-num">2</span> {t('auth.two_factor_prompt')}</p>
                     <form className="ac-verify" onSubmit={confirm2faSetup}>
                       <span className="control">
                         <input
@@ -1510,7 +1517,7 @@ const SettingsPage = () => {
                           pattern="[0-9]*"
                           required
                           autoFocus
-                          aria-label="Authentication Code"
+                          aria-label={t('accountUi.auth_code')}
                           aria-invalid={verify2faError ? true : undefined}
                         />
                       </span>
@@ -1521,13 +1528,13 @@ const SettingsPage = () => {
                         aria-busy={verify2faLoading}
                       >
                         {verify2faLoading ? (
-                          'Verifying...'
+                          t('accountUi.verifying_code')
                         ) : verify2faError ? (
                           <>
-                            <AlertCircle /> {verify2faError} — Try Again
+                            <AlertCircle /> {verify2faError} — {t('accountUi.try_again')}
                           </>
                         ) : (
-                          'Verify & Enable'
+                          t('accountUi.verify_enable')
                         )}
                       </button>
                     </form>
@@ -1536,19 +1543,19 @@ const SettingsPage = () => {
               </SettingsCard>
 
               <SettingsCard
-                title="Emergency Recovery Codes"
+                title={t('accountUi.recovery_codes')}
                 icon={ShieldAlert}
-                description="One-time use backup codes to regain access to your account if you lose your phone or security key."
+                description={t('accountUi.recovery_hint')}
               >
                 {recoveryLoading ? (
-                  <p className="small">Loading recovery codes status...</p>
+                  <p className="small">{t('accountUi.loading_codes')}</p>
                 ) : (
                   <div className="ac-split">
                     <p className="small">
                       {recoveryStatus?.hasCodes ? (
-                        <span>You have <strong className="pumpkin">{recoveryStatus.remaining}</strong> of <strong>{recoveryStatus.total}</strong> recovery codes remaining.</span>
+                        <span><Trans i18nKey="accountUi.codes_remaining" values={{ remaining: recoveryStatus.remaining, total: recoveryStatus.total }} components={{ left: <strong className="pumpkin" />, total: <strong /> }} /></span>
                       ) : (
-                        <span>No active recovery codes. Generate a set of backup codes to prevent getting locked out.</span>
+                        <span>{t('accountUi.no_codes')}</span>
                       )}
                     </p>
                     <button
@@ -1556,7 +1563,7 @@ const SettingsPage = () => {
                       className="button button-sm"
                       onClick={() => setShowRegenModal(true)}
                     >
-                      <RefreshCw /> {recoveryStatus?.hasCodes ? 'Generate New Codes' : 'Generate Codes'}
+                      <RefreshCw /> {recoveryStatus?.hasCodes ? t('accountUi.regenerate_codes') : t('accountUi.generate_codes')}
                     </button>
                   </div>
                 )}
@@ -1564,12 +1571,12 @@ const SettingsPage = () => {
                 {showRegenModal && (
                   <form className="ac-inset" onSubmit={handleGenerateRecoveryCodes}>
                     <div className="stack ac-tight">
-                      <p className="h3">Confirm Password to Generate Recovery Codes</p>
+                      <p className="h3">{t('accountUi.confirm_generate_codes')}</p>
                       <p className="small">
-                        Generating new recovery codes will automatically invalidate all previously generated codes.
+                        {t('accountUi.invalidate_codes')}
                       </p>
                     </div>
-                    <Field label="Your Current Password">
+                    <Field label={t('profile.security.current_password')}>
                       <span className="control">
                         <input
                           type="password"
@@ -1589,14 +1596,14 @@ const SettingsPage = () => {
                         disabled={regenLoading}
                         aria-busy={regenLoading}
                       >
-                        {regenLoading ? 'Generating...' : 'Generate 10 Codes'}
+                        {regenLoading ? t('accountUi.generating') : t('accountUi.generate_ten')}
                       </button>
                       <button
                         type="button"
                         className="button button-ghost"
                         onClick={() => { setShowRegenModal(false); setRegenPassword(''); }}
                       >
-                        Cancel
+                        {t('common.cancel')}
                       </button>
                     </div>
                   </form>
@@ -1604,14 +1611,14 @@ const SettingsPage = () => {
               </SettingsCard>
 
               <SettingsCard
-                title="Active Devices & Sessions"
+                title={t('accountUi.devices')}
                 icon={Laptop}
-                description="Review browsers and devices currently logged into your account. You can revoke unrecognized sessions at any time."
+                description={t('accountUi.devices_desc')}
               >
                 {sessionsLoading ? (
-                  <p className="small">Loading active devices…</p>
+                  <p className="small">{t('accountUi.loading_devices')}</p>
                 ) : sessions.length === 0 ? (
-                  <p className="small">No active sessions found.</p>
+                  <p className="small">{t('accountUi.no_sessions')}</p>
                 ) : (
                   <>
                     <div className="ac-list">
@@ -1625,16 +1632,16 @@ const SettingsPage = () => {
                             <span className={`ac-icon${s.is_current ? ' ac-icon-pumpkin' : ''}`}><DeviceIcon /></span>
                             <div className="ac-item-main">
                               <div className="ac-item-title">
-                                {s.device_name || s.os || 'Web Device'}
-                                {s.is_current && <span className="tag tag-solid tag-success">Current Device</span>}
+                                {s.device_name || s.os || t('accountUi.web_device')}
+                                {s.is_current && <span className="tag tag-solid tag-success">{t('accountUi.current_device')}</span>}
                               </div>
                               <div className="ac-meta">
-                                <span>{s.browser || 'Web Browser'}</span>
+                                <span>{s.browser || t('accountUi.browser')}</span>
                                 {s.os && s.os !== s.device_name && <span>{s.os}</span>}
-                                {s.country && <span>{s.country}</span>}
+                                {s.country && <span>{regionName(s, i18n.language)}</span>}
                                 {s.ip_address && <span className="mono">IP: {s.ip_address}</span>}
                                 <span>
-                                  {s.is_current ? 'Active now' : `Last active ${new Date(s.last_active_at).toLocaleDateString()} ${new Date(s.last_active_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+                                  {s.is_current ? t('accountUi.active') : t('accountUi.last_active', { date: new Date(s.last_active_at).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) })}
                                 </span>
                               </div>
                             </div>
@@ -1648,7 +1655,7 @@ const SettingsPage = () => {
                                 aria-busy={revokingSessionId === s.id}
                               >
                                 <LogOut />
-                                {revokingSessionId === s.id ? 'Revoking…' : 'Revoke'}
+                                {revokingSessionId === s.id ? t('accountUi.revoking') : t('accountUi.revoke')}
                               </button>
                             )}
                           </div>
@@ -1666,7 +1673,7 @@ const SettingsPage = () => {
                           aria-busy={revokingAllSessions}
                         >
                           <LogOut />
-                          {revokingAllSessions ? 'Signing out…' : 'Sign Out of All Other Devices'}
+                          {revokingAllSessions ? t('accountUi.signing_out') : t('accountUi.sign_out_others')}
                         </button>
                       </div>
                     )}
@@ -1683,9 +1690,9 @@ const SettingsPage = () => {
           {activeTab === 'api_keys' && (
             <>
               <SectionHead
-                lead="API Keys"
-                rest="& Automation Tokens"
-                sub="Personal access tokens allow external tools, CI/CD pipelines, and Minecraft servers to securely call the Pumpkin Market REST API without exposing your account password."
+                lead={t('accountUi.api_keys')}
+                rest={t('accountUi.automation_tokens')}
+                sub={t('accountUi.tokens_desc')}
               />
 
               {createdRawKey && (
@@ -1693,10 +1700,10 @@ const SettingsPage = () => {
                   <div className="panel-body stack">
                     <p className="status">
                       <span className="mark-box mark-box-success"><Check /></span>
-                      <span>Personal Access Token Created Successfully!</span>
+                      <span>{t('accountUi.token_success')}</span>
                     </p>
                     <p className="small">
-                      <strong>Make sure to copy your token now.</strong> For your security, you will not be able to view this token again after leaving this page.
+                      <strong>{t('accountUi.copy_token_now')}</strong> {t('accountUi.token_warning')}
                     </p>
                     <div className="ac-secret"><code>{createdRawKey}</code></div>
                     <div className="row">
@@ -1706,14 +1713,14 @@ const SettingsPage = () => {
                         onClick={handleCopyRawKey}
                       >
                         {copiedKey ? <Check /> : <Copy />}
-                        <span>{copiedKey ? 'Copied!' : 'Copy Token'}</span>
+                        <span>{copiedKey ? t('plugin.copied') : t('accountUi.copy_token')}</span>
                       </button>
                       <button
                         type="button"
                         className="button button-ghost button-sm"
                         onClick={() => setCreatedRawKey(null)}
                       >
-                        Dismiss
+                        {t('common.close')}
                       </button>
                     </div>
                   </div>
@@ -1721,18 +1728,18 @@ const SettingsPage = () => {
               )}
 
               <SettingsCard
-                title="Generate New API Key"
+                title={t('accountUi.generate_api_key')}
                 icon={Key}
-                description="Create a dedicated token for automated plugin downloads, server setup scripts, or backup bots."
+                description={t('accountUi.generate_api_key_desc')}
               >
                 <form className="stack" onSubmit={handleCreateApiKey}>
                   <div className="fields ac-fields-2">
-                    <Field label="Key Name / Purpose" hint="e.g., 'SMP Server 1', 'Pterodactyl Daemon', 'CI Automation'">
+                    <Field label={t('accountUi.key_name')} hint={t('accountUi.key_name_hint')}>
                       <span className="control">
                         <input
                           type="text"
                           className="input"
-                          placeholder="My Production Server"
+                          placeholder={t('accountUi.key_name_example')}
                           value={newKeyName}
                           onChange={e => setNewKeyName(e.target.value)}
                           maxLength={64}
@@ -1741,9 +1748,9 @@ const SettingsPage = () => {
                       </span>
                     </Field>
 
-                    <Field label="Expiration" hint="Tokens will automatically stop working after expiry">
+                    <Field label={t('accountUi.expiration')} hint={t('accountUi.expiration_hint')}>
                       <Select
-                        options={EXPIRY_OPTIONS}
+                        options={EXPIRY_OPTIONS.map(({ value, label }) => ({ value, label: t(label) }))}
                         value={String(newKeyExpiresIn)}
                         onChange={v => setNewKeyExpiresIn(Number(v))}
                       />
@@ -1753,17 +1760,17 @@ const SettingsPage = () => {
                   <div className="stack">
                     <div className="ac-split">
                       <div className="stack ac-tight">
-                        <span className="field-label">Permission Scopes</span>
+                        <span className="field-label">{t('accountUi.scopes')}</span>
                         <span className="field-hint">
-                          Configure permissions granted to this token. External tools will only be able to perform authorized actions.
+                          {t('accountUi.scopes_hint')}
                         </span>
                       </div>
                       <div className="row">
                         <button type="button" onClick={selectAllScopes} className="button button-flat button-sm">
-                          Select All
+                          {t('accountUi.select_all')}
                         </button>
                         <button type="button" onClick={deselectAllScopes} className="button button-flat button-sm">
-                          Deselect All
+                          {t('accountUi.deselect_all')}
                         </button>
                       </div>
                     </div>
@@ -1794,7 +1801,7 @@ const SettingsPage = () => {
                                 <span className="small">{cat.description}</span>
                               </div>
                               <span className={`tag${selectedCount > 0 ? ' tag-pumpkin' : ''}`}>
-                                {selectedCount} / {catScopeKeys.length} selected
+                                {t('accountUi.permissions_selected', { count: selectedCount, total: catScopeKeys.length })}
                               </span>
                             </div>
 
@@ -1813,7 +1820,7 @@ const SettingsPage = () => {
                                       <span className="ac-scope-name">
                                         <code className={`tag ac-mono-tag${isChecked ? ' tag-info' : ''}`}>{scope.key}</code>
                                         {scope.name}
-                                        {scope.devOnly && <span className="tag tag-pumpkin">Developer</span>}
+                                        {scope.devOnly && <span className="tag tag-pumpkin">{t('studio.settings.lead')}</span>}
                                       </span>
                                       <span className="small">{scope.description}</span>
                                     </span>
@@ -1835,25 +1842,25 @@ const SettingsPage = () => {
                       aria-busy={creatingKey}
                     >
                       <Plus />
-                      {creatingKey ? 'Generating…' : 'Generate Token'}
+                      {creatingKey ? t('accountUi.generating') : t('accountUi.generate_token')}
                     </button>
                   </div>
                 </form>
               </SettingsCard>
 
               <SettingsCard
-                title="Active Tokens"
+                title={t('accountUi.active_tokens')}
                 icon={Key}
-                description="Tokens currently authorized to authenticate as your account."
+                description={t('accountUi.active_tokens_desc')}
               >
                 {apiKeysLoading ? (
-                  <p className="small">Loading your API keys…</p>
+                  <p className="small">{t('accountUi.loading_keys')}</p>
                 ) : apiKeys.length === 0 ? (
                   <div className="blank">
                     <span className="ac-icon"><Key /></span>
-                    <p className="h3">No API keys generated yet.</p>
+                    <p className="h3">{t('accountUi.no_keys')}</p>
                     <p className="small">
-                      Generate your first token above to start automating plugin downloads with curl or scripts.
+                      {t('accountUi.no_keys_desc')}
                     </p>
                   </div>
                 ) : (
@@ -1866,9 +1873,9 @@ const SettingsPage = () => {
                             <code className="tag tag-info ac-mono-tag">{k.keyPrefix}</code>
                           </div>
                           <div className="ac-meta">
-                            <span>Created: {new Date(k.createdAt).toLocaleDateString()}</span>
-                            <span>Expires: {k.expiresAt ? new Date(k.expiresAt).toLocaleDateString() : 'Never'}</span>
-                            <span>Last used: {k.lastUsedAt ? new Date(k.lastUsedAt).toLocaleDateString() : 'Never'}</span>
+                            <span>{t('accountUi.token_created', { date: new Date(k.createdAt).toLocaleDateString(i18n.language) })}</span>
+                            <span>{k.expiresAt ? t('accountUi.token_expires', { date: new Date(k.expiresAt).toLocaleDateString(i18n.language) }) : t('accountUi.no_expiration')}</span>
+                            <span>{k.lastUsedAt ? t('accountUi.last_used', { date: new Date(k.lastUsedAt).toLocaleDateString(i18n.language) }) : t('accountUi.never_used')}</span>
                           </div>
                           {k.scopes && k.scopes.length > 0 && (
                             <div className="row ac-tags">
@@ -1887,7 +1894,7 @@ const SettingsPage = () => {
                           aria-busy={revokingKeyId === k.id}
                         >
                           <Trash2 />
-                          {revokingKeyId === k.id ? 'Revoking…' : 'Revoke'}
+                          {revokingKeyId === k.id ? t('accountUi.revoking') : t('accountUi.revoke')}
                         </button>
                       </div>
                     ))}
@@ -1896,12 +1903,12 @@ const SettingsPage = () => {
               </SettingsCard>
 
               <SettingsCard
-                title="How to Use Your Token"
+                title={t('accountUi.use_token')}
                 icon={Terminal}
-                description="Using your token with cURL or automation scripts."
+                description={t('accountUi.use_token_desc')}
               >
                 <p className="small">
-                  Pass your token in the <code className="mono pumpkin">Authorization: Bearer</code> header to authenticate directly with the REST API:
+                  <Trans i18nKey="accountUi.token_usage" components={{ header: <code className="mono pumpkin" /> }} />
                 </p>
                 <div className="cmd">
                   <code>
@@ -2044,7 +2051,7 @@ const SettingsPage = () => {
                               type="text"
                               value={devProfileForm.streetAddress}
                               onChange={e => setDevProfileForm({ ...devProfileForm, streetAddress: e.target.value })}
-                              placeholder="123 Main St"
+                              placeholder={t('accountUi.street_example')}
                               autoComplete="street-address"
                             />
                           </span>
@@ -2214,42 +2221,42 @@ const SettingsPage = () => {
 
           {activeTab === 'notifications' && (
             <>
-              <SectionHead lead="Notification" rest="Preferences" sub="Choose which emails and alerts you want to receive." />
+              <SectionHead lead={t('accountUi.notification')} rest={t('accountUi.preferences')} sub={t('accountUi.notifications_desc')} />
 
-              <SettingsCard title="Email Notifications" icon={Mail}
-                description="Control which transactional emails we send to your registered address.">
+              <SettingsCard title={t('accountUi.email_notifications')} icon={Mail}
+                description={t('accountUi.email_notifications_desc')}>
                 <div className="ac-toggles">
                   <Toggle
                     checked={notifPrefs.purchaseEmail}
                     onChange={v => setNotifPrefs(p => ({ ...p, purchaseEmail: v }))}
-                    label="New purchase"
-                    desc="Receive an email whenever someone buys your plugin."
+                    label={t('accountUi.new_purchase')}
+                    desc={t('accountUi.new_purchase_desc')}
                   />
                   <Toggle
                     checked={notifPrefs.reviewEmail}
                     onChange={v => setNotifPrefs(p => ({ ...p, reviewEmail: v }))}
-                    label="New review"
-                    desc="Get notified when a user leaves a review on your plugin."
+                    label={t('accountUi.new_review')}
+                    desc={t('accountUi.new_review_desc')}
                   />
                   <Toggle
                     checked={notifPrefs.updateEmail}
                     onChange={v => setNotifPrefs(p => ({ ...p, updateEmail: v }))}
-                    label="Marketplace updates"
-                    desc="Important changes to marketplace policies or features."
+                    label={t('accountUi.market_updates')}
+                    desc={t('accountUi.market_updates_desc')}
                   />
                   <Toggle
                     checked={notifPrefs.marketingEmail}
                     onChange={v => setNotifPrefs(p => ({ ...p, marketingEmail: v }))}
-                    label="Tips & promotions"
-                    desc="Occasional tips to grow your plugin sales."
+                    label={t('accountUi.promotions')}
+                    desc={t('accountUi.promotions_desc')}
                   />
                 </div>
                 <div className="row">
                   <button
                     className="button button-primary"
-                    onClick={() => showToast('Notification preferences saved!')}
+                    onClick={() => showToast(t('accountUi.notifications_saved'))}
                   >
-                    Save Preferences
+                    {t('cookie.save')}
                   </button>
                 </div>
               </SettingsCard>
@@ -2258,10 +2265,10 @@ const SettingsPage = () => {
 
           {activeTab === 'library' && (
             <>
-              <SectionHead lead="My" rest="Library" sub="Your purchased plugins, available to download at any time.">
+              <SectionHead lead={t('accountUi.my')} rest={t('accountUi.library')} sub={t('accountUi.library_desc')}>
                 {library.length > 0 && (
                   <span className="label mono ac-count">
-                    {library.length} plugin{library.length !== 1 ? 's' : ''}
+                    {library.length === 1 ? t('search.plugin_count') : t('search.plugins_count', { count: library.length })}
                   </span>
                 )}
               </SectionHead>
@@ -2277,22 +2284,22 @@ const SettingsPage = () => {
               {libraryError && (
                 <div className="notice notice-warning ac-alert" role="alert">
                   <span className="mark-box mark-box-warning"><AlertTriangle /></span>
-                  <p className="notice-text">{libraryError}</p>
+                  <p className="notice-text">{t('accountUi.library_failed')}</p>
                 </div>
               )}
 
               {!libraryLoading && !libraryError && library.length === 0 && (
                 <div className="blank">
                   <span className="ac-icon"><Package /></span>
-                  <p className="h2">Your library is <span className="mark">empty</span></p>
-                  <p className="small">Purchased plugins will appear here, ready to download anytime.</p>
+                  <p className="h2"><Trans i18nKey="accountUi.library_empty" components={{ accent: <span className="mark" /> }} /></p>
+                  <p className="small">{t('accountUi.library_empty_desc')}</p>
                   {IS_ACCOUNTS_SURFACE ? (
                     <a href={getMarketUrl('/search')} className="button button-primary">
-                      Browse Plugins
+                      {t('profile.library.browse_btn')}
                     </a>
                   ) : (
                     <Link to="/" className="button button-primary">
-                      Browse Plugins
+                      {t('profile.library.browse_btn')}
                     </Link>
                   )}
                 </div>
@@ -2314,22 +2321,22 @@ const SettingsPage = () => {
                         )}
                         <div className="entry-flags">
                           <span className={`sticker sticker-sm ${entry.is_preorder ? '' : 'sticker-success'}`}>
-                            {entry.is_preorder ? 'Pre-Ordered' : 'Owned'}
+                            {entry.is_preorder ? t('profile.library.preorder_badge') : t('accountUi.owned')}
                           </span>
                         </div>
                       </div>
                       <div className="entry-body">
                         {entry.category && (
                           <div className="entry-meta">
-                            <span className="label">{entry.category}</span>
+                            <span className="label">{categoryLabel(entry.category)}</span>
                           </div>
                         )}
                         <h3 className="entry-name">{entry.name}</h3>
-                        <p className="entry-by">by <strong>{entry.dev_name}</strong></p>
+                        <p className="entry-by"><Trans i18nKey="accountUi.plugin_author" values={{ name: entry.dev_name }} components={{ strong: <strong /> }} /></p>
                         <div className="entry-foot">
                           <span className="cost">€{(entry.amount_cents / 100).toFixed(2)}</span>
                           <span className="small">
-                            {new Date(entry.purchased_at).toLocaleDateString(undefined, {
+                            {new Date(entry.purchased_at).toLocaleDateString(i18n.language, {
                               year: 'numeric', month: 'short', day: 'numeric',
                             })}
                           </span>
@@ -2356,18 +2363,18 @@ const SettingsPage = () => {
           {activeTab === 'privacy' && (
             <>
               <SectionHead
-                lead="Privacy"
-                rest="& Data"
-                sub="Manage your personal data, download an export of your account, and configure cookie settings."
+                lead={t('accountUi.privacy')}
+                rest={t('accountUi.and_data')}
+                sub={t('accountUi.privacy_desc')}
               />
 
               <SettingsCard
-                title="Export Account Data"
+                title={t('accountUi.export_data')}
                 icon={Download}
-                description="Download a copy of your account data including your purchases, licenses, reviews, and developer details in JSON format."
+                description={t('accountUi.export_data_desc')}
               >
                 <p className="small">
-                  Generate a structured machine-readable export of all data associated with your PumpkinMarket account.
+                  {t('accountUi.export_data_hint')}
                 </p>
                 <div className="row">
                   <button
@@ -2378,18 +2385,18 @@ const SettingsPage = () => {
                     aria-busy={isExporting}
                   >
                     <Download />
-                    {isExporting ? 'Generating Export…' : 'Download Data Export (.json)'}
+                    {isExporting ? t('accountUi.exporting') : t('accountUi.download_export')}
                   </button>
                 </div>
               </SettingsCard>
 
               <SettingsCard
-                title="Cookie Preferences"
+                title={t('cookie.banner_title')}
                 icon={Sliders}
-                description="Choose what cookies and tracking technologies are enabled while you browse PumpkinMarket."
+                description={t('accountUi.cookie_desc')}
               >
                 <p className="small">
-                  You can update your preferences or turn off analytics cookies at any time without affecting your marketplace experience.
+                  {t('accountUi.cookie_hint')}
                 </p>
                 <div className="row">
                   <button
@@ -2398,33 +2405,33 @@ const SettingsPage = () => {
                     className="button"
                   >
                     <Sliders />
-                    Manage Cookie Preferences
+                    {t('accountUi.manage_cookies')}
                   </button>
                 </div>
               </SettingsCard>
 
               <SettingsCard
-                title="Data & Privacy Controls"
+                title={t('accountUi.privacy_controls')}
                 icon={ShieldCheck}
-                description="How you can access, update, or remove your data on PumpkinMarket."
+                description={t('accountUi.privacy_controls_desc')}
               >
                 <div className="ac-faq">
                   <div>
-                    <p className="h3">Access & Portability</p>
-                    <p className="small">You can request and download a full copy of your account records at any time using the export tool above.</p>
+                    <p className="h3">{t('accountUi.portability')}</p>
+                    <p className="small">{t('accountUi.portability_desc')}</p>
                   </div>
                   <div>
-                    <p className="h3">Updating Your Information</p>
-                    <p className="small">Keep your email, username, country, and developer profile up to date anytime directly from your settings tabs.</p>
+                    <p className="h3">{t('accountUi.update_info')}</p>
+                    <p className="small">{t('accountUi.update_info_desc')}</p>
                   </div>
                   <div>
-                    <p className="h3">Deleting Your Account</p>
-                    <p className="small">Permanently delete your account and all associated data anytime in the Danger Zone tab.</p>
+                    <p className="h3">{t('accountUi.delete_info')}</p>
+                    <p className="small">{t('accountUi.delete_info_desc')}</p>
                   </div>
                   <div>
-                    <p className="h3">Contact & Support</p>
+                    <p className="h3">{t('accountUi.contact')}</p>
                     <p className="small">
-                      Have questions about your data or privacy? Contact our team anytime at <a href="mailto:privacy@pumpkinmc.org" className="link link-pumpkin">privacy@pumpkinmc.org</a>.
+                      <Trans i18nKey="accountUi.privacy_contact" components={{ contact: <a href="mailto:privacy@pumpkinmc.org" className="link link-pumpkin" /> }} />
                     </p>
                   </div>
                 </div>
@@ -2435,23 +2442,22 @@ const SettingsPage = () => {
           {activeTab === 'danger' && (
             <>
               <header className="ac-section-head">
-                <h2 className="h1"><span className="mark ac-mark-danger">Danger</span> Zone</h2>
-                <p className="small">These actions are permanent and cannot be undone.</p>
+                <h2 className="h1"><Trans i18nKey="accountUi.danger_title" components={{ accent: <span className="mark ac-mark-danger" /> }} /></h2>
+                <p className="small">{t('accountUi.irreversible')}</p>
               </header>
 
               <div className="notice notice-danger ac-danger">
-                <span className="sticker sticker-danger"><Trash2 size={13} /> Delete Account</span>
+                <span className="sticker sticker-danger"><Trash2 size={13} /> {t('accountUi.delete_info')}</span>
                 <p className="notice-text">
-                  <strong>Permanently deletes your account, all uploaded plugins, and any remaining balance. This cannot be reversed.</strong>
-                  {' '}Deleting your account will immediately remove all your plugins from the marketplace
-                  and forfeit any pending payouts.
+                  <strong>{t('accountUi.delete_warning')}</strong>
+                  {' '}{t('accountUi.delete_payouts')}
                 </p>
                 <button
                   onClick={handleDeleteAccount}
                   className="button button-danger"
                 >
                   <Trash2 />
-                  Delete My Account Permanently
+                  {t('accountUi.delete_permanent')}
                 </button>
               </div>
             </>
@@ -2479,7 +2485,7 @@ const SettingsPage = () => {
         isOpen={showChangePasswordModal}
         onClose={() => setShowChangePasswordModal(false)}
         onSuccess={() => {
-          showToast('Password changed successfully.', 'success');
+          showToast(t('accountUi.password_changed'), 'success');
           fetchSessions();
         }}
       />

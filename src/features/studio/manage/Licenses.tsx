@@ -18,7 +18,7 @@ interface PluginLicense {
 type Props = { plugin: PluginData };
 
 const Licenses = ({ plugin }: Props) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [licenses, setLicenses] = useState<PluginLicense[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -53,14 +53,13 @@ const Licenses = ({ plugin }: Props) => {
             setLicenses(prev => [res.data, ...prev.filter(l => l.id !== res.data.id)]);
             setUserIdentifier('');
         } catch (err: any) {
-            alert(err.response?.data || 'Failed to grant license to user.');
+            alert(err.response?.data || t('studioUi.grant_license_failed'));
         } finally {
             setSubmitting(false);
         }
     };
 
     const handleToggleRevoke = async (licenseId: number, currentRevoked: boolean) => {
-        const action = currentRevoked ? 'unrevoke' : 'revoke';
         if (!window.confirm(currentRevoked ? t('studio.licenses.confirm_unrevoke') : t('studio.licenses.confirm_revoke'))) return;
 
         try {
@@ -71,7 +70,7 @@ const Licenses = ({ plugin }: Props) => {
                 prev.map(l => l.id === licenseId ? { ...l, revoked: !currentRevoked } : l)
             );
         } catch (err) {
-            alert(`Failed to ${action} license.`);
+            alert(currentRevoked ? t('studioUi.restore_license_failed') : t('studioUi.revoke_license_failed'));
         }
     };
 
@@ -82,7 +81,7 @@ const Licenses = ({ plugin }: Props) => {
             await api.delete(`/plugins/${plugin.id}/licenses/${licenseId}`);
             setLicenses(prev => prev.filter(l => l.id !== licenseId));
         } catch (err) {
-            alert('Failed to delete license record.');
+            alert(t('studioUi.delete_license_failed'));
         }
     };
 
@@ -179,15 +178,15 @@ const Licenses = ({ plugin }: Props) => {
                                                     type="button"
                                                     className="button button-ghost button-sm button-icon"
                                                     onClick={() => handleCopyKey(lic.license_key)}
-                                                    title={t('studio.licenses.col_key')}
-                                                    aria-label={t('studio.licenses.col_key')}
+                                                    title={t('plugin.copy_license')}
+                                                    aria-label={t('plugin.copy_license')}
                                                 >
                                                     {copiedKey === lic.license_key ? <Check className="st-pos" /> : <Copy />}
                                                 </button>
                                             </span>
                                         </td>
                                         <td className="muted">
-                                            {new Date(lic.created_at).toLocaleDateString()}
+                                            {new Date(lic.created_at).toLocaleDateString(i18n.language)}
                                         </td>
                                         <td>
                                             {lic.revoked ? (

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useParams, useLocation, Link } from 'react-router-dom';
+import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
+import { categoryLabel } from '../../lib/categories';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
 import ReactMarkdown from 'react-markdown';
@@ -37,24 +39,11 @@ const getYoutubeVideoId = (url: string) => {
   }
 };
 
-const REPORT_REASONS = [
-  'Malware or malicious code',
-  'Stolen or plagiarised content',
-  'Misleading description',
-  'Broken / non-functional',
-  'Inappropriate content',
-  'Spam or fake listing',
-  'Other',
-];
-
-const REVIEW_REPORT_REASONS = [
-  'Inappropriate language',
-  'Spam or advertising',
-  'Hate speech or harassment',
-  'Off-topic or irrelevant',
-  'Other',
-];
 const MAX_REVIEW_LENGTH = 2000;
+type CouponMessage = {
+  key: 'storeUi.coupon_invalid' | 'storeUi.coupon_error' | 'storeUi.coupon_applied';
+  detail?: string;
+};
 
 const safeMarkdownComponents = {
   a: ({ href, children, ...props }: any) => {
@@ -74,22 +63,6 @@ const safeMarkdownComponents = {
       </a>
     );
   },
-  img: ({ src, alt, ...props }: any) => {
-    const isSafe = typeof src === 'string' && (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/'));
-    if (!isSafe) {
-      return null;
-    }
-    return (
-      <img
-        src={src}
-        alt={alt || 'Plugin illustration'}
-        loading="lazy"
-        decoding="async"
-        className="pd-md-img"
-        {...props}
-      />
-    );
-  },
 };
 
 const Stars = ({ value, onRate }: { value: number; onRate?: (n: number) => void }) => (
@@ -105,6 +78,7 @@ const Stars = ({ value, onRate }: { value: number; onRate?: (n: number) => void 
 );
 
 const ExpandableText = ({ text, limit = 500, className }: { text: string; limit?: number; className?: string }) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const shouldTruncate = text.length > limit;
   const displayText = isExpanded ? text : text.slice(0, limit) + (shouldTruncate ? '...' : '');
@@ -114,7 +88,7 @@ const ExpandableText = ({ text, limit = 500, className }: { text: string; limit?
       <p className="pd-pre">{displayText}</p>
       {shouldTruncate && (
         <button type="button" className="pd-textbtn" onClick={() => setIsExpanded(!isExpanded)}>
-          {isExpanded ? 'Show Less' : 'Expand'}
+          {isExpanded ? t('plugin.commands.show_less') : t('storeUi.expand')}
         </button>
       )}
     </div>
@@ -138,12 +112,10 @@ const getInitials = (username: string) => {
   return username.slice(0, 2).toUpperCase();
 };
 
-const formatDate = (dateStr: string) => {
-  const d = new Date(dateStr);
-  const day = d.getDate();
-  const month = d.toLocaleString('en-US', { month: 'short' });
-  const year = d.getFullYear();
-  return `${day} ${month}, ${year}`;
+const formatDate = (dateStr: string, language: string) => {
+  return new Date(dateStr).toLocaleDateString(language, {
+    year: 'numeric', month: 'short', day: 'numeric',
+  });
 };
 
 const getLocalizedCommandDescription = (
@@ -285,7 +257,7 @@ const PluginPage = () => {
 
   const [plugin, setPlugin] = useState<PluginDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [adShown, setAdShown] = useState(false);
   const [mainScreenshot, setMainScreenshot] = useState<string | null>(null);
@@ -296,7 +268,7 @@ const PluginPage = () => {
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponDiscount, setCouponDiscount] = useState<number>(0);
-  const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [couponMessage, setCouponMessage] = useState<CouponMessage | null>(null);
   const [validatingCoupon, setValidatingCoupon] = useState(false);
 
   const handleApplyCoupon = async () => {
@@ -308,16 +280,16 @@ const PluginPage = () => {
       if (res.data.valid) {
         setAppliedCoupon(couponCode.trim().toUpperCase());
         setCouponDiscount(res.data.discount_percent);
-        setCouponMessage({ text: res.data.message, isError: false });
+        setCouponMessage({ key: 'storeUi.coupon_applied' });
       } else {
         setAppliedCoupon(null);
         setCouponDiscount(0);
-        setCouponMessage({ text: res.data.message || 'Invalid coupon code', isError: true });
+        setCouponMessage({ key: 'storeUi.coupon_invalid', detail: res.data.message });
       }
     } catch {
       setAppliedCoupon(null);
       setCouponDiscount(0);
-      setCouponMessage({ text: 'Failed to validate coupon.', isError: true });
+      setCouponMessage({ key: 'storeUi.coupon_error' });
     } finally {
       setValidatingCoupon(false);
     }
@@ -388,7 +360,7 @@ const PluginPage = () => {
   // ── Fetch plugin ─────────────────────────────────────────────────────────
   const fetchPlugin = () => {
     setLoading(true);
-    setError(null);
+    setError(false);
     api.get(`/plugins/${id}`).then(res => {
       setPlugin(res.data);
       if (res.data.youtube_video_url) {
@@ -409,7 +381,7 @@ const PluginPage = () => {
     })
     .catch(err => {
       console.error('Failed to load plugin:', err);
-      setError('Plugin not found or failed to load.');
+      setError(true);
     })
     .finally(() => {
       setLoading(false);
@@ -495,7 +467,7 @@ const PluginPage = () => {
       return (
         <img
           src={src}
-          alt={alt || 'Plugin illustration'}
+          alt={alt || t('storeUi.illustration')}
           loading="lazy"
           decoding="async"
           className="pd-md-img"
@@ -504,7 +476,7 @@ const PluginPage = () => {
         />
       );
     },
-  }), [openLightboxWithSrc]);
+  }), [openLightboxWithSrc, t]);
 
   const lightboxPrev = () => {
     if (!screenshots.length) return;
@@ -577,13 +549,13 @@ const PluginPage = () => {
       // Already owns it — download directly, no checkout
       if (ownsPlugin) {
         if (plugin.is_preorder) {
-          alert('You have successfully pre-ordered this plugin! You will receive an automated email notification the moment the developer releases the downloadable version.');
+          alert(t('storeUi.preorder_confirm'));
           return;
         }
         try {
           await triggerDownload(`/plugins/${id}/download/premium`);
         } catch {
-          alert('Download failed. Please try again.');
+          alert(t('storeUi.download_failed'));
         }
         return;
       }
@@ -598,13 +570,13 @@ const PluginPage = () => {
           // Webhook already recorded purchase before redirect resolved
           setOwnsPlugin(true);
           if (plugin.is_preorder) {
-            alert('You have pre-ordered this plugin! You will receive an email as soon as it releases.');
+            alert(t('storeUi.preorder_notify'));
           } else {
-            alert('You already own this plugin — downloading now.');
+            alert(t('storeUi.already_owned'));
             await triggerDownload(`/plugins/${id}/download/premium`);
           }
         } else {
-          alert('Checkout failed. Please try again.');
+          alert(t('storeUi.checkout_failed'));
         }
       } finally {
       }
@@ -613,7 +585,7 @@ const PluginPage = () => {
 
     // Adwall
     if (plugin.type === 'adwall' && !adShown) {
-      alert('Wait 5 seconds to support the developer...');
+      alert(t('storeUi.ad_wait'));
       setTimeout(() => setAdShown(true), 5000);
       return;
     }
@@ -622,7 +594,7 @@ const PluginPage = () => {
     try {
       await triggerDownload(`/plugins/${id}/download`);
     } catch {
-      alert('Download failed. Please try again.');
+      alert(t('storeUi.download_failed'));
     }
   };
 
@@ -638,12 +610,12 @@ const PluginPage = () => {
   };
 
   const deleteReview = async () => {
-    if (!window.confirm('Are you sure you want to delete your review?')) return;
+    if (!window.confirm(t('storeUi.confirm_delete_review'))) return;
     try {
       await api.delete(`/plugins/${id}/reviews`);
       fetchPlugin();
     } catch {
-      alert('Failed to delete review.');
+      alert(t('storeUi.delete_review_failed'));
     }
   };
 
@@ -657,7 +629,7 @@ const PluginPage = () => {
       setReplyText('');
       fetchPlugin();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Failed to post reply.');
+      alert(err.response?.data?.error || t('storeUi.reply_failed'));
     } finally {
       setReplySubmitting(false);
     }
@@ -679,7 +651,7 @@ const PluginPage = () => {
       await api.post(`/plugins/${id}/report`, { reason });
       setReportDone(true);
     } catch {
-      alert('Failed to submit report. Please try again.');
+      alert(t('storeUi.report_failed'));
     } finally {
       setReportSubmitting(false);
     }
@@ -700,9 +672,9 @@ const PluginPage = () => {
       await api.post(`/plugins/${id}/reviews/${reviewId}/report`, { reason });
       setReportedReviews(prev => new Set(prev).add(reviewId));
       resetReviewReport();
-      alert('Thank you. The report has been submitted to moderators.');
+      alert(t('storeUi.report_sent'));
     } catch {
-      alert('Failed to report review. Please try again.');
+      alert(t('storeUi.report_review_failed'));
     } finally {
       setReviewReportSubmitting(false);
     }
@@ -736,8 +708,8 @@ const PluginPage = () => {
     return (
       <div className="page pd">
         <div className="blank">
-          <h1 className="h1">Plugin Not <span className="mark">Found</span></h1>
-          <p className="small">{error || 'The requested plugin could not be found.'}</p>
+          <h1 className="h1"><Trans i18nKey="storeUi.plugin_not_found" components={{ mark: <span className="mark" /> }} /></h1>
+          <p className="small">{t('storeUi.plugin_error')}</p>
           <Link to="/" className="button">{t('common.back')}</Link>
         </div>
       </div>
@@ -757,7 +729,7 @@ const PluginPage = () => {
       await api.post(`/admin/plugins/${plugin.id}/claim`);
       fetchPlugin();
     } catch (err: any) {
-      alert(err?.response?.data || 'Failed to claim plugin for review.');
+      alert(err?.response?.data || t('storeUi.claim_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -770,7 +742,7 @@ const PluginPage = () => {
       await api.post(`/admin/plugins/${plugin.id}/unclaim`);
       fetchPlugin();
     } catch (err: any) {
-      alert(err?.response?.data || 'Failed to release review claim.');
+      alert(err?.response?.data || t('storeUi.unclaim_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -783,7 +755,7 @@ const PluginPage = () => {
       await api.post(`/admin/plugins/${plugin.id}/approve`, { reason: 'Approved during page inspection' });
       fetchPlugin();
     } catch (err: any) {
-      alert(err?.response?.data || 'Failed to approve plugin.');
+      alert(err?.response?.data || t('storeUi.approve_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -816,7 +788,7 @@ const PluginPage = () => {
       setStaffRejectReason('');
       fetchPlugin();
     } catch (err: any) {
-      alert(err?.response?.data || 'Failed to request changes.');
+      alert(err?.response?.data || t('storeUi.reject_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -824,27 +796,27 @@ const PluginPage = () => {
 
   const downloadLabel = (() => {
     if (!hasBinary && !plugin.is_preorder) {
-      return 'No Binary Uploaded Yet';
+      return t('storeUi.no_binary');
     }
     const sizeStr = plugin?.file_size ? ` ${formatSize(plugin.file_size)}` : '';
 
     if (plugin.type === 'paid') {
-      if (!ownershipChecked) return 'Loading…';
+      if (!ownershipChecked) return t('common.loading');
       if (ownsPlugin) {
         if (plugin.is_preorder) {
-          return 'Pre-Ordered (Awaiting Release)';
+          return t('storeUi.preordered');
         }
-        return `Download ${sizeStr}`;
+        return t('storeUi.download', { size: sizeStr });
       }
       if (plugin.is_preorder) {
-        return 'Pre-Order Now';
+        return t('storeUi.preorder_now');
       }
-      return 'Purchase Plugin';
+      return t('storeUi.purchase');
     }
 
-    if (plugin.type === 'adwall' && !adShown) return 'Watch Ad to Download';
+    if (plugin.type === 'adwall' && !adShown) return t('storeUi.watch_ad');
 
-    return `Download ${sizeStr}`;
+    return t('storeUi.download', { size: sizeStr });
   })();
 
   const cleanDesc = currentDescription
@@ -895,13 +867,13 @@ const PluginPage = () => {
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "Home",
+            "name": t('storeUi.home'),
             "item": "https://market.pumpkinmc.org"
           },
           {
             "@type": "ListItem",
             "position": 2,
-            "name": plugin.category || "Plugins",
+            "name": categoryLabel(plugin.category) || t('nav.plugins'),
             "item": `https://market.pumpkinmc.org/search?category=${encodeURIComponent(plugin.category || '')}`
           },
           {
@@ -924,25 +896,35 @@ const PluginPage = () => {
   const finalPrice = couponDiscount > 0 ? Math.round(salePrice * (1 - couponDiscount / 100)) : salePrice;
   const discounted = saleDiscount > 0 || couponDiscount > 0;
   const ppmCommand = `ppm install ${plugin.public_id || plugin.id}`;
-  const trackTone: Record<string, string> = { stable: 'tag-success', beta: 'tag-warning', alpha: 'tag-danger' };
+  const tracks = new Map([
+    ['stable', { tone: 'tag-success', label: t('storeUi.track_stable') }],
+    ['beta', { tone: 'tag-warning', label: t('storeUi.track_beta') }],
+    ['alpha', { tone: 'tag-danger', label: t('storeUi.track_alpha') }],
+  ]);
+
+  const binaryFormat = plugin.wasm_security?.binary_format === 'WebAssembly Module'
+    ? t('storeUi.wasm_module')
+    : plugin.wasm_security?.binary_format === 'WebAssembly Component'
+      ? t('storeUi.wasm_component')
+      : plugin.wasm_security?.binary_format;
 
   const tabList: [typeof tab, string, number?][] = [
-    ['overview', 'Overview'],
+    ['overview', t('plugin.tabs.overview')],
     ...(commandCount > 0 ? [['commands', t('plugin.commands.title', 'Commands'), commandCount] as [typeof tab, string, number]] : []),
-    ['security', 'Security & Capabilities'],
+    ['security', t('storeUi.capabilities')],
   ];
 
   const activeTab = tabList.some(([key]) => key === tab) ? tab : 'overview';
 
   const reasonPicker = (
-    reasons: string[],
+    reasons: typeof REPORT_REASONS | typeof REVIEW_REPORT_REASONS,
     selected: string,
     onPick: (reason: string) => void,
   ) => (
     <div className="segmented pd-reasons">
-      {reasons.map(reason => (
+      {reasons.map(({ value: reason, key }) => (
         <button key={reason} type="button" aria-pressed={selected === reason} onClick={() => onPick(reason)}>
-          {reason}
+          {t(key)}
         </button>
       ))}
     </div>
@@ -951,27 +933,28 @@ const PluginPage = () => {
   const seoPriceLabel = (() => {
     if (plugin.type === 'paid') {
       const priceText = saleDiscount > 0 ? `${euro(salePrice)} (-${saleDiscount}%)` : euro(basePrice);
-      return plugin.is_preorder ? `${priceText} (Pre-Order)` : priceText;
+      return plugin.is_preorder ? t('storeUi.preorder_price', { price: priceText }) : priceText;
     }
-    if (plugin.type === 'adwall') return 'Free (Ad-Supported)';
-    return 'Free';
+    if (plugin.type === 'adwall') return t('storeUi.free_ad');
+    return t('plugin.free');
   })();
 
   const seoStatsLine = [
-    plugin.category,
+    categoryLabel(plugin.category),
     plugin.version ? `v${plugin.version.replace(/^v/, '')}` : null,
     seoPriceLabel,
-    plugin.is_early_access ? 'Early Access' : null,
-    `${(plugin.downloads ?? 0).toLocaleString()} ${(plugin.downloads ?? 0) === 1 ? 'download' : 'downloads'}`,
+    plugin.is_early_access ? t('storeUi.early_access') : null,
+    t('storeUi.downloads', { count: plugin.downloads ?? 0 }),
     stats ? `★ ${stats.avg}/5 (${stats.total})` : null,
   ].filter(Boolean).join(' • ');
 
-  const seoSummary = cleanDesc || `Download ${plugin.name} by ${plugin.dev_name} on Pumpkin Market.`;
+  const seoSummary = cleanDesc || t('storeUi.seo_summary', { name: plugin.name, author: plugin.dev_name });
   const seoMetaDesc = `${seoSummary} — ${seoStatsLine}`;
   const seoOgDesc = `${seoSummary}\n\n${seoStatsLine}`;
+  const seoTitle = t('storeUi.seo_title', { name: plugin.name, author: plugin.dev_name });
   const seoOgTitle = plugin.version
-    ? `${plugin.name} (v${plugin.version.replace(/^v/, '')}) by ${plugin.dev_name}`
-    : `${plugin.name} by ${plugin.dev_name}`;
+    ? t('storeUi.seo_title', { name: `${plugin.name} (v${plugin.version.replace(/^v/, '')})`, author: plugin.dev_name })
+    : seoTitle;
   const ytVideoId = plugin.youtube_video_url ? getYoutubeVideoId(plugin.youtube_video_url) : null;
   const seoOgImage =
     plugin.preview_path ||
@@ -998,19 +981,19 @@ const PluginPage = () => {
   return (
     <div className="page pd">
       <SEO
-        title={`${plugin.name} by ${plugin.dev_name}`}
+        title={seoTitle}
         ogTitle={seoOgTitle}
         description={seoMetaDesc}
         ogDescription={seoOgDesc}
         canonical={canonicalUrl}
-        keywords={`${plugin.name}, ${plugin.dev_name}, minecraft plugin, pumpkinmc, wasm, ${plugin.category || ''}, ${plugin.keywords || ''}`}
+        keywords={`${plugin.name}, ${plugin.dev_name}, ${t('storeUi.minecraft_plugin')}, pumpkinmc, wasm, ${categoryLabel(plugin.category)}, ${plugin.keywords || ''}`}
         ogType="website"
         ogImage={seoOgImage}
         twitterCard={seoTwitterCard}
         twitterLabels={{
-          label1: 'Developer',
+          label1: t('plugin.author'),
           data1: plugin.dev_name,
-          label2: 'Price',
+          label2: t('storeUi.price'),
           data2: seoPriceLabel,
         }}
       />
@@ -1018,12 +1001,12 @@ const PluginPage = () => {
         {JSON.stringify(productSchema)}
       </script>
 
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to="/">Market</Link>
+      <nav className="crumbs" aria-label={t('storeUi.breadcrumb')}>
+        <Link to="/">{t('nav.market')}</Link>
         <ChevronRight />
         {plugin.category && (
           <>
-            <Link to={`/search?category=${encodeURIComponent(plugin.category)}`}>{plugin.category}</Link>
+            <Link to={`/search?category=${encodeURIComponent(plugin.category)}`}>{categoryLabel(plugin.category)}</Link>
             <ChevronRight />
           </>
         )}
@@ -1155,11 +1138,11 @@ const PluginPage = () => {
 
           {showPaymentSuccess && (
             <div className="notice notice-success" role="status">
-              <span className="sticker sticker-success">Purchase successful!</span>
+              <span className="sticker sticker-success">{t('storeUi.purchased_success')}</span>
               <p className="notice-text">
-                You now own <strong>{plugin.name}</strong>. Click the download button to get your WASM file.
+                <Trans i18nKey="storeUi.purchased_info" components={{ plugin: <strong>{plugin.name}</strong> }} />
               </p>
-              <button type="button" className="button button-ghost button-sm button-icon" onClick={() => setShowPaymentSuccess(false)} aria-label="Dismiss">
+              <button type="button" className="button button-ghost button-sm button-icon" onClick={() => setShowPaymentSuccess(false)} aria-label={t('common.close')}>
                 <X />
               </button>
             </div>
@@ -1167,18 +1150,18 @@ const PluginPage = () => {
 
           {plugin.is_preorder && (
             <div className="notice notice-pumpkin">
-              <span className="sticker">Available for Pre-Order</span>
+              <span className="sticker">{t('storeUi.preorder_available')}</span>
               <div className="notice-text pd-notice-body">
                 {plugin.preorder_release_date && (
-                  <span className="label label-fg">Expected: {formatDate(plugin.preorder_release_date)}</span>
+                  <span className="label label-fg">{t('plugin.expected_release')} {formatDate(plugin.preorder_release_date, i18n.language)}</span>
                 )}
                 {ownsPlugin ? (
                   <p className="pd-ok">
-                    <Check /> You have successfully pre-ordered this plugin! Your license key is reserved, and you will receive an automatic email notification the moment the download is released.
+                    <Check /> {t('storeUi.preorder_reserved')}
                   </p>
                 ) : (
                   <p>
-                    Pre-order now to secure your license key and early access. You will receive an automatic email notification the moment the developer releases the downloadable version.
+                    {t('storeUi.preorder_info')}
                   </p>
                 )}
               </div>
@@ -1187,10 +1170,9 @@ const PluginPage = () => {
 
           {plugin.is_early_access && (
             <div className="notice notice-warning">
-              <span className="sticker sticker-warning">Early Access Plugin</span>
+              <span className="sticker sticker-warning">{t('storeUi.early_access_plugin')}</span>
               <p className="notice-text">
-                This plugin is currently in <strong>Early Access</strong>. It is still under active development and may contain bugs or incomplete features.
-                Downloading it now helps support the developer and shape the future of the plugin!
+                <Trans i18nKey="storeUi.early_access_info" components={{ strong: <strong /> }} />
               </p>
             </div>
           )}
@@ -1231,16 +1213,16 @@ const PluginPage = () => {
             <div className="pd-title">
               <h1 className="display-2">{plugin.name}</h1>
               <div className="row">
-                <span className="entry-by">by <Link className="link" to={`/profile/${plugin.dev_name}`}>{plugin.dev_name}</Link></span>
-                {plugin.category && <span className="tag tag-fg">{plugin.category}</span>}
-                {plugin.is_preorder && <span className="sticker sticker-sm">PRE-ORDER</span>}
-                {plugin.is_early_access && <span className="sticker sticker-sm sticker-warning">Early Access</span>}
+                <span className="entry-by">{t('storeUi.by')} <Link className="link" to={`/profile/${plugin.dev_name}`}>{plugin.dev_name}</Link></span>
+                {plugin.category && <span className="tag tag-fg">{categoryLabel(plugin.category)}</span>}
+                {plugin.is_preorder && <span className="sticker sticker-sm">{t('storeUi.preorder')}</span>}
+                {plugin.is_early_access && <span className="sticker sticker-sm sticker-warning">{t('storeUi.early_access')}</span>}
                 {plugin.type === 'paid' && saleDiscount > 0 && <span className="sticker sticker-sm">-{saleDiscount}%</span>}
               </div>
               {stats && (
                 <div className="row pd-score">
                   <Stars value={Number(stats.avg)} />
-                  <span className="small"><strong>{stats.avg}</strong> · {stats.total.toLocaleString()} Ratings</span>
+                  <span className="small"><strong>{stats.avg}</strong> · {t('storeUi.ratings', { count: stats.total })}</span>
                 </div>
               )}
             </div>
@@ -1272,23 +1254,23 @@ const PluginPage = () => {
                             openLightbox(idx >= 0 ? idx : 0);
                           }}
                         >
-                          <img src={mainScreenshot || screenshots[0]?.path} alt="Main" />
+                          <img src={mainScreenshot || screenshots[0]?.path} alt={t('storeUi.screenshot')} />
                         </button>
                       )}
                       <div className="pd-thumbs">
                         {plugin.youtube_video_url && (
                           <button type="button" className="pd-thumb" aria-pressed={mainScreenshot === 'video'} onClick={() => setMainScreenshot('video')}>
                             {getYoutubeVideoId(plugin.youtube_video_url) ? (
-                              <img src={`https://img.youtube.com/vi/${getYoutubeVideoId(plugin.youtube_video_url)}/hqdefault.jpg`} alt="Video Thumbnail" />
+                              <img src={`https://img.youtube.com/vi/${getYoutubeVideoId(plugin.youtube_video_url)}/hqdefault.jpg`} alt={t('storeUi.video_thumbnail')} />
                             ) : (
-                              <span className="label">Video</span>
+                              <span className="label">{t('storeUi.video')}</span>
                             )}
                             <span className="pd-play"><Play /></span>
                           </button>
                         )}
                         {screenshots.map((shot: any) => (
                           <button key={shot.id} type="button" className="pd-thumb" aria-pressed={mainScreenshot === shot.path} onClick={() => setMainScreenshot(shot.path)}>
-                            <img src={shot.path} alt="Thumbnail" />
+                            <img src={shot.path} alt={t('storeUi.thumbnail')} />
                           </button>
                         ))}
                       </div>
@@ -1306,15 +1288,15 @@ const PluginPage = () => {
                       <section className="panel pd-news">
                         <div className="panel-head">
                           <Sparkles className="pumpkin" />
-                          <h2 className="h3">What's New</h2>
+                          <h2 className="h3">{t('storeUi.whats_new')}</h2>
                           <span className="tag tag-pumpkin">v{latest.version}</span>
                           {latest.api_version && <span className="tag tag-fg">API v{latest.api_version}</span>}
-                          {latest.created_at && <span className="small">{formatDate(latest.created_at)}</span>}
+                          {latest.created_at && <span className="small">{formatDate(latest.created_at, i18n.language)}</span>}
                           <span className="spacer" />
                           {versions.length > 1 && (
                             <button type="button" className="button button-flat button-sm" onClick={() => setVersionsOpen(true)}>
                               <History />
-                              Version History ({versions.length})
+                              {t('storeUi.history')} ({versions.length})
                             </button>
                           )}
                         </div>
@@ -1324,13 +1306,13 @@ const PluginPage = () => {
                               {latest.release_notes}
                             </ReactMarkdown>
                           ) : (
-                            <p className="muted">Bug fixes and performance improvements.</p>
+                            <p className="muted">{t('storeUi.fixes')}</p>
                           )}
                         </div>
                         {isLong && (
                           <div className="panel-foot">
                             <button type="button" className="button button-ghost button-sm" onClick={() => setVersionsOpen(true)}>
-                              View More
+                              {t('storeUi.view_more')}
                               <ChevronRight />
                             </button>
                           </div>
@@ -1343,7 +1325,7 @@ const PluginPage = () => {
                     {currentDescription.trim() ? (
                       <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{currentDescription}</ReactMarkdown>
                     ) : (
-                      <p className="muted">No description has been written for this plugin yet.</p>
+                      <p className="muted">{t('storeUi.no_description')}</p>
                     )}
                   </div>
                 </>
@@ -1360,93 +1342,94 @@ const PluginPage = () => {
                 const imports = sec?.imported_interfaces ?? [];
                 const exportsList = sec?.exported_interfaces ?? [];
                 return (
-                  <section className="stack" aria-label="WASM Capability & Permission Inspector">
+                  <section className="stack" aria-label={t('storeUi.inspector')}>
                     <div className="notice notice-plain">
                       <p className="notice-text">
-                        Automatically extracted from the plugin's <code>pumpkin:plugin/metadata#get-metadata</code> WIT export inside a fuel-limited WebAssembly sandbox, combined with binary checksums and server command permission nodes.
+                        <Trans i18nKey="storeUi.inspector_description" components={{ entrypoint: <code>pumpkin:plugin/metadata#get-metadata</code> }} />
                       </p>
                     </div>
 
                     <div className="pd-safety-grid">
                       <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Cpu /> Sandbox &amp; Memory</span>
-                          <span className="tag tag-success">Enforced</span>
+                          <span className="pd-cap-title"><Cpu /> {t('storeUi.sandbox')}</span>
+                          <span className="tag tag-success">{t('storeUi.enforced')}</span>
                         </div>
                         <p className="small muted">
-                          Executes inside an isolated Wasmtime linear memory sandbox. Host resources are denied by default unless explicitly requested in <code>PluginMetadata.permissions</code>.
+                          <Trans i18nKey="storeUi.sandbox_description" components={{ permissions: <code>PluginMetadata.permissions</code> }} />
                         </p>
                       </div>
 
                       <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Fingerprint /> Ed25519 Signature</span>
+                          <span className="pd-cap-title"><Fingerprint /> {t('storeUi.signature')}</span>
                           <span className={`tag ${sec?.ed25519_signed ? 'tag-success' : 'tag-warning'}`}>
-                            {sec?.ed25519_signed ? 'Verified' : 'Pending Build'}
+                            {sec?.ed25519_signed ? t('storeUi.verified') : t('storeUi.pending_build')}
                           </span>
                         </div>
                         <p className="small muted">
                           {sec?.ed25519_signed
-                            ? 'Cryptographically signed by PumpkinMarket on download using W3C wasm_signature (Ed25519) + pumpkin.metadata.'
-                            : 'No WASM binary uploaded yet. Binary will be signed automatically once uploaded.'}
+                            ? t('storeUi.signature_description')
+                            : t('storeUi.signature_pending')}
                         </p>
                       </div>
 
                       <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Globe /> Network Access</span>
+                          <span className="pd-cap-title"><Globe /> {t('storeUi.network')}</span>
                           <span className={`tag ${sec?.network_access ? 'tag-warning' : 'tag-success'}`}>
-                            {sec?.network_access ? 'Requested' : 'No Network'}
+                            {sec?.network_access ? t('storeUi.requested') : t('storeUi.no_network')}
                           </span>
                         </div>
                         <p className="small muted">
                           {sec?.network_access
-                            ? 'Requests network.* or http.outbound in PluginMetadata.permissions. Can be restricted via blocked_permissions.'
-                            : 'Does not request any network.dns, network.tcp, network.udp, or http.outbound permissions.'}
+                            ? t('storeUi.network_requested')
+                            : t('storeUi.network_not_requested')}
                         </p>
                       </div>
 
                       <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><HardDrive /> Filesystem Access</span>
+                          <span className="pd-cap-title"><HardDrive /> {t('storeUi.filesystem')}</span>
                           <span className={`tag ${sec?.filesystem_access ? 'tag-warning' : 'tag-success'}`}>
-                            {sec?.filesystem_access ? 'Scoped Data Folder' : 'Isolated'}
+                            {sec?.filesystem_access ? t('storeUi.data_folder') : t('storeUi.isolated')}
                           </span>
                         </div>
                         <p className="small muted">
                           {sec?.filesystem_access
-                            ? 'Requests fs.read.data / fs.write.data scoped strictly to plugins/data/<name>/.'
-                            : 'Does not request fs.read.data or fs.write.data; no host directories are preopened.'}
+                            ? t('storeUi.filesystem_requested')
+                            : t('storeUi.filesystem_not_requested')}
                         </p>
                       </div>
 
                       <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Terminal /> System &amp; Commands</span>
+                          <span className="pd-cap-title"><Terminal /> {t('storeUi.system_commands')}</span>
                           <span className={`tag ${sec?.system_access ? 'tag-warning' : 'tag-fg'}`}>
-                            {sec?.system_access ? 'Host Env / Info' : `${commandCount} Cmd${commandCount === 1 ? '' : 's'}`}
+                            {sec?.system_access ? t('storeUi.host_info') : t('storeUi.commands', { count: commandCount })}
                           </span>
                         </div>
                         <p className="small muted">
                           {sec?.system_access
-                            ? 'Requests sys.env or sys.info host telemetry in PluginMetadata.permissions.'
+                            ? t('storeUi.host_requested')
                             : commandCount > 0
-                              ? `Registers ${commandCount} in-game command(s) with ${cmdPerms.length} player permission node(s). No sys.env access.`
-                              : 'No host environment variable (sys.env) or system telemetry (sys.info) permissions requested.'}
+                              ? t('storeUi.registers_commands', { commands: commandCount, permissions: cmdPerms.length })
+                              : t('storeUi.host_not_requested')}
                         </p>
                       </div>
 
                       <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Package /> Binary Format &amp; ABI</span>
+                          <span className="pd-cap-title"><Package /> {t('storeUi.binary_abi')}</span>
                           <span className="tag tag-pumpkin">
-                            {sec?.is_component ? 'Component (WIT)' : 'Core WASM'}
+                            {sec?.is_component ? t('storeUi.component') : t('storeUi.core_wasm')}
                           </span>
                         </div>
                         <p className="small muted">
-                          {sec?.binary_format || 'WebAssembly Module'}
-                          {plugin.api_version ? ` targeting Pumpkin API v${plugin.api_version}.` : '.'}
-                          {deps.length > 0 ? ` Depends on ${deps.length} plugin(s).` : ' Zero external plugin dependencies.'}
+                          {plugin.api_version
+                            ? t('storeUi.targeting_api', { format: binaryFormat || t('storeUi.wasm_module'), version: plugin.api_version })
+                            : t('storeUi.binary_format', { format: binaryFormat || t('storeUi.wasm_module') })}{' '}
+                          {deps.length > 0 ? t('storeUi.depends_on', { count: deps.length }) : t('storeUi.no_dependencies')}
                         </p>
                       </div>
                     </div>
@@ -1455,27 +1438,30 @@ const PluginPage = () => {
                       <div className="panel-head" style={{ justifyContent: 'space-between' }}>
                         <div className="row" style={{ gap: 8 }}>
                           <ShieldCheck className="pumpkin" />
-                          <h3 className="h3">Permissions</h3>
+                          <h3 className="h3">{t('storeUi.permissions')}</h3>
                         </div>
                         <span className={`tag ${runtimePerms.length > 0 ? 'tag-warning' : 'tag-success'}`}>
                           {runtimePerms.length === 0
-                            ? '0 Requested (Strict Sandbox)'
-                            : `${runtimePerms.length} Permission${runtimePerms.length === 1 ? '' : 's'}`}
+                            ? t('storeUi.strict')
+                            : t('storeUi.permissions_count', { count: runtimePerms.length })}
                         </span>
                       </div>
                       <div className="panel-body stack">
                         {runtimePerms.length === 0 ? (
                           <p className="small muted">
-                            This plugin declares no permissions (<code>permissions = []</code>). All DNS lookups, TCP/UDP sockets, outbound HTTP requests, filesystem preopens, and environment variables are blocked by default.
+                            <Trans i18nKey="storeUi.no_permissions" components={{ permissions: <code>permissions = []</code> }} />
                           </p>
                         ) : (
                           <>
                             <p className="small muted">
-                              Permissions declared by this plugin. Server administrators can block any of these in <code>advanced_config.plugins.blocked_permissions</code>:
+                              <Trans i18nKey="storeUi.block_permissions" components={{ setting: <code>advanced_config.plugins.blocked_permissions</code> }} />
                             </p>
                             <div className="stack" style={{ gap: 8 }}>
                               {runtimePerms.map(rp => {
                                 const riskTone = rp.risk === 'high' ? 'tag-danger' : rp.risk === 'medium' ? 'tag-warning' : 'tag-fg';
+                                const riskLabel = rp.risk === 'high' ? t('storeUi.risk_high')
+                                  : rp.risk === 'medium' ? t('storeUi.risk_medium')
+                                    : rp.risk === 'low' ? t('storeUi.risk_low') : rp.risk;
                                 return (
                                   <div
                                     key={rp.id}
@@ -1488,7 +1474,7 @@ const PluginPage = () => {
                                         <code className="pd-chip">{rp.id}</code>
                                       </div>
                                       <div className="row" style={{ gap: 6 }}>
-                                        <span className={`tag ${riskTone}`}>{rp.risk.toUpperCase()}</span>
+                                        <span className={`tag ${riskTone}`}>{riskLabel}</span>
                                         <button
                                           type="button"
                                           className={`pd-iconbtn${copiedPerm === rp.id ? ' pd-ok' : ''}`}
@@ -1497,7 +1483,7 @@ const PluginPage = () => {
                                             setCopiedPerm(rp.id);
                                             setTimeout(() => setCopiedPerm(null), 2000);
                                           }}
-                                          title="Copy permission constant"
+                                          title={t('storeUi.copy_permission_id')}
                                         >
                                           {copiedPerm === rp.id ? <Check /> : <Copy />}
                                         </button>
@@ -1515,7 +1501,7 @@ const PluginPage = () => {
                           <div className="row" style={{ gap: 16, flexWrap: 'wrap', paddingTop: 4 }}>
                             {deps.length > 0 && (
                               <div className="field" style={{ flex: 1, minWidth: 220 }}>
-                                <span className="field-label">Dependencies</span>
+                                <span className="field-label">{t('storeUi.dependencies')}</span>
                                 <div className="pd-wit-list">
                                   {deps.map(dep => (
                                     <code key={dep} className="pd-chip">{dep}</code>
@@ -1525,7 +1511,7 @@ const PluginPage = () => {
                             )}
                             {metaAuthors.length > 0 && (
                               <div className="field" style={{ flex: 1, minWidth: 220 }}>
-                                <span className="field-label">Authors</span>
+                                <span className="field-label">{t('storeUi.authors')}</span>
                                 <div className="pd-wit-list">
                                   {metaAuthors.map(author => (
                                     <span key={author} className="tag tag-fg">{author}</span>
@@ -1542,11 +1528,11 @@ const PluginPage = () => {
                       <div className="panel">
                         <div className="panel-head">
                           <Key className="pumpkin" />
-                          <h3 className="h3">In-Game Command Permission Nodes ({cmdPerms.length})</h3>
+                          <h3 className="h3">{t('storeUi.command_permissions', { count: cmdPerms.length })}</h3>
                         </div>
                         <div className="panel-body stack">
                           <p className="small muted">
-                            Grant these permission nodes in your Pumpkin server configuration to control which players can invoke this plugin's slash commands:
+                            {t('storeUi.grant_permissions')}
                           </p>
                           <div className="pd-wit-list">
                             {cmdPerms.map(perm => (
@@ -1561,7 +1547,7 @@ const PluginPage = () => {
                                     setCopiedPerm(perm);
                                     setTimeout(() => setCopiedPerm(null), 2000);
                                   }}
-                                  title="Copy permission node"
+                                  title={t('plugin.commands.copy_permission')}
                                 >
                                   {copiedPerm === perm ? <Check /> : <Copy />}
                                 </button>
@@ -1575,12 +1561,12 @@ const PluginPage = () => {
                     <div className="panel">
                       <div className="panel-head">
                         <Fingerprint className="pumpkin" />
-                        <h3 className="h3">WASM Binary Provenance &amp; WIT Interfaces</h3>
+                        <h3 className="h3">{t('storeUi.provenance')}</h3>
                       </div>
                       <div className="panel-body stack">
                         {sec?.sha256 && (
                           <div className="field">
-                            <span className="field-label">SHA-256 Binary Checksum</span>
+                            <span className="field-label">{t('storeUi.checksum')}</span>
                             <div className="pd-hash-box">
                               <code>{sec.sha256}</code>
                               <button
@@ -1593,7 +1579,7 @@ const PluginPage = () => {
                                 }}
                               >
                                 {copiedHash ? <Check /> : <Copy />}
-                                {copiedHash ? 'Copied' : 'Copy SHA-256'}
+                                {copiedHash ? t('plugin.commands.copied') : t('storeUi.copy_hash')}
                               </button>
                             </div>
                           </div>
@@ -1601,7 +1587,7 @@ const PluginPage = () => {
 
                         {imports.length > 0 && (
                           <div className="field">
-                            <span className="field-label">Imported Host Interfaces (WIT / WASI)</span>
+                            <span className="field-label">{t('storeUi.imports')}</span>
                             <div className="pd-wit-list">
                               {imports.map(imp => (
                                 <code key={imp} className="pd-chip">{imp}</code>
@@ -1612,7 +1598,7 @@ const PluginPage = () => {
 
                         {exportsList.length > 0 && (
                           <div className="field">
-                            <span className="field-label">Exported Guest Entrypoints</span>
+                            <span className="field-label">{t('storeUi.exports')}</span>
                             <div className="pd-wit-list">
                               {exportsList.map(exp => (
                                 <code key={exp} className="pd-chip">{exp}</code>
@@ -1628,11 +1614,11 @@ const PluginPage = () => {
             </div>
           </div>
 
-          <section className="pd-reviews" id="pd-reviews" aria-label="Ratings & Reviews">
+          <section className="pd-reviews" id="pd-reviews" aria-label={t('plugin.reviews.title')}>
             <div className="pd-reviews-head">
-              <h2 className="h2">Ratings &amp; Reviews</h2>
+              <h2 className="h2">{t('plugin.reviews.title')}</h2>
               {reviews.length > 0 && (
-                <span className="tag tag-fg">{reviews.length} {reviews.length === 1 ? 'Review' : 'Reviews'}</span>
+                <span className="tag tag-fg">{t('storeUi.reviews', { count: reviews.length })}</span>
               )}
             </div>
 
@@ -1641,7 +1627,7 @@ const PluginPage = () => {
                 <div className="pd-avg">
                   <span className="stat-value">{stats.avg}</span>
                   <Stars value={Number(stats.avg)} />
-                  <span className="small">{stats.total.toLocaleString()} Ratings</span>
+                  <span className="small">{t('storeUi.ratings', { count: stats.total })}</span>
                 </div>
                 <div className="pd-bars">
                   {[5, 4, 3, 2, 1].map(num => (
@@ -1657,7 +1643,7 @@ const PluginPage = () => {
               </div>
             ) : (
               <div className="blank">
-                <p className="h3">No reviews yet. Be the first to leave one!</p>
+                <p className="h3">{t('plugin.reviews.no_reviews')}</p>
               </div>
             )}
 
@@ -1671,7 +1657,7 @@ const PluginPage = () => {
                       </span>
                       <div className="pd-review-meta">
                         <strong>{r.username}</strong>
-                        <span className="small">{formatDate(r.created_at)}</span>
+                        <span className="small">{formatDate(r.created_at, i18n.language)}</span>
                       </div>
                       <Stars value={r.rating} />
                     </div>
@@ -1681,7 +1667,7 @@ const PluginPage = () => {
                       <div className="pd-reply">
                         <div className="row">
                           <span className="label pumpkin">{t('plugin.reviews.dev_reply', 'Developer Reply')}</span>
-                          <span className="small">{formatDate(r.replied_at)}</span>
+                          <span className="small">{formatDate(r.replied_at, i18n.language)}</span>
                         </div>
                         <ExpandableText text={r.developer_reply} limit={300} />
                       </div>
@@ -1690,17 +1676,17 @@ const PluginPage = () => {
                     <div className="pd-review-actions">
                       {reportedReviews.has(r.id) ? (
                         <p className="small pd-ok">
-                          <Check /> Report submitted
+                          <Check /> {t('storeUi.report_submitted')}
                         </p>
                       ) : reviewReportOpen === r.id ? (
                         <form onSubmit={(e) => submitReviewReport(e, r.id)} className="pd-form">
-                          <span className="field-label">Reason for reporting this review</span>
+                          <span className="field-label">{t('storeUi.report_review_reason')}</span>
                           {reasonPicker(REVIEW_REPORT_REASONS, reviewReportSelected, reason => { setReviewReportSelected(reason); setReviewReportCustom(''); })}
                           {reviewReportSelected === 'Other' && (
                             <div className="control">
                               <textarea
                                 className="input"
-                                placeholder="Describe the issue…"
+                                placeholder={t('storeUi.describe_issue')}
                                 value={reviewReportCustom}
                                 onChange={e => setReviewReportCustom(e.target.value)}
                                 rows={2}
@@ -1710,7 +1696,7 @@ const PluginPage = () => {
                           )}
                           <div className="row">
                             <button type="button" className="button button-ghost button-sm" onClick={resetReviewReport}>
-                              Cancel
+                              {t('common.cancel')}
                             </button>
                             <button
                               type="submit"
@@ -1721,7 +1707,7 @@ const PluginPage = () => {
                                 (reviewReportSelected === 'Other' && !reviewReportCustom.trim())
                               }
                             >
-                              {reviewReportSubmitting ? 'Sending…' : 'Submit'}
+                              {reviewReportSubmitting ? t('storeUi.sending') : t('plugin.report.submit')}
                             </button>
                           </div>
                         </form>
@@ -1776,28 +1762,28 @@ const PluginPage = () => {
                 <div className="notice notice-success">
                   <span className="mark-box"><Check /></span>
                   <p className="notice-text">
-                    <strong>Review posted</strong> You've already reviewed this plugin. Thanks for the feedback!
+                    <strong>{t('storeUi.review_posted')}</strong> {t('storeUi.review_thanks')}
                   </p>
                   <button type="button" className="button button-danger button-sm" onClick={deleteReview}>
-                    Delete Review
+                    {t('storeUi.delete_review')}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={submitReview} className="panel">
                   <div className="panel-head">
-                    <h3 className="h3">Leave a Review</h3>
+                    <h3 className="h3">{t('plugin.reviews.write_review')}</h3>
                   </div>
                   <div className="panel-body fields">
                     <div className="field">
-                      <span className="field-label">Your Rating</span>
+                      <span className="field-label">{t('plugin.reviews.rating_label')}</span>
                       <Stars value={reviewForm.rating} onRate={val => setReviewForm({ ...reviewForm, rating: val })} />
                     </div>
                     <label className="field">
-                      <span className="field-label">Your Experience</span>
+                      <span className="field-label">{t('storeUi.experience')}</span>
                       <span className="control">
                         <textarea
                           className="input"
-                          placeholder="What did you like? What could be better?"
+                          placeholder={t('storeUi.experience_placeholder')}
                           value={reviewForm.comment}
                           maxLength={MAX_REVIEW_LENGTH}
                           onChange={e => setReviewForm({ ...reviewForm, comment: e.target.value })}
@@ -1807,14 +1793,14 @@ const PluginPage = () => {
                     </label>
                   </div>
                   <div className="panel-foot">
-                    <button className="button button-primary" type="submit">Post Review</button>
+                    <button className="button button-primary" type="submit">{t('plugin.reviews.submit')}</button>
                   </div>
                 </form>
               )
             ) : (
               <div className="notice notice-plain">
                 <p className="notice-text">
-                  Please <Link className="link link-pumpkin" to="/login">login</Link> to rate this plugin.
+                  <Trans i18nKey="storeUi.login_to_rate" components={{ login: <Link className="link link-pumpkin" to="/login" /> }} />
                 </p>
               </div>
             )}
@@ -1827,29 +1813,29 @@ const PluginPage = () => {
               {plugin.type === 'paid' && ownsPlugin ? (
                 <span className="status pd-owned">
                   <span className={`mark-box ${plugin.is_preorder ? 'mark-box-warning' : 'mark-box-success'}`}><Check /></span>
-                  {plugin.is_preorder ? 'Pre-Ordered (Awaiting Release)' : 'Purchased'}
+                  {plugin.is_preorder ? t('storeUi.preordered') : t('storeUi.purchased')}
                 </span>
               ) : plugin.type === 'paid' ? (
                 <div className="stack pd-price">
-                  {plugin.is_preorder && <span className="sticker sticker-sm">PRE-ORDER</span>}
+                  {plugin.is_preorder && <span className="sticker sticker-sm">{t('storeUi.preorder')}</span>}
                   <span className={`cost cost-lg${discounted ? ' cost-sale' : ''}`}>
                     {discounted && <s>{euro(basePrice)}</s>}
                     {euro(finalPrice)}
                   </span>
                   {discounted && (
                     <div className="row">
-                      {saleDiscount > 0 && <span className="tag tag-danger">-{saleDiscount}% SALE</span>}
-                      {couponDiscount > 0 && <span className="tag tag-success">-{couponDiscount}% COUPON</span>}
+                      {saleDiscount > 0 && <span className="tag tag-danger">{t('storeUi.sale_discount', { percent: saleDiscount })}</span>}
+                      {couponDiscount > 0 && <span className="tag tag-success">{t('storeUi.coupon_discount', { percent: couponDiscount })}</span>}
                     </div>
                   )}
                 </div>
               ) : (
-                <span className={`cost cost-lg${plugin.type === 'adwall' ? '' : ' cost-free'}`}>{plugin.type === 'adwall' ? 'AD SUPPORTED' : 'FREE'}</span>
+                <span className={`cost cost-lg${plugin.type === 'adwall' ? '' : ' cost-free'}`}>{plugin.type === 'adwall' ? t('storeUi.ad_supported') : t('plugin.free')}</span>
               )}
 
               {plugin.type === 'paid' && !ownsPlugin && (
                 <div className="field">
-                  <label className="field-label" htmlFor="detailPromoCode">Have a promo code?</label>
+                  <label className="field-label" htmlFor="detailPromoCode">{t('storeUi.promo')}</label>
                   <div className="pd-coupon">
                     <span className="control">
                       <input
@@ -1859,7 +1845,7 @@ const PluginPage = () => {
                         className="input"
                         value={couponCode}
                         onChange={e => setCouponCode(e.target.value.toUpperCase())}
-                        placeholder="PROMOCODE"
+                        placeholder={t('storeUi.promo_placeholder')}
                         disabled={validatingCoupon || appliedCoupon !== null}
                         autoComplete="off"
                         autoCapitalize="characters"
@@ -1868,16 +1854,18 @@ const PluginPage = () => {
                     </span>
                     {appliedCoupon ? (
                       <button type="button" className="button button-flat" onClick={handleClearCoupon}>
-                        Clear
+                        {t('search.clear_recent')}
                       </button>
                     ) : (
                       <button type="button" className="button" onClick={handleApplyCoupon} disabled={validatingCoupon || !couponCode.trim()}>
-                        {validatingCoupon ? '…' : 'Apply'}
+                        {validatingCoupon ? '…' : t('storeUi.apply')}
                       </button>
                     )}
                   </div>
                   {couponMessage && (
-                    <p className={couponMessage.isError ? 'field-error' : 'small pd-ok'}>{couponMessage.text}</p>
+                    <p className={couponMessage.key === 'storeUi.coupon_applied' ? 'small pd-ok' : 'field-error'}>
+                      {couponMessage.detail || t(couponMessage.key)}
+                    </p>
                   )}
                 </div>
               )}
@@ -1893,9 +1881,9 @@ const PluginPage = () => {
 
               <div className="cmd">
                 <code title={ppmCommand}>{ppmCommand}</code>
-                <button type="button" onClick={() => handleCopyPpm(ppmCommand)} title="Copy command" aria-label="Copy ppm install command">
+                <button type="button" onClick={() => handleCopyPpm(ppmCommand)} title={t('plugin.commands.copy_command')} aria-label={t('storeUi.copy_ppm')}>
                   {ppmCopied ? <Check /> : <Copy />}
-                  {ppmCopied ? 'Copied' : 'Copy'}
+                  {ppmCopied ? t('plugin.commands.copied') : t('storeUi.copy')}
                 </button>
               </div>
               <a
@@ -1903,18 +1891,18 @@ const PluginPage = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="pd-ppm"
-                title="View ppm package manager on GitHub"
+                title={t('storeUi.ppm_github')}
               >
                 <Package />
-                Install with ppm package manager
+                {t('storeUi.install_ppm')}
               </a>
             </div>
           </div>
 
-          <div className="pd-safety-card" aria-label="WASM Safety & Permissions Summary">
+          <div className="pd-safety-card" aria-label={t('storeUi.safety_summary')}>
             <div className="row">
               <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <ShieldCheck size={15} className="pumpkin" /> Safety &amp; Permissions
+                <ShieldCheck size={15} className="pumpkin" /> {t('storeUi.safety')}
               </span>
             </div>
 
@@ -1922,16 +1910,16 @@ const PluginPage = () => {
               <li className="pd-safety-item">
                 <Cpu />
                 <div>
-                  <strong>{plugin.wasm_security?.binary_format || 'WASM Sandbox'}</strong>
-                  <span className="muted">Isolated linear memory{plugin.api_version ? ` · API v${plugin.api_version}` : ''}</span>
+                  <strong>{binaryFormat || t('storeUi.wasm_sandbox')}</strong>
+                  <span className="muted">{t('storeUi.isolated_memory')}{plugin.api_version ? ` · API v${plugin.api_version}` : ''}</span>
                 </div>
               </li>
               <li className="pd-safety-item">
                 <Globe />
                 <div>
-                  <strong>{plugin.wasm_security?.network_access ? 'Requests Network Access' : 'No Outbound Network'}</strong>
+                  <strong>{plugin.wasm_security?.network_access ? t('storeUi.requests_network') : t('storeUi.no_outbound')}</strong>
                   <span className="muted">
-                    {plugin.wasm_security?.filesystem_access ? 'Uses scoped filesystem storage' : 'No raw filesystem access'}
+                    {plugin.wasm_security?.filesystem_access ? t('storeUi.scoped_storage') : t('storeUi.no_raw_access')}
                   </span>
                 </div>
               </li>
@@ -1939,15 +1927,11 @@ const PluginPage = () => {
                 <Key />
                 <div>
                   <strong>
-                    {(plugin.wasm_security?.runtime_permissions?.length ?? 0) === 0
-                      ? '0 Permissions'
-                      : `${plugin.wasm_security?.runtime_permissions?.length} Permission${plugin.wasm_security?.runtime_permissions?.length === 1 ? '' : 's'}`}
+                    {t('storeUi.permissions_count', { count: plugin.wasm_security?.runtime_permissions?.length ?? 0 })}
                   </strong>
                   <span className="muted">
-                    {commandCount} command{commandCount === 1 ? '' : 's'}
-                    {(plugin.wasm_security?.dependencies?.length ?? 0) > 0
-                      ? ` · ${plugin.wasm_security?.dependencies?.length} ${plugin.wasm_security?.dependencies?.length === 1 ? 'dependency' : 'dependencies'}`
-                      : ' · 0 dependencies'}
+                    {t('storeUi.commands', { count: commandCount })} ·{' '}
+                    {t('storeUi.dependency_count', { count: plugin.wasm_security?.dependencies?.length ?? 0 })}
                   </span>
                 </div>
               </li>
@@ -1959,7 +1943,7 @@ const PluginPage = () => {
               style={{ justifyContent: 'space-between' }}
               onClick={() => openTab('security')}
             >
-              <span>Inspect Capabilities &amp; Hashes</span>
+              <span>{t('storeUi.inspect_capabilities')}</span>
               <ChevronRight size={14} />
             </button>
           </div>
@@ -1968,12 +1952,12 @@ const PluginPage = () => {
             <dl className="specs">
               {plugin.version && (
                 <>
-                  <dt>Version</dt>
+                  <dt>{t('plugin.version')}</dt>
                   <dd>
                     <span className="pd-spec-version">
                       <span className="mono">{plugin.version}</span>
                       {versions.length > 0 && (
-                        <button type="button" className="pd-textbtn" onClick={() => setVersionsOpen(true)}>Update History</button>
+                        <button type="button" className="pd-textbtn" onClick={() => setVersionsOpen(true)}>{t('storeUi.updates')}</button>
                       )}
                     </span>
                   </dd>
@@ -1985,21 +1969,21 @@ const PluginPage = () => {
                   <dd><span className="mono">v{plugin.api_version}</span></dd>
                 </>
               )}
-              <dt>Downloads</dt>
-              <dd>{(plugin.downloads ?? 0).toLocaleString()}</dd>
+              <dt>{t('plugin.downloads')}</dt>
+              <dd>{(plugin.downloads ?? 0).toLocaleString(i18n.language)}</dd>
               {plugin.created_at && (
                 <>
-                  <dt>Released</dt>
-                  <dd>{formatDate(plugin.created_at)}</dd>
+                  <dt>{t('storeUi.released')}</dt>
+                  <dd>{formatDate(plugin.created_at, i18n.language)}</dd>
                 </>
               )}
-              <dt>Category</dt>
-              <dd>{plugin.category}</dd>
+              <dt>{t('plugin.category')}</dt>
+              <dd>{categoryLabel(plugin.category)}</dd>
               {plugin.source_link && (
                 <>
-                  <dt>Source</dt>
+                  <dt>{t('storeUi.source')}</dt>
                   <dd>
-                    <a href={plugin.source_link} target="_blank" rel="noopener noreferrer" className="link link-pumpkin">View Source Code</a>
+                    <a href={plugin.source_link} target="_blank" rel="noopener noreferrer" className="link link-pumpkin">{t('storeUi.view_source')}</a>
                   </dd>
                 </>
               )}
@@ -2012,7 +1996,7 @@ const PluginPage = () => {
             >
               <span className="row" style={{ gap: 8 }}>
                 <History size={15} />
-                <span>Version History</span>
+                <span>{t('storeUi.history')}</span>
                 {versions.length > 0 && <span className="tag tag-fg">{versions.length}</span>}
               </span>
               <ChevronRight size={14} />
@@ -2021,17 +2005,17 @@ const PluginPage = () => {
             {user && !reportDone && (
               !reportOpen ? (
                 <button type="button" className="button button-ghost button-sm pd-report-btn" onClick={() => setReportOpen(true)}>
-                  <Flag /> Report plugin
+                  <Flag /> {t('plugin.report.report_plugin')}
                 </button>
               ) : (
                 <form onSubmit={submitReport} className="pd-form">
-                  <span className="field-label">Reason for report</span>
+                  <span className="field-label">{t('storeUi.report_reason')}</span>
                   {reasonPicker(REPORT_REASONS, reportSelected, reason => { setReportSelected(reason); setReportCustom(''); })}
                   {reportSelected === 'Other' && (
                     <div className="control">
                       <textarea
                         className="input"
-                        placeholder="Describe the issue…"
+                        placeholder={t('storeUi.describe_issue')}
                         value={reportCustom}
                         onChange={e => setReportCustom(e.target.value)}
                         rows={3}
@@ -2041,7 +2025,7 @@ const PluginPage = () => {
                   )}
                   <div className="row">
                     <button type="button" className="button button-ghost button-sm" onClick={resetReport}>
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                     <button
                       type="submit"
@@ -2052,7 +2036,7 @@ const PluginPage = () => {
                         (reportSelected === 'Other' && !reportCustom.trim())
                       }
                     >
-                      {reportSubmitting ? 'Sending…' : 'Submit'}
+                      {reportSubmitting ? t('storeUi.sending') : t('plugin.report.submit')}
                     </button>
                   </div>
                 </form>
@@ -2060,7 +2044,7 @@ const PluginPage = () => {
             )}
             {reportDone && (
               <p className="small pd-ok">
-                <Check /> Report submitted. Thanks for keeping the marketplace safe.
+                <Check /> {t('storeUi.report_thanks')}
               </p>
             )}
           </div>
@@ -2107,15 +2091,15 @@ const PluginPage = () => {
       )}
 
       {versionsOpen && (
-        <div className="overlay" onClick={() => setVersionsOpen(false)} role="dialog" aria-modal="true" aria-label="Version History">
+        <div className="overlay" onClick={() => setVersionsOpen(false)} role="dialog" aria-modal="true" aria-label={t('storeUi.history')}>
           <div className="sheet pd-versions-sheet" onClick={e => e.stopPropagation()}>
             <div className="sheet-head">
               <div className="row" style={{ gap: 10 }}>
                 <History className="pumpkin" size={20} />
-                <h2 className="h2">Version History</h2>
+                <h2 className="h2">{t('storeUi.history')}</h2>
                 {versions.length > 0 && <span className="tag tag-fg">{versions.length}</span>}
               </div>
-              <button type="button" className="button button-ghost button-sm button-icon" onClick={() => setVersionsOpen(false)} aria-label="Close">
+              <button type="button" className="button button-ghost button-sm button-icon" onClick={() => setVersionsOpen(false)} aria-label={t('common.close')}>
                 <X />
               </button>
             </div>
@@ -2126,15 +2110,19 @@ const PluginPage = () => {
                     <li key={v.id} className="pd-version">
                       <div className="row">
                         <span className="pd-version-num">v{v.version}</span>
-                        {v.track && <span className={`tag tag-solid ${trackTone[v.track] ?? 'tag-fg'}`}>{v.track}</span>}
+                        {v.track && (
+                          <span className={`tag tag-solid ${tracks.get(v.track)?.tone ?? 'tag-fg'}`}>
+                            {tracks.get(v.track)?.label ?? v.track}
+                          </span>
+                        )}
                         {v.api_version && <span className="tag tag-fg">API v{v.api_version}</span>}
-                        <span className="small">Released {formatDate(v.created_at)}</span>
+                        <span className="small">{t('storeUi.released_on', { date: formatDate(v.created_at, i18n.language) })}</span>
                       </div>
                       <div className="pd-prose">
                         {v.release_notes ? (
                           <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{v.release_notes}</ReactMarkdown>
                         ) : (
-                          <p className="muted">No specific release notes for this update.</p>
+                          <p className="muted">{t('storeUi.no_notes')}</p>
                         )}
                       </div>
                     </li>
@@ -2145,18 +2133,18 @@ const PluginPage = () => {
                   <li className="pd-version">
                     <div className="row">
                       <span className="pd-version-num">v{plugin.version}</span>
-                      <span className="tag tag-solid tag-success">stable</span>
+                      <span className="tag tag-solid tag-success">{t('storeUi.track_stable')}</span>
                       {plugin.api_version && <span className="tag tag-fg">API v{plugin.api_version}</span>}
-                      {plugin.created_at && <span className="small">Released {formatDate(plugin.created_at)}</span>}
+                      {plugin.created_at && <span className="small">{t('storeUi.released_on', { date: formatDate(plugin.created_at, i18n.language) })}</span>}
                     </div>
                     <div className="pd-prose">
-                      <p className="muted">Initial release.</p>
+                      <p className="muted">{t('storeUi.initial_release')}</p>
                     </div>
                   </li>
                 </ol>
               ) : (
                 <div className="blank">
-                  <p className="h3">No version history available yet.</p>
+                  <p className="h3">{t('storeUi.no_history')}</p>
                 </div>
               )}
             </div>
@@ -2165,13 +2153,13 @@ const PluginPage = () => {
       )}
 
       {lightboxImage && (
-        <div className="pd-lightbox" onClick={closeLightbox} role="dialog" aria-modal="true" aria-label="Expanded view">
+        <div className="pd-lightbox" onClick={closeLightbox} role="dialog" aria-modal="true" aria-label={t('storeUi.expanded_view')}>
           <div className="pd-lightbox-frame" onClick={(e) => e.stopPropagation()}>
-            <img src={lightboxImage} alt="Expanded view" />
+            <img src={lightboxImage} alt={t('storeUi.expanded_view')} />
             <div className="pd-lightbox-bar">
               {isScreenshotInGallery && (
                 <>
-                  <button type="button" className="button button-sm button-icon" onClick={lightboxPrev} aria-label="Previous screenshot">
+                  <button type="button" className="button button-sm button-icon" onClick={lightboxPrev} aria-label={t('storeUi.previous_screenshot')}>
                     <ChevronLeft />
                   </button>
                   <div className="pd-dots">
@@ -2181,17 +2169,17 @@ const PluginPage = () => {
                         type="button"
                         aria-current={i === lightboxIndex}
                         onClick={() => openLightbox(i)}
-                        aria-label={`Go to screenshot ${i + 1}`}
+                        aria-label={t('storeUi.go_screenshot', { index: i + 1 })}
                       />
                     ))}
                   </div>
-                  <button type="button" className="button button-sm button-icon" onClick={lightboxNext} aria-label="Next screenshot">
+                  <button type="button" className="button button-sm button-icon" onClick={lightboxNext} aria-label={t('storeUi.next_screenshot')}>
                     <ChevronRight />
                   </button>
                 </>
               )}
               <span className="spacer" />
-              <button type="button" className="button button-sm button-icon" onClick={closeLightbox} aria-label="Close">
+              <button type="button" className="button button-sm button-icon" onClick={closeLightbox} aria-label={t('common.close')}>
                 <X />
               </button>
             </div>

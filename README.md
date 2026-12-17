@@ -37,7 +37,15 @@ src/
   lib/              API client, i18n, consent, helpers
   styles/           system.css is the design system; one stylesheet per feature
   types/            shared types
-  locales/          translations; en.json is the reference
+  locales/          translations with en.json as the reference in each directory
 ```
 
 The design system lives in `src/styles/system.css`.
+
+## Translations
+
+The shared catalog lives in `src/locales/`. The `ui/` catalog holds interface
+text that previously appeared inline in components. The `legal/` namespace is
+loaded on demand. Languages without an additional catalog use English for
+those strings. Run `bun run test` to check the catalogs, interpolation variables,
+rich text tags, and TypeScript.

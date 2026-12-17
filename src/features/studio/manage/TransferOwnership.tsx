@@ -52,12 +52,12 @@ const TransferOwnership = ({ plugin }: Props) => {
         const cleanCode = twoFactorCode.trim();
 
         if (!cleanRecipient) {
-            setError('Please specify the recipient username or email.');
+            setError(t('studioUi.enter_recipient'));
             return;
         }
 
         if (cleanCode.length !== 6) {
-            setError('Please enter a valid 6-digit 2FA authenticator code.');
+            setError(t('studioUi.enter_2fa'));
             return;
         }
 
@@ -73,9 +73,9 @@ const TransferOwnership = ({ plugin }: Props) => {
             setPendingTransfer(res.data);
             setRecipient('');
             setTwoFactorCode('');
-            setSuccess(`Transfer request sent to @${res.data.recipient_name}. The recipient must accept it in their dashboard.`);
+            setSuccess(t('studioUi.transfer_sent', { name: res.data.recipient_name }));
         } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || 'Failed to initiate transfer request.';
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.transfer_failed');
             setError(msg);
         } finally {
             setSubmitting(false);
@@ -90,9 +90,9 @@ const TransferOwnership = ({ plugin }: Props) => {
         try {
             await api.delete(`/plugins/${plugin.id}/transfer`);
             setPendingTransfer(null);
-            setSuccess('Transfer request cancelled successfully.');
+            setSuccess(t('studioUi.transfer_cancelled'));
         } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || 'Failed to cancel transfer request.';
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.cancel_transfer_failed');
             setError(msg);
         } finally {
             setCancelling(false);
@@ -127,7 +127,7 @@ const TransferOwnership = ({ plugin }: Props) => {
                         <div className="stack st-tight">
                             <span className="row st-tight">
                                 <strong>{t('studio.transfer.pending_to', { name: pendingTransfer.recipient_name })}</strong>
-                                <span className="tag tag-pumpkin">{pendingTransfer.status}</span>
+                                <span className="tag tag-pumpkin">{pendingTransfer.status === 'pending' ? t('studioUi.pending') : pendingTransfer.status}</span>
                             </span>
                             <p className="small">
                                 {t('studio.transfer.pending_desc', { name: plugin.name })}

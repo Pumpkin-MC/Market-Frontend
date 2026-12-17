@@ -20,7 +20,7 @@ const DangerZone = ({ plugin }: Props) => {
     const handleDelete = async () => {
         if (deleteConfirm !== plugin.name) return;
         if (!twoFactorCode.trim()) {
-            setDeleteError('Please enter your 6-digit 2FA code.');
+            setDeleteError(t('studioUi.enter_2fa'));
             return;
         }
         setDeleting(true);
@@ -31,7 +31,7 @@ const DangerZone = ({ plugin }: Props) => {
             });
             navigate('/dashboard/plugins');
         } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || 'Failed to delete plugin.';
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.delete_plugin_failed');
             setDeleteError(msg);
             setDeleting(false);
         }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { getCodeList } from 'country-list';
+import { Trans, useTranslation } from 'react-i18next';
+import { getCountryOptions } from '../../lib/regions';
 import {
   Check, CheckCircle2, ChevronRight,
   AlertCircle, CreditCard, Gift, User, Building2, X, Upload, Trash2,
@@ -26,7 +26,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
   onSuccess,
   embedded = false,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, login, refreshUser } = useAuth();
   const [step, setStep] = useState<number>(1);
   const [entityType, setEntityType] = useState<'individual' | 'organization'>('individual');
@@ -41,6 +41,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
   const [city, setCity] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [vatId, setVatId] = useState('');
+  const countryOptions = React.useMemo(() => getCountryOptions(i18n.language), [i18n.language]);
   const [country, setCountry] = useState(user?.country || '');
 
   const [supportEmail, setSupportEmail] = useState(user?.email || '');
@@ -69,7 +70,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
         quality: 0.88,
       });
       if (!validation.valid || !validation.file) {
-        setError(validation.error || 'Invalid image file.');
+        setError(validation.error || t('accountUi.invalid_image'));
         return;
       }
 
@@ -85,7 +86,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
     } catch (err: any) {
       const msg = typeof err.response?.data === 'string'
         ? err.response.data
-        : err.response?.data?.error || 'Failed to upload profile picture.';
+        : err.response?.data?.error || t('accountUi.avatar_upload_failed');
       setError(msg);
     } finally {
       setAvatarBusy(false);
@@ -104,7 +105,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
     } catch (err: any) {
       const msg = typeof err.response?.data === 'string'
         ? err.response.data
-        : err.response?.data?.error || 'Failed to remove profile picture.';
+        : err.response?.data?.error || t('accountUi.avatar_remove_failed');
       setError(msg);
     } finally {
       setAvatarBusy(false);
@@ -145,7 +146,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
 
   const handleCompleteOnboarding = async (connectStripe: boolean) => {
     if (!acceptedTerms) {
-      setError('You must accept the Developer Distribution Agreement to continue.');
+      setError(t('studioUi.require_agreement'));
       return;
     }
     setLoading(true);
@@ -182,7 +183,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
       onSuccess?.();
       onClose?.();
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to complete developer onboarding');
+      setError(err.response?.data?.error || t('studioUi.onboarding_failed'));
     } finally {
       setLoading(false);
     }
@@ -209,7 +210,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
       setNameError(null);
       nextStep();
     } catch (err: any) {
-      setNameError(err.response?.data?.error || 'Failed to verify developer name');
+      setNameError(err.response?.data?.error || t('studioUi.verify_name_failed'));
     } finally {
       setNameChecking(false);
     }
@@ -243,8 +244,6 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
     { value: 'other', label: t('studio.onboarding.org_other') },
   ];
 
-  const countryOptions = Object.entries(getCodeList()).map(([code, name]) => ({ value: code, label: name }));
-
   const content = (
     <>
       <div className="sheet-head">
@@ -257,7 +256,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
           </p>
         </div>
         {!embedded && onClose && (
-          <button type="button" className="button button-ghost button-icon" onClick={onClose} aria-label="Close modal"><X /></button>
+          <button type="button" className="button button-ghost button-icon" onClick={onClose} aria-label={t('common.close')}><X /></button>
         )}
       </div>
 
@@ -407,7 +406,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                   type="text"
                   className="input"
                   aria-invalid={nameError ? true : undefined}
-                  placeholder={entityType === 'organization' ? 'e.g. PixelCraft Studios' : t('developer.onboarding.display_name_placeholder')}
+                  placeholder={entityType === 'organization' ? t('studioUi.studio_placeholder') : t('developer.onboarding.display_name_placeholder')}
                   value={displayName}
                   onChange={e => {
                     setDisplayName(e.target.value);
@@ -486,7 +485,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                       className="input"
                       value={legalName}
                       onChange={e => setLegalName(e.target.value)}
-                      placeholder={entityType === 'individual' ? 'First and Last Name' : 'Legal Company Name Inc.'}
+                      placeholder={entityType === 'individual' ? t('studioUi.full_name') : t('studioUi.company_name')}
                       autoComplete="name"
                       required
                     />
@@ -503,7 +502,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                       className="input"
                       value={streetAddress}
                       onChange={e => setStreetAddress(e.target.value)}
-                      placeholder="123 Main St, Suite 400"
+                      placeholder={t('studioUi.street_address')}
                       autoComplete="street-address"
                       required
                     />
@@ -520,7 +519,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                       className="input"
                       value={city}
                       onChange={e => setCity(e.target.value)}
-                      placeholder="City"
+                      placeholder={t('studio.settings.city')}
                       autoComplete="address-level2"
                       required
                     />
@@ -565,7 +564,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                       className="input"
                       value={vatId}
                       onChange={e => setVatId(e.target.value)}
-                      placeholder="EU123456789 or Tax ID"
+                      placeholder={t('studioUi.tax_id')}
                       autoComplete="off"
                     />
                   </span>
@@ -695,7 +694,19 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                 onChange={e => setAcceptedTerms(e.target.checked)}
               />
               <span className="small">
-                {t('studio.onboarding.terms_prefix')} <a className="link link-pumpkin" href="/developer-terms" target="_blank" rel="noopener noreferrer">{t('studio.onboarding.terms_dda')}</a>, <a className="link link-pumpkin" href="/terms" target="_blank" rel="noopener noreferrer">{t('studio.onboarding.terms_tos')}</a>, {t('studio.onboarding.terms_and')} <a className="link link-pumpkin" href="/guidelines" target="_blank" rel="noopener noreferrer">{t('studio.onboarding.terms_guidelines')}</a>. {t('studio.onboarding.terms_suffix')}
+                <Trans
+                  i18nKey="studioUi.agreement"
+                  values={{
+                    prefix: t('studio.onboarding.terms_prefix'),
+                    and: t('studio.onboarding.terms_and'),
+                    suffix: t('studio.onboarding.terms_suffix'),
+                  }}
+                  components={{
+                    dda: <a className="link link-pumpkin" href="/developer-terms" target="_blank" rel="noopener noreferrer">{t('studio.onboarding.terms_dda')}</a>,
+                    tos: <a className="link link-pumpkin" href="/terms" target="_blank" rel="noopener noreferrer">{t('studio.onboarding.terms_tos')}</a>,
+                    guidelines: <a className="link link-pumpkin" href="/guidelines" target="_blank" rel="noopener noreferrer">{t('studio.onboarding.terms_guidelines')}</a>,
+                  }}
+                />
               </span>
             </label>
 

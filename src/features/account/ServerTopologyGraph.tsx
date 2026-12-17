@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
   Check,
@@ -492,6 +493,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
   onConnectServer,
   onDisconnectServer,
 }) => {
+  const { t, i18n } = useTranslation();
   const vineProxies = useMemo(
     () => servers.filter((s) => s.serverType === 'vine'),
     [servers]
@@ -596,12 +598,12 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
 
   const proxyOptions = vineProxies.map((v) => ({
     value: String(v.id),
-    label: `${v.displayName} (Vine ${v.serverVersion || 'Proxy'})`,
+    label: `${v.displayName} (Vine ${v.serverVersion || t('serversUi.proxyBadge')})`,
   }));
 
   const backendOptions = candidateBackends.map((b) => ({
     value: String(b.id),
-    label: `${b.displayName} (${b.serverType === 'vine' ? 'Vine Proxy' : 'Pumpkin'})`,
+    label: `${b.displayName} (${b.serverType === 'vine' ? t('serversUi.vineProxy') : 'Pumpkin'})`,
   }));
 
   return (
@@ -614,18 +616,17 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
           <div className="row" style={{ gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
             <GitFork size={18} style={{ color: 'var(--success)' }} />
             <h3 className="h3" style={{ margin: 0 }}>
-              Network Topology
+              {t('serversUi.topology')}
             </h3>
             <span className="sticker sticker-sm ac-sticker-vine">
-              {vineProxies.length} {vineProxies.length === 1 ? 'Vine Proxy' : 'Vine Proxies'}
+              {vineProxies.length === 1 ? t('serversUi.oneProxy') : t('serversUi.manyProxies', { total: vineProxies.length })}
             </span>
             <span className="sticker sticker-sm">
-              {connectedBackendCount} Linked{' '}
-              {connectedBackendCount === 1 ? 'Backend' : 'Backends'}
+              {connectedBackendCount === 1 ? t('serversUi.oneBackend') : t('serversUi.manyBackends', { total: connectedBackendCount })}
             </span>
             {proxyIngressPlayers > 0 && (
               <span className="tag tag-pumpkin">
-                <Users size={12} /> {proxyIngressPlayers.toLocaleString()} Routed Online
+                <Users size={12} /> {t('serversUi.routedOnline', { total: proxyIngressPlayers.toLocaleString(i18n.language) })}
               </span>
             )}
           </div>
@@ -640,11 +641,11 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
             >
               {showBuilder ? (
                 <>
-                  <X size={14} /> Close
+                  <X size={14} /> {t('common.close')}
                 </>
               ) : (
                 <>
-                  <Link2 size={14} /> Connect Server
+                  <Link2 size={14} /> {t('serversUi.connect')}
                 </>
               )}
             </button>
@@ -669,8 +670,9 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
               }}
             >
               <div className="field" style={{ margin: 0 }}>
-                <span className="field-label">Vine Proxy (Upstream)</span>
+                <span className="field-label">{t('serversUi.upstream')}</span>
                 <Select
+                  aria-label={t('serversUi.upstream')}
                   value={resolvedProxyId}
                   onChange={setProxyIdInput}
                   options={proxyOptions}
@@ -678,8 +680,9 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
               </div>
 
               <div className="field" style={{ margin: 0 }}>
-                <span className="field-label">Backend Node (Downstream)</span>
+                <span className="field-label">{t('serversUi.downstream')}</span>
                 <Select
+                  aria-label={t('serversUi.downstream')}
                   value={resolvedBackendId}
                   onChange={setBackendIdInput}
                   options={backendOptions}
@@ -687,12 +690,12 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
               </div>
 
               <label className="field" style={{ margin: 0 }}>
-                <span className="field-label">Route Name (Optional)</span>
+                <span className="field-label">{t('serversUi.routeName')}</span>
                 <span className="control">
                   <input
                     type="text"
                     className="input mono"
-                    placeholder="lobby, survival-1…"
+                    placeholder={t('serversUi.routeExample')}
                     maxLength={48}
                     value={routeLabelInput}
                     onChange={(e) => setRouteLabelInput(e.target.value)}
@@ -720,7 +723,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                   checked={isDefaultInput}
                   onChange={(e) => setIsDefaultInput(e.target.checked)}
                 />
-                <span>Default / fallback route on this Vine proxy</span>
+                <span>{t('serversUi.fallbackRoute')}</span>
               </label>
 
               <div className="row" style={{ gap: '0.5rem' }}>
@@ -729,14 +732,14 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                   className="button button-ghost button-sm"
                   onClick={() => setShowBuilder(false)}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="button button-primary button-sm"
                   disabled={savingEdge || !resolvedProxyId || !resolvedBackendId}
                 >
-                  <Check size={14} /> {savingEdge ? 'Connecting…' : 'Save Route'}
+                  <Check size={14} /> {savingEdge ? t('serversUi.connecting') : t('serversUi.saveRoute')}
                 </button>
               </div>
             </div>
@@ -744,7 +747,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
         )}
 
         {/* Interactive Tree / Node Graph Canvas */}
-        <div className="ac-topo-stage" role="region" aria-label="Vine and Pumpkin network topology">
+        <div className="ac-topo-stage" role="region" aria-label={t('serversUi.topologyRegion')}>
           <div
             className="ac-topo-canvas"
             style={{ width: Math.max(stageWidth, 300), height: Math.max(stageHeight, 148) }}
@@ -820,14 +823,14 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                   style={{ left: edge.pillX, top: edge.pillY }}
                   title={
                     edge.source === 'verified'
-                      ? 'Verified by both Vine telemetry and dashboard route'
+                      ? t('serversUi.verified')
                       : edge.source === 'telemetry_key'
-                        ? 'Auto-discovered via Ed25519 key in telemetry'
+                        ? t('serversUi.discovered')
                         : edge.source === 'telemetry_name'
-                          ? 'Auto-matched from Vine backend route name'
+                          ? t('serversUi.matched')
                           : edge.source === 'ghost'
-                            ? 'Reported by Vine telemetry (server not linked yet)'
-                            : 'Configured in your Pumpkin Account'
+                            ? t('serversUi.ghost')
+                            : t('serversUi.configured')
                   }
                 >
                   {edge.isDefault && (
@@ -837,7 +840,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                     />
                   )}
                   <span className="ac-topo-edge-label">
-                    {edge.routeLabel || (edge.isDefault ? 'default' : 'route')}
+                    {edge.routeLabel || (edge.isDefault ? t('serversUi.defaultRoute') : t('serversUi.route'))}
                   </span>
                   {(edge.source === 'telemetry_key' || edge.source === 'verified') && (
                     <Sparkles
@@ -849,7 +852,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                     <button
                       type="button"
                       className="ac-topo-edge-unlink"
-                      title="Disconnect route"
+                      title={t('serversUi.disconnect')}
                       disabled={removingThis}
                       onClick={(ev) =>
                         void handleRemoveEdge(ev, edge.proxyServerId, edge.backendServerId!)
@@ -892,7 +895,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                         {g.name}
                       </strong>
                       <span className="spacer" />
-                      <span className="sticker sticker-sm">Unlinked</span>
+                      <span className="sticker sticker-sm">{t('serversUi.unlinked')}</span>
                     </div>
 
                     <div
@@ -900,10 +903,10 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                       style={{ justifyContent: 'space-between', alignItems: 'center' }}
                     >
                       <span className="muted" style={{ fontSize: '0.75rem' }}>
-                        {g.onlinePlayers != null ? `${g.onlinePlayers} players` : 'Telemetry route'}
+                        {g.onlinePlayers != null ? t('serversUi.playersTotal', { total: g.onlinePlayers }) : t('serversUi.telemetryRoute')}
                       </span>
                       <Link to="/link" className="link link-pumpkin" style={{ fontSize: '0.75rem' }}>
-                        Claim →
+                        {t('serversUi.claim')}
                       </Link>
                     </div>
                   </div>
@@ -999,10 +1002,10 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                     <span className="muted mono" style={{ fontSize: '0.7rem' }}>
                       {isVine
                         ? node.outCount > 0
-                          ? `${node.outCount} ${node.outCount === 1 ? 'node' : 'nodes'}`
+                          ? (node.outCount === 1 ? t('serversUi.oneNode') : t('serversUi.manyNodes', { total: node.outCount }))
                           : srv.serverVersion
                             ? `v${srv.serverVersion}`
-                            : 'proxy'
+                            : t('serversUi.proxy')
                         : srv.minecraftVersion || srv.serverVersion || ''}
                     </span>
                   </div>
@@ -1017,12 +1020,12 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
           <div className="row small" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
             <span className="muted">
               {servers.length > 1
-                ? 'Connect your linked Pumpkin servers below to visualize your proxy routing tree, or report `backends` in your Vine telemetry heartbeat for automatic discovery.'
-                : 'Link one or more backend Pumpkin servers (`pumpkin link`) to see them branch under your Vine proxy automatically.'}
+                ? t('serversUi.connectHint')
+                : t('serversUi.backendHint')}
             </span>
             {servers.length <= 1 && (
               <Link to="/link" className="link link-pumpkin small">
-                + Link a Pumpkin Server
+                {t('serversUi.linkPumpkin')}
               </Link>
             )}
           </div>
@@ -1041,7 +1044,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
             }
           >
             <span className="label">
-              Standalone Linked Servers ({standaloneServers.length})
+              {t('serversUi.standalone', { total: standaloneServers.length })}
             </span>
             <div className="ac-topo-standalone">
               {standaloneServers.map((srv) => {
@@ -1085,7 +1088,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                         type="button"
                         className="button button-ghost button-sm"
                         style={{ height: '1.5rem', padding: '0 0.45rem', fontSize: '0.72rem' }}
-                        title="Attach to Vine proxy"
+                        title={t('serversUi.attachToVine')}
                         onClick={() =>
                           handleOpenBuilderForBackend(
                             srv.id,
@@ -1093,7 +1096,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                           )
                         }
                       >
-                        <Plus size={12} /> Attach
+                        <Plus size={12} /> {t('serversUi.attach')}
                       </button>
                     )}
                   </div>

@@ -43,7 +43,7 @@ const extractErr = (err: any, fallback: string) => {
 };
 
 const ApiNoticePanel: React.FC<Props> = ({ defaultTestEmail }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [campaignKey, setCampaignKey] = useState(
         `pumpkin-${CURRENT_PUMPKIN_VERSION}-api-${REQUIRED_PUMPKIN_API_VERSION}`,
     );
@@ -293,15 +293,15 @@ const ApiNoticePanel: React.FC<Props> = ({ defaultTestEmail }) => {
                         <div className="sf-kpis">
                             <div className="sf-kpi">
                                 <span className="label">{t('staff.notifications.affected_plugins', 'Affected Plugins')}</span>
-                                <span className="sf-kpi-val">{dryRunResult.affected_plugins_count}</span>
+                                <span className="sf-kpi-val">{dryRunResult.affected_plugins_count.toLocaleString(i18n.language)}</span>
                             </div>
                             <div className="sf-kpi">
                                 <span className="label">{t('staff.notifications.pending_recipients', 'Pending Recipients')}</span>
-                                <span className="sf-kpi-val">{dryRunResult.pending_recipients_count}</span>
+                                <span className="sf-kpi-val">{dryRunResult.pending_recipients_count.toLocaleString(i18n.language)}</span>
                             </div>
                             <div className="sf-kpi">
                                 <span className="label">{t('staff.notifications.already_sent', 'Already Notified')}</span>
-                                <span className="sf-kpi-val">{dryRunResult.already_sent_count}</span>
+                                <span className="sf-kpi-val">{dryRunResult.already_sent_count.toLocaleString(i18n.language)}</span>
                             </div>
                         </div>
 
@@ -326,7 +326,7 @@ const ApiNoticePanel: React.FC<Props> = ({ defaultTestEmail }) => {
                                                             <span key={p.public_id} className="tag">
                                                                 {p.name}{' '}
                                                                 <span className="mono muted">
-                                                                    ({p.api_version ? `v${p.api_version}` : 'unknown'})
+                                                                    ({p.api_version ? `v${p.api_version}` : t('staffUi.unknown')})
                                                                 </span>
                                                             </span>
                                                         ))}

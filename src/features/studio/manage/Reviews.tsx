@@ -22,7 +22,7 @@ type Props = {
 };
 
 const Reviews = ({ plugin }: Props) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [reviews, setReviews] = useState<Review[]>([]);
     const [loading, setLoading] = useState(true);
     const [replyText, setReplyText] = useState<{ [reviewId: number]: string }>({});
@@ -84,7 +84,7 @@ const Reviews = ({ plugin }: Props) => {
             );
             setReplyText(t => ({ ...t, [reviewId]: '' }));
         } catch (err: any) {
-            alert(err.response?.data?.error || err.response?.data || 'Failed to submit reply.');
+            alert(err.response?.data?.error || err.response?.data || t('storeUi.reply_failed'));
         } finally {
             setSubmitting(s => ({ ...s, [reviewId]: false }));
         }
@@ -111,7 +111,7 @@ const Reviews = ({ plugin }: Props) => {
                 <>
                     <div className="panel st-rv-summary">
                         <div className="st-rv-score">
-                            <span className="stat-value">{stats.average > 0 ? stats.average : 'N/A'}</span>
+                            <span className="stat-value">{stats.average > 0 ? stats.average.toLocaleString(i18n.language) : '—'}</span>
                             {renderStars(Math.round(stats.average), 'st-stars-lg')}
                             <span className="small">{t('studio.reviews.based_on_count', { count: stats.total })}</span>
                         </div>
@@ -158,7 +158,7 @@ const Reviews = ({ plugin }: Props) => {
                                                     {renderStars(rev.rating)}
                                                 </div>
                                                 <span className="spacer" />
-                                                <span className="small">{new Date(rev.created_at).toLocaleDateString()}</span>
+                                                <span className="small">{new Date(rev.created_at).toLocaleDateString(i18n.language)}</span>
                                             </div>
 
                                             <p className="body st-pre">{rev.comment}</p>
@@ -169,7 +169,7 @@ const Reviews = ({ plugin }: Props) => {
                                                         <span className="label label-fg row st-tight"><CheckCircle2 size={14} className="st-pos" /> {t('studio.reviews.dev_response')}</span>
                                                         <span className="spacer" />
                                                         {rev.replied_at && (
-                                                            <span className="small">{new Date(rev.replied_at).toLocaleDateString()}</span>
+                                                            <span className="small">{new Date(rev.replied_at).toLocaleDateString(i18n.language)}</span>
                                                         )}
                                                     </span>
                                                     <p className="body">{rev.developer_reply}</p>

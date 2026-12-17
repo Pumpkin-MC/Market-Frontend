@@ -26,25 +26,6 @@ function logInfo(msg) {
 
 // 1. Load and parse all locale files
 logInfo('Validating locale JSON files...');
-const localeFiles = fs.readdirSync(localesDir).filter(f => f.endsWith('.json'));
-const locales = {};
-
-for (const file of localeFiles) {
-  const lang = path.basename(file, '.json');
-  const filePath = path.join(localesDir, file);
-  try {
-    const content = fs.readFileSync(filePath, 'utf-8');
-    locales[lang] = JSON.parse(content);
-  } catch (err) {
-    logError(`Invalid JSON in ${file}: ${err.message}`);
-  }
-}
-
-if (!locales.en) {
-  logError('Reference locale en.json not found!');
-  process.exit(1);
-}
-
 // Helper to flatten nested object keys
 function flattenKeys(obj, prefix = '') {
   const result = {};
@@ -74,37 +55,68 @@ function getNestedValue(obj, keyPath) {
   return current;
 }
 
-const enFlat = flattenKeys(locales.en);
-const enLeafKeys = Object.keys(enFlat).filter(k => enFlat[k].type === 'string');
-
-logSuccess(`Reference locale en.json has ${enLeafKeys.length} string keys.`);
-
-// 2. Check parity of all other locales against en.json
-logInfo('Checking translation parity across all locales...');
-for (const [lang, data] of Object.entries(locales)) {
-  if (lang === 'en') continue;
-  const langFlat = flattenKeys(data);
-
-  for (const key of enLeafKeys) {
-    if (!langFlat[key]) {
-      logError(`[${lang}.json] Missing translation key: "${key}"`);
-    } else if (langFlat[key].type !== 'string') {
-      logError(`[${lang}.json] Key "${key}" should be string, found ${langFlat[key].type}`);
-    } else if (typeof langFlat[key].value === 'string' && langFlat[key].value.trim() === '') {
-      logError(`[${lang}.json] Key "${key}" is empty string`);
-    }
-  }
-
-  for (const key of Object.keys(langFlat)) {
-    if (langFlat[key].type === 'string' && !enFlat[key]) {
-      logError(`[${lang}.json] Extraneous translation key not in en.json: "${key}"`);
-    }
-  }
+// Compare both interpolation variables and rich text components used by <Trans>.
+function placeholders(value) {
+  return (value.match(/{{[^{}]+}}|<\/?[\w-]+\s*\/?>/g) ?? []).sort().join(' ');
 }
 
+// Validate each catalog separately. Languages without a UI or legal catalog
+// inherit the original English copy through i18next's fallback language.
+function validateCatalog(folder) {
+  const dir = path.join(localesDir, folder);
+  const locales = {};
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+    try {
+      locales[path.basename(file, '.json')] = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8'));
+    } catch (err) {
+      logError(`Invalid JSON in ${folder}${file}: ${err.message}`);
+    }
+  }
+
+  if (!locales.en) {
+    logError(`Missing reference locale: ${folder}en.json`);
+    process.exit(1);
+  }
+
+  const reference = flattenKeys(locales.en);
+  const keys = Object.keys(reference).filter(key => reference[key].type === 'string');
+  logSuccess(`Reference locale ${folder}en.json has ${keys.length} string keys.`);
+
+  for (const [lang, data] of Object.entries(locales)) {
+    const flat = flattenKeys(data);
+    const file = `${folder}${lang}.json`;
+    for (const key of keys) {
+      const entry = flat[key];
+      if (!entry) {
+        logError(`[${file}] Missing translation key: "${key}"`);
+      } else if (entry.type !== 'string' || !entry.value.trim()) {
+        logError(`[${file}] Expected a non-empty string for "${key}"`);
+      } else if (placeholders(entry.value) !== placeholders(reference[key].value)) {
+        logError(`[${file}] Mismatched placeholders for "${key}"`);
+      }
+    }
+    for (const key of Object.keys(flat)) {
+      if (flat[key].type === 'string' && reference[key]?.type !== 'string') {
+        logError(`[${file}] Extraneous translation key not in en.json: "${key}"`);
+      }
+    }
+  }
+  return locales.en;
+}
+
+const base = validateCatalog('');
+const ui = validateCatalog('ui/');
+validateCatalog('legal/');
+for (const key of Object.keys(ui)) {
+  if (key in base) logError(`UI translation group "${key}" shadows a base group`);
+}
+const en = { ...base, ...ui };
+const enFlat = flattenKeys(en);
+const enLeafKeys = Object.keys(enFlat).filter(k => enFlat[k].type === 'string');
+
 // 3. Scan source code for t('...') usages
-logInfo('Scanning source code for t(...) translation calls...');
-const tRegex = /\bt\(\s*['"`]([^'"`]+)['"`]/g;
+logInfo('Scanning source code for t(...) and <Trans> translations...');
+const tRegex = /\b(?:t\(|i18nKey=)\s*['"`]([^'"`]+)['"`]/g;
 
 function scanDir(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -147,7 +159,7 @@ function scanDir(dir) {
           }
 
           // Check if key exists in en.json
-          const value = getNestedValue(locales.en, key);
+          const value = getNestedValue(en, key);
 
           if (value === undefined) {
             logError(`${relPath}:${lineNum} - Translation key "${key}" does not exist in en.json`);
