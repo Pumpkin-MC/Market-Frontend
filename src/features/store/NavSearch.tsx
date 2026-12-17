@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import api from '../../lib/api';
 import { getPluginUrl } from '../../lib/url';
-import { updatePluginSearch } from './pluginSearch';
+import { pluginSearchParams, updatePluginSearch } from './pluginSearch';
+import { useSearchDraft } from './useSearchDraft';
 import '../../styles/store.css';
 
 export interface SearchSuggestionPlugin {
@@ -133,13 +134,8 @@ export const NavSearch: React.FC<NavSearchProps> = ({
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [query, setQuery] = useState(() => {
-    if (typeof window !== 'undefined' && window.location.pathname === '/search') {
-      return new URLSearchParams(window.location.search).get('q') || '';
-    }
-    return '';
-  });
-
+  const currentSearch = useMemo(() => pluginSearchParams(location), [location]);
+  const [query, setQuery] = useSearchDraft(currentSearch?.get('q') ?? '');
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<SearchSuggestionsResponse | null>(null);
@@ -150,13 +146,6 @@ export const NavSearch: React.FC<NavSearchProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    if (location.pathname === '/search') {
-      const urlQ = new URLSearchParams(location.search).get('q') || '';
-      setQuery(urlQ);
-    }
-  }, [location.pathname, location.search]);
 
   const refreshRecentSearches = useCallback(() => {
     setRecentSearches(getRecentSearches());
@@ -264,9 +253,9 @@ export const NavSearch: React.FC<NavSearchProps> = ({
   }, [query, recentSearches, suggestions]);
 
   const navigateToSearch = useCallback((q: string) => {
-    const current = new URLSearchParams(location.pathname === '/search' ? location.search : '');
+    const current = currentSearch ?? new URLSearchParams();
     navigate({ pathname: '/search', search: updatePluginSearch(current, { q }).toString() });
-  }, [location.pathname, location.search, navigate]);
+  }, [currentSearch, navigate]);
 
   const executeSearch = useCallback(
     (searchTerm: string) => {
@@ -275,20 +264,20 @@ export const NavSearch: React.FC<NavSearchProps> = ({
         saveRecentSearch(clean);
         refreshRecentSearches();
       }
+      setQuery(clean);
       navigateToSearch(clean);
       setIsOpen(false);
       setSelectedIndex(-1);
       inputRef.current?.blur();
       onNavigate?.();
     },
-    [navigateToSearch, onNavigate, refreshRecentSearches]
+    [navigateToSearch, onNavigate, refreshRecentSearches, setQuery]
   );
 
   const handleSelectItem = useCallback(
     (item: FlattenedItem) => {
       switch (item.kind) {
         case 'recent': {
-          setQuery(item.query);
           executeSearch(item.query);
           break;
         }
@@ -345,7 +334,7 @@ export const NavSearch: React.FC<NavSearchProps> = ({
     setSuggestions(null);
     setSelectedIndex(-1);
     inputRef.current?.focus();
-    if (location.pathname === '/search') {
+    if (currentSearch) {
       navigateToSearch('');
     }
   };

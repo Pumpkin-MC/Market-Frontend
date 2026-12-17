@@ -7,11 +7,13 @@ import type { Plugin } from '../../types/plugin';
 import {
   apiVersionFilter,
   collectApiVersions,
+  priceInCents,
   publishedApiVersions,
   updatePluginSearch,
   type PluginSearchChanges,
 } from './pluginSearch';
 import { ApiVersionFilter } from './ApiVersionFilter';
+import { useSearchDraft } from './useSearchDraft';
 import SEO from '../../components/SEO';
 import PluginCard from '../../components/PluginCard';
 import { Select } from '../../components/Select';
@@ -41,8 +43,8 @@ const SearchPage = () => {
   const category = searchParams.get('category') || '';
   const apiVersion = apiVersionFilter(searchParams.get('api_version'));
   const type = searchParams.get('type') || '';
-  const minPrice = searchParams.get('min_price') || '';
-  const maxPrice = searchParams.get('max_price') || '';
+  const [minPrice, setMinPrice] = useSearchDraft(searchParams.get('min_price') ?? '');
+  const [maxPrice, setMaxPrice] = useSearchDraft(searchParams.get('max_price') ?? '');
 
   const [plugins, setPlugins] = useState<Plugin[]>([]);
   const [knownVersions, setKnownVersions] = useState(publishedApiVersions);
@@ -58,6 +60,8 @@ const SearchPage = () => {
   const offset = useRef(0);
 
   const changeFilters = (changes: PluginSearchChanges) => {
+    if (changes.min_price !== undefined) setMinPrice(changes.min_price);
+    if (changes.max_price !== undefined) setMaxPrice(changes.max_price);
     setSearchParams(updatePluginSearch(searchParams, changes), { replace: true });
   };
 
@@ -67,8 +71,8 @@ const SearchPage = () => {
     category: category || undefined,
     api_version: apiVersion || undefined,
     type: type || undefined,
-    min_price: minPrice ? parseInt(minPrice) * 100 : undefined,
-    max_price: maxPrice ? parseInt(maxPrice) * 100 : undefined,
+    min_price: priceInCents(minPrice),
+    max_price: priceInCents(maxPrice),
     paginated: true,
     limit: PAGE_SIZE,
   }), [searchQuery, sort, category, apiVersion, type, minPrice, maxPrice]);
@@ -187,6 +191,8 @@ const SearchPage = () => {
                   name="minPrice"
                   className="input num"
                   type="number"
+                  min="0"
+                  step="0.01"
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder="Min"
@@ -202,6 +208,8 @@ const SearchPage = () => {
                   name="maxPrice"
                   className="input num"
                   type="number"
+                  min="0"
+                  step="0.01"
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder="Max"

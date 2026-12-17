@@ -1,5 +1,12 @@
 import { expect, test } from 'bun:test';
-import { apiVersionFilter, collectApiVersions, publishedApiVersions, updatePluginSearch } from '../src/features/store/pluginSearch.ts';
+import {
+  apiVersionFilter,
+  collectApiVersions,
+  pluginSearchParams,
+  priceInCents,
+  publishedApiVersions,
+  updatePluginSearch,
+} from '../src/features/store/pluginSearch.ts';
 
 test('the API filter uses the exact patch version expected by the market', () => {
   expect(apiVersionFilter('v0.2')).toBe('0.2.0');
@@ -31,4 +38,37 @@ test('changing or clearing search terms preserves the selected API version and o
   expect(new URLSearchParams(withQuery.toString()).get('q')).toBe('插件 & 工具');
   expect(updatePluginSearch(withQuery, { q: '' }).toString()).toBe(filtered.toString());
   expect(updatePluginSearch(filtered, { api_version: '' }).toString()).toBe(initial.toString());
+});
+
+test('uploaded two-part prereleases and builds survive filtering and sharing', () => {
+  const tags = ['0.3-rc.1', '0.3+42', '0.3-rc.1+42'];
+  const versions = collectApiVersions([], tags.map(api_version => ({ api_version })));
+  for (const tag of tags) {
+    expect(versions).toContain(tag);
+    const search = updatePluginSearch(new URLSearchParams(), { api_version: tag });
+    expect(apiVersionFilter(new URLSearchParams(search.toString()).get('api_version'))).toBe(tag);
+  }
+});
+
+test('the search bar keeps filters on every matching route and ignores other pages', () => {
+  const search = '?q=old&api_version=0.2.0&category=Economy';
+  for (const pathname of ['/search', '/search/', '/Search']) {
+    const current = pluginSearchParams({ pathname, search });
+    expect(current.get('q')).toBe('old');
+    const next = updatePluginSearch(current, { q: 'changed' });
+    expect(next.get('api_version')).toBe('0.2.0');
+    expect(updatePluginSearch(next, { q: '' }).toString()).toBe('api_version=0.2.0&category=Economy');
+  }
+  expect(pluginSearchParams({ pathname: '/search/other', search })).toBeNull();
+  expect(pluginSearchParams({ pathname: '/', search })).toBeNull();
+});
+
+test('price filters keep cents, including amounts that round down in floating point', () => {
+  expect(priceInCents('12.99')).toBe(1299);
+  expect(priceInCents('0.29')).toBe(29);
+  expect(priceInCents('1.2')).toBe(120);
+  expect(priceInCents('0')).toBe(0);
+  for (const value of ['', ' ', 'invalid', '-1', 'Infinity']) {
+    expect(priceInCents(value)).toBeUndefined();
+  }
 });
