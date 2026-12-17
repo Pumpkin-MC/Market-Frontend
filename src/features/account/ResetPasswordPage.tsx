@@ -1,3 +1,5 @@
+import SEO from '../../components/SEO';
+import { Trans, useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
@@ -5,6 +7,7 @@ import api from '../../lib/api';
 import '../../styles/account.css';
 
 const ResetPasswordPage = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const navigate = useNavigate();
@@ -18,17 +21,17 @@ const ResetPasswordPage = () => {
     e.preventDefault();
     
     if (!token) {
-      setError('Invalid reset link. Please request a new one.');
+      setError(t('accountUi.reset_invalid'));
       return;
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+      setError(t('accountUi.password_length'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('accountUi.mismatch'));
       return;
     }
 
@@ -36,10 +39,10 @@ const ResetPasswordPage = () => {
     setError('');
     try {
       await api.post('/auth/reset-password', { token, new_password: password });
-      alert('Password has been successfully reset. You can now log in with your new password.');
+      alert(t('accountUi.password_reset'));
       navigate('/login');
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Something went wrong. Please try again.');
+      setError(err.response?.data?.error || t('common.error'));
     } finally {
       setIsSubmitting(false);
     }
@@ -48,13 +51,14 @@ const ResetPasswordPage = () => {
   if (!token) {
     return (
       <div className="ac-auth">
+        <SEO title={t('auth.reset_password_title')} />
         <div className="panel panel-fg ac-card">
           <div className="ac-card-head">
             <span className="ac-badge ac-badge-danger"><AlertCircle /></span>
-            <h1 className="h1">Invalid <span className="mark ac-mark-danger">Link</span></h1>
-            <p className="small">This password reset link is invalid or has expired.</p>
+            <h1 className="h1"><Trans i18nKey="accountUi.invalid_link" components={{ accent: <span className="mark ac-mark-danger" /> }} /></h1>
+            <p className="small">{t('accountUi.reset_expired')}</p>
           </div>
-          <Link to="/forgot-password" className="button button-primary button-block">Request a new link</Link>
+          <Link to="/forgot-password" className="button button-primary button-block">{t('accountUi.request_reset')}</Link>
         </div>
       </div>
     );
@@ -62,10 +66,11 @@ const ResetPasswordPage = () => {
 
   return (
     <div className="ac-auth">
+      <SEO title={t('auth.reset_password_title')} />
       <div className="panel panel-fg ac-card">
         <div className="ac-card-head">
-          <h1 className="h1">Set new <span className="mark">password</span></h1>
-          <p className="small">Choose a new, strong password for your account.</p>
+          <h1 className="h1"><Trans i18nKey="accountUi.set_password" components={{ accent: <span className="mark" /> }} /></h1>
+          <p className="small">{t('accountUi.reset_hint')}</p>
         </div>
 
         <form className="stack" onSubmit={handleSubmit}>
@@ -77,7 +82,7 @@ const ResetPasswordPage = () => {
           )}
 
           <label className="field" htmlFor="password">
-            <span className="field-label">New Password</span>
+            <span className="field-label">{t('profile.security.new_password')}</span>
             <span className="control">
               <input
                 id="password"
@@ -95,7 +100,7 @@ const ResetPasswordPage = () => {
           </label>
 
           <label className="field" htmlFor="confirmPassword">
-            <span className="field-label">Confirm New Password</span>
+            <span className="field-label">{t('profile.security.confirm_password')}</span>
             <span className="control">
               <input
                 id="confirmPassword"
@@ -113,7 +118,7 @@ const ResetPasswordPage = () => {
           </label>
 
           <button className="button button-primary button-lg button-block" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
-            {isSubmitting ? 'Updating...' : 'Update password'}
+            {isSubmitting ? t('accountUi.updating') : t('accountUi.update_password')}
           </button>
         </form>
       </div>

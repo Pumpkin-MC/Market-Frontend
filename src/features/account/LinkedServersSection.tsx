@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Area,
@@ -37,6 +38,9 @@ import {
   X,
 } from 'lucide-react';
 import api from '../../lib/api';
+import i18n from '../../lib/i18n';
+import { regionName } from '../../lib/regions';
+import { relativeServerTime } from '../servers/format';
 import {
   IS_ACCOUNTS_SURFACE,
   getMarketUrl,
@@ -195,29 +199,28 @@ interface ServerNetworkTopologyResponse {
   unlinkedBackends: UnlinkedProxyBackend[];
 }
 
-const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
-const WEEKDAY_LONG = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-] as const;
+function weekdays(width: 'short' | 'long') {
+  const formatter = new Intl.DateTimeFormat(i18n.language, { weekday: width, timeZone: 'UTC' });
+  // The telemetry week starts on Monday, as did January 2024.
+  return Array.from({ length: 7 }, (_, day) => formatter.format(Date.UTC(2024, 0, day + 1)));
+}
 
 const formatDuration = (secs: number | null | undefined): string => {
   if (secs == null || secs <= 0) return '—';
   const rounded = Math.round(secs);
-  if (rounded < 60) return `${rounded}s`;
+  if (rounded < 60) return i18n.t('serversUi.seconds', { seconds: rounded });
   const mins = Math.floor(rounded / 60);
   const remSecs = rounded % 60;
   if (mins < 60) {
-    return remSecs > 0 ? `${mins}m ${remSecs}s` : `${mins}m`;
+    return remSecs > 0
+      ? i18n.t('serversUi.minutesSeconds', { minutes: mins, seconds: remSecs })
+      : i18n.t('serversUi.minutes', { minutes: mins });
   }
   const hours = Math.floor(mins / 60);
   const remMins = mins % 60;
-  return remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`;
+  return remMins > 0
+    ? i18n.t('serversUi.hoursMinutes', { hours, minutes: remMins })
+    : i18n.t('serversUi.hours', { hours });
 };
 
 const formatMemory = (mb: number | null | undefined): string => {
@@ -226,21 +229,10 @@ const formatMemory = (mb: number | null | undefined): string => {
   return `${mb} MB`;
 };
 
-const formatRelativeTime = (iso: string | null | undefined): string => {
-  if (!iso) return 'Never';
-  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (diffSec < 60) return 'Just now';
-  const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-};
-
 export const LinkedServersSection: React.FC<{
   onToast?: (text: string, type: 'success' | 'error') => void;
 }> = ({ onToast }) => {
+  const { t } = useTranslation();
   const sso = useCrossSubdomainSso();
   const [searchParams, setSearchParams] = useSearchParams();
   const [servers, setServers] = useState<LinkedServerSummary[]>([]);
@@ -298,7 +290,7 @@ export const LinkedServersSection: React.FC<{
         );
         syncListingForm(res.data);
       } catch (err: any) {
-        onToast?.(err.response?.data?.error || 'Failed to load public listing settings', 'error');
+        onToast?.(err.response?.data?.error || i18n.t('serversUi.loadListingError'), 'error');
       } finally {
         setLoadingListing(false);
       }
@@ -321,7 +313,7 @@ export const LinkedServersSection: React.FC<{
         return firstVine?.id ?? list[0]?.id ?? null;
       });
     } catch (err: any) {
-      onToast?.(err.response?.data?.error || 'Failed to load your servers', 'error');
+      onToast?.(err.response?.data?.error || i18n.t('serversUi.loadServersError'), 'error');
     } finally {
       setLoadingList(false);
     }
@@ -336,7 +328,7 @@ export const LinkedServersSection: React.FC<{
         );
         setDetail(res.data);
       } catch (err: any) {
-        onToast?.(err.response?.data?.error || 'Failed to load server telemetry', 'error');
+        onToast?.(err.response?.data?.error || i18n.t('serversUi.loadTelemetryError'), 'error');
       } finally {
         setLoadingDetail(false);
       }
@@ -391,11 +383,11 @@ export const LinkedServersSection: React.FC<{
         isDefault,
       });
       await loadServers();
-      onToast?.('Backend server connected to Vine proxy', 'success');
+      onToast?.(t('serversUi.connected'), 'success');
       return true;
     } catch (err: any) {
       onToast?.(
-        err.response?.data?.error || 'Failed to connect backend server to Vine proxy',
+        err.response?.data?.error || t('serversUi.connectFailed'),
         'error'
       );
       return false;
@@ -409,9 +401,9 @@ export const LinkedServersSection: React.FC<{
     try {
       await api.delete(`/user/servers/${proxyServerId}/connections/${backendServerId}`);
       await loadServers();
-      onToast?.('Route disconnected from Vine proxy', 'success');
+      onToast?.(t('serversUi.disconnected'), 'success');
     } catch (err: any) {
-      onToast?.(err.response?.data?.error || 'Failed to disconnect route', 'error');
+      onToast?.(err.response?.data?.error || t('serversUi.disconnectFailed'), 'error');
     }
   };
 
@@ -437,9 +429,9 @@ export const LinkedServersSection: React.FC<{
       );
       setRenamingId(null);
       void loadServers();
-      onToast?.('Server renamed', 'success');
+      onToast?.(t('serversUi.renamed'), 'success');
     } catch (err: any) {
-      onToast?.(err.response?.data?.error || 'Failed to rename server', 'error');
+      onToast?.(err.response?.data?.error || t('serversUi.renameFailed'), 'error');
     }
   };
 
@@ -458,9 +450,9 @@ export const LinkedServersSection: React.FC<{
         }
         return remaining;
       });
-      onToast?.('Unlinked from your Pumpkin Account', 'success');
+      onToast?.(t('serversUi.removedLink'), 'success');
     } catch (err: any) {
-      onToast?.(err.response?.data?.error || 'Failed to unlink server', 'error');
+      onToast?.(err.response?.data?.error || t('serversUi.unlinkFailed'), 'error');
     }
   };
 
@@ -488,12 +480,12 @@ export const LinkedServersSection: React.FC<{
       );
       onToast?.(
         res.data.isListed
-          ? 'Server published on Pumpkin Servers!'
-          : 'Server listing settings saved',
+          ? t('serversUi.published')
+          : t('serversUi.savedListing'),
         'success'
       );
     } catch (err: any) {
-      onToast?.(err.response?.data?.error || 'Failed to save public server listing', 'error');
+      onToast?.(err.response?.data?.error || t('serversUi.saveFailed'), 'error');
     } finally {
       setSavingListing(false);
     }
@@ -514,7 +506,7 @@ export const LinkedServersSection: React.FC<{
         quality: 0.9,
       });
       if (!validated.valid || !validated.file) {
-        onToast?.(validated.error || 'Invalid server icon image', 'error');
+        onToast?.(validated.error || t('serversUi.invalidIcon'), 'error');
         return;
       }
 
@@ -526,9 +518,9 @@ export const LinkedServersSection: React.FC<{
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
       setListing((prev) => (prev ? { ...prev, iconUrl: res.data.iconUrl } : prev));
-      onToast?.('Server icon updated', 'success');
+      onToast?.(t('serversUi.updatedIcon'), 'success');
     } catch (err: any) {
-      onToast?.(err.response?.data?.error || 'Failed to upload server icon', 'error');
+      onToast?.(err.response?.data?.error || t('serversUi.uploadFailed'), 'error');
     } finally {
       setUploadingIcon(false);
     }
@@ -540,9 +532,9 @@ export const LinkedServersSection: React.FC<{
     try {
       await api.delete(`/user/servers/${activeServer.id}/icon`);
       setListing((prev) => (prev ? { ...prev, iconUrl: null } : prev));
-      onToast?.('Server icon removed', 'success');
+      onToast?.(t('serversUi.removedIcon'), 'success');
     } catch (err: any) {
-      onToast?.(err.response?.data?.error || 'Failed to remove server icon', 'error');
+      onToast?.(err.response?.data?.error || t('serversUi.removeFailed'), 'error');
     } finally {
       setUploadingIcon(false);
     }
@@ -551,15 +543,31 @@ export const LinkedServersSection: React.FC<{
   const activeServer =
     detail?.server || servers.find((s) => s.id === selectedId) || null;
 
+  const tierLabels = {
+    Casual: t('serversUi.casual'),
+    Regular: t('serversUi.regular'),
+    Core: t('serversUi.core'),
+  };
+
+  const rangeLabels = {
+    '24h': t('serversUi.rangeDay'),
+    '7d': t('serversUi.rangeWeek'),
+    '30d': t('serversUi.rangeMonth'),
+  };
+  const rangeLabel = rangeLabels[range];
+  const isVine = activeServer?.serverType === 'vine';
+  const nodeName = isVine ? t('serversUi.vineProxy') : t('serversUi.serverNoun');
+  const configFile = isVine ? 'vine.toml' : 'pumpkin.toml';
+
   const chartData = (detail?.samples || []).map((pt) => {
     const d = new Date(pt.timestamp);
     const label =
       range === '24h'
-        ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : d.toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit' });
+        ? d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', hour: '2-digit' });
     return {
       label,
-      fullTime: d.toLocaleString(),
+      fullTime: d.toLocaleString(i18n.language),
       onlinePlayers: pt.onlinePlayers,
       ramGb: pt.ramAllocatedMb != null ? Number((pt.ramAllocatedMb / 1024).toFixed(2)) : null,
     };
@@ -576,15 +584,15 @@ export const LinkedServersSection: React.FC<{
         <div className="row" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <h2 className="h1">
-              <span className="mark">Your</span> Servers &amp; Proxies
+              <Trans i18nKey="serversUi.yours" components={{ highlight: <span className="mark" /> }} />
             </h2>
             <p className="small">
-              Manage your Pumpkin servers and Vine proxies, visualize your network topology, and monitor live player counts, hardware telemetry, plugins, and crash reports.
+              {t('serversUi.manageHint')}
             </p>
           </div>
           <span className="spacer" />
           <Link to="/link" className="button button-primary button-sm">
-            <Plus size={16} /> Link Node
+            <Plus size={16} /> {t('serversUi.linkNode')}
           </Link>
         </div>
       </header>
@@ -598,10 +606,10 @@ export const LinkedServersSection: React.FC<{
             </span>
             <div style={{ flex: '1 1 16rem' }}>
               <strong style={{ display: 'block' }}>
-                Link a Pumpkin Server or Vine Proxy in Seconds
+                {t('serversUi.quickLink')}
               </strong>
               <span className="small">
-                Run <code>pumpkin link</code> on your Pumpkin server or <code>vine link</code> on your Vine proxy console, then open the claim link. Connected Vine proxies &amp; Pumpkin backends automatically form your live network tree.
+                <Trans i18nKey="serversUi.quickLinkHelp" components={{ code: <code /> }} />
               </span>
             </div>
             <div className="row" style={{ gap: '0.45rem', flexWrap: 'wrap' }}>
@@ -611,7 +619,7 @@ export const LinkedServersSection: React.FC<{
                 onClick={() => handleCopyCommand('pumpkin')}
               >
                 {copiedCmd === 'pumpkin' ? <Check size={14} /> : <Copy size={14} />}
-                {copiedCmd === 'pumpkin' ? 'Copied!' : 'Copy pumpkin link'}
+                {copiedCmd === 'pumpkin' ? t('plugin.copied') : t('serversUi.copyPumpkin')}
               </button>
               <button
                 type="button"
@@ -619,7 +627,7 @@ export const LinkedServersSection: React.FC<{
                 onClick={() => handleCopyCommand('vine')}
               >
                 {copiedCmd === 'vine' ? <Check size={14} /> : <GitFork size={14} />}
-                {copiedCmd === 'vine' ? 'Copied!' : 'Copy vine link'}
+                {copiedCmd === 'vine' ? t('plugin.copied') : t('serversUi.copyVine')}
               </button>
             </div>
           </div>
@@ -631,7 +639,7 @@ export const LinkedServersSection: React.FC<{
           <div className="panel-body" style={{ textAlign: 'center', padding: '2.5rem 1rem' }}>
             <span className="loading" />
             <p className="small" style={{ marginTop: '0.75rem' }}>
-              Loading your servers &amp; network topology…
+              {t('serversUi.loadingNetwork')}
             </p>
           </div>
         </div>
@@ -640,13 +648,13 @@ export const LinkedServersSection: React.FC<{
           <div className="blank">
             <Server size={32} style={{ opacity: 0.6 }} />
             <p className="h2">
-              No <span className="mark">servers</span> yet
+              <Trans i18nKey="serversUi.noServers" components={{ highlight: <span className="mark" /> }} />
             </p>
             <p className="small">
-              Run <code>pumpkin link</code> on a Pumpkin server or <code>vine link</code> on a Vine proxy console to manage them, visualize your network tree, and view real-time telemetry here.
+              <Trans i18nKey="serversUi.noServersHint" components={{ code: <code /> }} />
             </p>
             <Link to="/link" className="button button-primary">
-              Link Server or Proxy
+              {t('serversUi.linkEither')}
             </Link>
           </div>
         </div>
@@ -716,7 +724,7 @@ export const LinkedServersSection: React.FC<{
                       <span className="sticker sticker-sm ac-sticker-vine">Vine</span>
                     )}
                     <span className={`sticker sticker-sm ${srv.isOnline ? 'sticker-success' : ''}`}>
-                      {srv.isOnline ? 'Online' : 'Offline'}
+                      {srv.isOnline ? t('serversUi.online') : t('serversUi.offline')}
                     </span>
                   </div>
 
@@ -758,6 +766,7 @@ export const LinkedServersSection: React.FC<{
                         <input
                           className="input"
                           style={{ height: '2rem', width: '14rem' }}
+                          aria-label={t('serversUi.displayName')}
                           value={renameValue}
                           maxLength={64}
                           onChange={(e) => setRenameValue(e.target.value)}
@@ -766,6 +775,7 @@ export const LinkedServersSection: React.FC<{
                         <button
                           type="button"
                           className="button button-primary button-sm"
+                          aria-label={t('common.save')}
                           onClick={() => void handleSaveRename(activeServer.id)}
                         >
                           <Check size={14} />
@@ -773,6 +783,7 @@ export const LinkedServersSection: React.FC<{
                         <button
                           type="button"
                           className="button button-sm"
+                          aria-label={t('common.cancel')}
                           onClick={() => setRenamingId(null)}
                         >
                           <X size={14} />
@@ -782,7 +793,7 @@ export const LinkedServersSection: React.FC<{
                       <>
                         {activeServer.serverType === 'vine' && (
                           <span className="sticker sticker-sm ac-sticker-vine">
-                            <GitFork size={12} style={{ marginRight: 4 }} /> Vine Proxy
+                            <GitFork size={12} style={{ marginRight: 4 }} /> {t('serversUi.vineProxy')}
                           </span>
                         )}
                         <h3 className="h3" style={{ margin: 0 }}>
@@ -791,7 +802,7 @@ export const LinkedServersSection: React.FC<{
                         <button
                           type="button"
                           className="button button-icon button-sm"
-                          title="Rename server"
+                          title={t('serversUi.rename')}
                           onClick={() => {
                             setRenamingId(activeServer.id);
                             setRenameValue(activeServer.displayName);
@@ -802,14 +813,14 @@ export const LinkedServersSection: React.FC<{
                       </>
                     )}
                     <span className="small muted">
-                      Last heartbeat: {formatRelativeTime(activeServer.lastPing)}
+                      {t('serversUi.lastPing', { time: relativeServerTime(activeServer.lastPing, t) })}
                     </span>
                   </div>
 
                   <span className="spacer" />
 
                   <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
-                    <div className="segmented" role="group" aria-label="Telemetry time range">
+                    <div className="segmented" role="group" aria-label={t('serversUi.timeRange')}>
                       {(['24h', '7d', '30d'] as const).map((r) => (
                         <button
                           key={r}
@@ -818,7 +829,7 @@ export const LinkedServersSection: React.FC<{
                           aria-pressed={range === r}
                           onClick={() => setRange(r)}
                         >
-                          {r.toUpperCase()}
+                          {rangeLabels[r].toUpperCase()}
                         </button>
                       ))}
                     </div>
@@ -826,7 +837,7 @@ export const LinkedServersSection: React.FC<{
                     <button
                       type="button"
                       className="button button-icon button-sm"
-                      title="Refresh telemetry"
+                      title={t('serversUi.refresh')}
                       onClick={() => {
                         void loadServers();
                         void loadDetail(activeServer.id, range);
@@ -842,14 +853,14 @@ export const LinkedServersSection: React.FC<{
                           className="button button-danger button-sm"
                           onClick={() => void handleUnlink(activeServer.id)}
                         >
-                          Confirm Unlink
+                          {t('serversUi.confirmUnlink')}
                         </button>
                         <button
                           type="button"
                           className="button button-sm"
                           onClick={() => setConfirmUnlinkId(null)}
                         >
-                          Cancel
+                          {t('common.cancel')}
                         </button>
                       </div>
                     ) : (
@@ -857,9 +868,9 @@ export const LinkedServersSection: React.FC<{
                         type="button"
                         className="button button-sm"
                         onClick={() => setConfirmUnlinkId(activeServer.id)}
-                        title="Unlink server"
+                        title={t('serversUi.unlinkServer')}
                       >
-                        <Trash2 size={14} /> Unlink
+                        <Trash2 size={14} /> {t('serversUi.unlink')}
                       </button>
                     )}
                   </div>
@@ -873,13 +884,11 @@ export const LinkedServersSection: React.FC<{
                       <Activity />
                     </span>
                     <p className="notice-text">
-                      Waiting for the first telemetry heartbeat from this{' '}
-                      {activeServer.serverType === 'vine' ? 'Vine proxy' : 'server'}. Make sure{' '}
-                      <code>[telemetry] enabled = true</code> is active in your{' '}
-                      <code>
-                        {activeServer.serverType === 'vine' ? 'vine.toml' : 'pumpkin.toml'}
-                      </code>
-                      .
+                      <Trans
+                        i18nKey="serversUi.waiting"
+                        values={{ nodeName, configFile }}
+                        components={{ code: <code /> }}
+                      />
                     </p>
                   </div>
                 )}
@@ -895,17 +904,20 @@ export const LinkedServersSection: React.FC<{
                   <div className="panel" style={{ padding: '0.9rem 1rem' }}>
                     <span className="label">
                       <Users size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-                      Online Players
+                      {t('serversUi.playersOnline')}
                     </span>
                     <div className="h2" style={{ marginTop: '0.35rem' }}>
                       {activeServer.onlinePlayers}{' '}
                       <span className="small muted">/ {activeServer.maxPlayers}</span>
                     </div>
                     <span className="small muted">
-                      Peak ({range}): {detail?.peakPlayers ?? activeServer.onlinePlayers} • Avg:{' '}
-                      {detail?.avgPlayers ?? activeServer.onlinePlayers}
+                      {t('serversUi.stats', {
+                        range: rangeLabel,
+                        peak: detail?.peakPlayers ?? activeServer.onlinePlayers,
+                        avg: detail?.avgPlayers ?? activeServer.onlinePlayers,
+                      })}
                       {detail?.playerBreakdown && detail.playerBreakdown.uniquePlayers > 0
-                        ? ` • Unique: ${detail.playerBreakdown.uniquePlayers.toLocaleString()}`
+                        ? t('serversUi.unique', { total: detail.playerBreakdown.uniquePlayers.toLocaleString(i18n.language) })
                         : ''}
                     </span>
                   </div>
@@ -913,7 +925,7 @@ export const LinkedServersSection: React.FC<{
                   <div className="panel" style={{ padding: '0.9rem 1rem' }}>
                     <span className="label">
                       <HardDrive size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-                      System Memory
+                      {t('serversUi.memory')}
                     </span>
                     <div className="h2" style={{ marginTop: '0.35rem' }}>
                       {formatMemory(activeServer.ramAllocatedMb)}
@@ -922,14 +934,14 @@ export const LinkedServersSection: React.FC<{
                       ) : null}
                     </div>
                     <span className="small muted">
-                      {ramPct != null ? `${ramPct}% host memory utilized` : 'Reported via heartbeat'}
+                      {ramPct != null ? t('serversUi.usage', { percent: ramPct }) : t('serversUi.reported')}
                     </span>
                   </div>
 
                   <div className="panel" style={{ padding: '0.9rem 1rem' }}>
                     <span className="label">
                       <Cpu size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-                      Host Hardware
+                      {t('serversUi.hardware')}
                     </span>
                     <div
                       style={{
@@ -941,11 +953,11 @@ export const LinkedServersSection: React.FC<{
                       }}
                       title={activeServer.cpuModel || undefined}
                     >
-                      {activeServer.cpuModel || 'Unknown CPU'}
+                      {activeServer.cpuModel || t('serversUi.unknownCpu')}
                     </div>
                     <span className="small muted">
                       {[
-                        activeServer.cpuCores ? `${activeServer.cpuCores} cores` : null,
+                        activeServer.cpuCores ? t('serversUi.cores', { cores: activeServer.cpuCores }) : null,
                         activeServer.os,
                         activeServer.arch,
                       ]
@@ -957,7 +969,7 @@ export const LinkedServersSection: React.FC<{
                   <div className="panel" style={{ padding: '0.9rem 1rem' }}>
                     <span className="label">
                       <ShieldCheck size={13} style={{ verticalAlign: 'text-bottom', marginRight: 5 }} />
-                      Runtime & Region
+                      {t('serversUi.runtimeRegion')}
                     </span>
                     <div style={{ marginTop: '0.35rem', fontWeight: 600 }}>
                       {activeServer.serverType === 'vine' ? 'Vine' : 'Pumpkin'}{' '}
@@ -967,11 +979,11 @@ export const LinkedServersSection: React.FC<{
                       {[
                         activeServer.minecraftVersion ? `MC ${activeServer.minecraftVersion}` : null,
                         activeServer.onlineMode === true
-                          ? 'Online Mode'
+                          ? t('serversUi.onlineMode')
                           : activeServer.onlineMode === false
-                            ? 'Offline Mode'
+                            ? t('serversUi.offlineMode')
                             : null,
-                        activeServer.countryName || activeServer.country,
+                        regionName(activeServer, i18n.language),
                       ]
                         .filter(Boolean)
                         .join(' • ') || '—'}
@@ -994,7 +1006,7 @@ export const LinkedServersSection: React.FC<{
                   >
                     <div className="panel" style={{ padding: '1rem' }}>
                       <div className="row" style={{ marginBottom: '0.75rem' }}>
-                        <span className="label">Player Activity ({range.toUpperCase()})</span>
+                        <span className="label">{t('serversUi.playerChart', { range: rangeLabel.toUpperCase() })}</span>
                       </div>
                       <div style={{ width: '100%', height: 200 }}>
                         <ResponsiveContainer width="100%" height="100%">
@@ -1013,7 +1025,7 @@ export const LinkedServersSection: React.FC<{
                             <Area
                               type="monotone"
                               dataKey="onlinePlayers"
-                              name="Players"
+                              name={t('serversUi.players')}
                               stroke="var(--pumpkin)"
                               fill="var(--pumpkin)"
                               fillOpacity={0.2}
@@ -1026,7 +1038,7 @@ export const LinkedServersSection: React.FC<{
 
                     <div className="panel" style={{ padding: '1rem' }}>
                       <div className="row" style={{ marginBottom: '0.75rem' }}>
-                        <span className="label">Memory Usage GB ({range.toUpperCase()})</span>
+                        <span className="label">{t('serversUi.ramChart', { range: rangeLabel.toUpperCase() })}</span>
                       </div>
                       <div style={{ width: '100%', height: 200 }}>
                         <ResponsiveContainer width="100%" height="100%">
@@ -1045,7 +1057,7 @@ export const LinkedServersSection: React.FC<{
                             <Area
                               type="monotone"
                               dataKey="ramGb"
-                              name="RAM (GB)"
+                              name={t('serversUi.memoryGb')}
                               stroke="#38bdf8"
                               fill="#38bdf8"
                               fillOpacity={0.18}
@@ -1058,13 +1070,15 @@ export const LinkedServersSection: React.FC<{
                   </div>
                 ) : (
                   <p className="small muted">
-                    Historical player & memory trend points will populate automatically as your server sends periodic 5-minute heartbeats.
+                    {t('serversUi.trendsHint')}
                   </p>
                 )}
 
                 {/* Player Engagement, Retention & Concurrency */}
                 {detail?.playerAnalytics && (() => {
                   const pa = detail.playerAnalytics;
+                  const shortWeekdays = weekdays('short');
+                  const longWeekdays = weekdays('long');
                   const stickiness =
                     pa.mau > 0 ? Math.min(100, Math.round((pa.dau / pa.mau) * 1000) / 10) : null;
 
@@ -1072,8 +1086,8 @@ export const LinkedServersSection: React.FC<{
                     const d = new Date(pt.timestamp);
                     const label =
                       pa.bucketUnit === 'hour'
-                        ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                        ? d.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })
+                        : d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
                     return {
                       label,
                       newPlayers: pt.newPlayers,
@@ -1086,7 +1100,7 @@ export const LinkedServersSection: React.FC<{
                   const tzName =
                     typeof Intl !== 'undefined'
                       ? Intl.DateTimeFormat().resolvedOptions().timeZone
-                      : 'Local';
+                      : t('serversUi.local');
                   const localGrid: { peak: number; avg: number }[][] = Array.from(
                     { length: 7 },
                     () => Array.from({ length: 24 }, () => ({ peak: 0, avg: 0 })),
@@ -1140,11 +1154,11 @@ export const LinkedServersSection: React.FC<{
                         style={{ gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}
                       >
                         <h4 className="h3" style={{ margin: 0 }}>
-                          Audience, Retention &amp; Sessions
+                          {t('serversUi.audience')}
                         </h4>
                         {stickiness != null && (
                           <span className="sticker sticker-sm">
-                            {stickiness.toFixed(1)}% DAU/MAU stickiness
+                            {t('serversUi.stickiness', { value: stickiness.toFixed(1) })}
                           </span>
                         )}
                       </div>
@@ -1158,7 +1172,7 @@ export const LinkedServersSection: React.FC<{
                         }}
                       >
                         <div className="panel" style={{ padding: '0.9rem 1rem' }}>
-                          <span className="label">Active Unique Players</span>
+                          <span className="label">{t('serversUi.activeUnique')}</span>
                           <div
                             style={{
                               display: 'grid',
@@ -1169,27 +1183,27 @@ export const LinkedServersSection: React.FC<{
                           >
                             <div>
                               <div className="h3" style={{ margin: 0 }}>
-                                {pa.dau.toLocaleString()}
+                                {pa.dau.toLocaleString(i18n.language)}
                               </div>
-                              <span className="small muted mono">DAU (24h)</span>
+                              <span className="small muted mono">{t('serversUi.dau')}</span>
                             </div>
                             <div>
                               <div className="h3" style={{ margin: 0 }}>
-                                {pa.wau.toLocaleString()}
+                                {pa.wau.toLocaleString(i18n.language)}
                               </div>
-                              <span className="small muted mono">WAU (7d)</span>
+                              <span className="small muted mono">{t('serversUi.wau')}</span>
                             </div>
                             <div>
                               <div className="h3" style={{ margin: 0 }}>
-                                {pa.mau.toLocaleString()}
+                                {pa.mau.toLocaleString(i18n.language)}
                               </div>
-                              <span className="small muted mono">MAU (30d)</span>
+                              <span className="small muted mono">{t('serversUi.mau')}</span>
                             </div>
                           </div>
                         </div>
 
                         <div className="panel" style={{ padding: '0.9rem 1rem' }}>
-                          <span className="label">First-Join Bounce Rate (&lt; 2m)</span>
+                          <span className="label">{t('serversUi.bounceRate')}</span>
                           <div
                             className="h2"
                             style={{ marginTop: '0.35rem', color: bounceTone }}
@@ -1198,26 +1212,35 @@ export const LinkedServersSection: React.FC<{
                           </div>
                           <span className="small muted">
                             {pa.bounceRate.firstTimeJoins > 0
-                              ? `${pa.bounceRate.bouncedPlayers.toLocaleString()} of ${pa.bounceRate.firstTimeJoins.toLocaleString()} new joins (${range}) left in < 2m`
-                              : `No resolved first-time joins in ${range} yet`}
+                              ? t('serversUi.bounced', {
+                                left: pa.bounceRate.bouncedPlayers.toLocaleString(i18n.language),
+                                total: pa.bounceRate.firstTimeJoins.toLocaleString(i18n.language),
+                                range: rangeLabel,
+                              })
+                              : t('serversUi.noJoins', { range: rangeLabel })}
                           </span>
                         </div>
 
                         <div className="panel" style={{ padding: '0.9rem 1rem' }}>
-                          <span className="label">Session Duration ({range.toUpperCase()})</span>
+                          <span className="label">{t('serversUi.duration', { range: rangeLabel.toUpperCase() })}</span>
                           <div className="h2" style={{ marginTop: '0.35rem' }}>
                             {formatDuration(pa.playtime.avgSessionSecs)}{' '}
-                            <span className="small muted">avg</span>
+                            <span className="small muted">{t('serversUi.average')}</span>
                           </div>
                           <span className="small muted">
-                            Median: <strong>{formatDuration(pa.playtime.medianSessionSecs)}</strong>{' '}
-                            • {pa.playtime.totalSessions.toLocaleString()}{' '}
-                            {pa.playtime.totalSessions === 1 ? 'session' : 'sessions'}
+                            <Trans
+                              i18nKey="serversUi.median"
+                              values={{ duration: formatDuration(pa.playtime.medianSessionSecs) }}
+                              components={{ strong: <strong /> }}
+                            />{' • '}
+                            {pa.playtime.totalSessions === 1
+                              ? t('serversUi.oneSession')
+                              : t('serversUi.manySessions', { total: pa.playtime.totalSessions.toLocaleString(i18n.language) })}
                           </span>
                         </div>
 
                         <div className="panel" style={{ padding: '0.9rem 1rem' }}>
-                          <span className="label">Cohort Retention</span>
+                          <span className="label">{t('serversUi.retention')}</span>
                           <div
                             style={{
                               display: 'grid',
@@ -1237,8 +1260,8 @@ export const LinkedServersSection: React.FC<{
                                 key={label}
                                 title={
                                   cohort.eligible > 0
-                                    ? `${cohort.retained} of ${cohort.eligible} eligible players returned`
-                                    : `Cohort maturing — needs ${label.slice(1)}d history`
+                                    ? t('serversUi.retained', { returned: cohort.retained, eligible: cohort.eligible })
+                                    : t('serversUi.pending', { days: label.slice(1) })
                                 }
                               >
                                 <div className="h3" style={{ margin: 0 }}>
@@ -1247,7 +1270,7 @@ export const LinkedServersSection: React.FC<{
                                     : '—'}
                                 </div>
                                 <span className="small muted mono">
-                                  {label}{' '}
+                                  {t('serversUi.retentionDay', { day: label.slice(1) })}{' '}
                                   {cohort.eligible > 0
                                     ? `(${cohort.retained}/${cohort.eligible})`
                                     : ''}
@@ -1277,9 +1300,9 @@ export const LinkedServersSection: React.FC<{
                             }}
                           >
                             <span className="label">
-                              New vs. Returning Players (per {pa.bucketUnit})
+                              {pa.bucketUnit === 'hour' ? t('serversUi.hourCompare') : t('serversUi.dayCompare')}
                             </span>
-                            <span className="small muted mono">{range.toUpperCase()}</span>
+                            <span className="small muted mono">{rangeLabel.toUpperCase()}</span>
                           </div>
                           {nvrChartData.length > 0 ? (
                             <div style={{ width: '100%', height: 210 }}>
@@ -1304,13 +1327,13 @@ export const LinkedServersSection: React.FC<{
                                   <Legend wrapperStyle={{ fontSize: 12 }} />
                                   <Bar
                                     dataKey="returningPlayers"
-                                    name="Returning"
+                                    name={t('serversUi.returning')}
                                     stackId="players"
                                     fill="var(--pumpkin)"
                                   />
                                   <Bar
                                     dataKey="newPlayers"
-                                    name="New"
+                                    name={t('serversUi.newPlayers')}
                                     stackId="players"
                                     fill="#22c55e"
                                   />
@@ -1319,7 +1342,7 @@ export const LinkedServersSection: React.FC<{
                             </div>
                           ) : (
                             <p className="small muted" style={{ margin: '2rem 0' }}>
-                              New vs. returning player buckets will populate once sessions are recorded in this range.
+                              {t('serversUi.returningHint')}
                             </p>
                           )}
                         </div>
@@ -1334,8 +1357,8 @@ export const LinkedServersSection: React.FC<{
                               gap: '0.4rem',
                             }}
                           >
-                            <span className="label">Playtime Tiers ({range.toUpperCase()})</span>
-                            <span className="small muted">Cumulative per player</span>
+                            <span className="label">{t('serversUi.tiers', { range: rangeLabel.toUpperCase() })}</span>
+                            <span className="small muted">{t('serversUi.cumulative')}</span>
                           </div>
                           {pa.playtime.tiers.length > 0 ? (
                             <div
@@ -1348,10 +1371,17 @@ export const LinkedServersSection: React.FC<{
                                     className="row small"
                                     style={{ justifyContent: 'space-between', marginBottom: 4 }}
                                   >
-                                    <strong>{tier.label}</strong>
+                                    <strong>
+                                      {tier.label.startsWith('Casual') ? tierLabels.Casual
+                                        : tier.label.startsWith('Regular') ? tierLabels.Regular
+                                        : tier.label.startsWith('Core') ? tierLabels.Core
+                                        : tier.label}
+                                    </strong>
                                     <span className="muted mono">
-                                      {tier.count.toLocaleString()} players (
-                                      {tier.percentage.toFixed(1)}%)
+                                      {t('serversUi.playerShare', {
+                                        total: tier.count.toLocaleString(i18n.language),
+                                        share: tier.percentage.toFixed(1),
+                                      })}
                                     </span>
                                   </div>
                                   <div
@@ -1374,7 +1404,7 @@ export const LinkedServersSection: React.FC<{
                             </div>
                           ) : (
                             <p className="small muted" style={{ margin: '2rem 0' }}>
-                              Casual (&lt; 1h), Regular (1–10h), and Core (10h+) player tiers will appear once sessions are recorded.
+                              {t('serversUi.tierHint')}
                             </p>
                           )}
                         </div>
@@ -1393,16 +1423,19 @@ export const LinkedServersSection: React.FC<{
                         >
                           <div>
                             <span className="label" style={{ display: 'block' }}>
-                              7×24 Peak Concurrency Heatmap (Last 30 Days)
+                              {t('serversUi.heatmap')}
                             </span>
                             <span className="small muted">
-                              Hours shown in {tzName}
+                              {t('serversUi.timezone', { zone: tzName })}
                             </span>
                           </div>
                           {bestSlot && (
                             <span className="tag tag-pumpkin">
-                              Best Window: {WEEKDAY_LONG[bestSlot.day]}{' '}
-                              {String(bestSlot.hour).padStart(2, '0')}:00 ({bestSlot.peak} peak)
+                              {t('serversUi.bestSlot', {
+                                day: longWeekdays[bestSlot.day],
+                                hour: String(bestSlot.hour).padStart(2, '0'),
+                                peak: bestSlot.peak,
+                              })}
                             </span>
                           )}
                         </div>
@@ -1436,7 +1469,7 @@ export const LinkedServersSection: React.FC<{
 
                             {/* 7 Day Rows */}
                             <div className="stack" style={{ '--gap': '3px' } as React.CSSProperties}>
-                              {WEEKDAY_SHORT.map((dayLabel, dayIdx) => (
+                              {shortWeekdays.map((dayLabel, dayIdx) => (
                                 <div
                                   key={dayLabel}
                                   style={{
@@ -1459,7 +1492,12 @@ export const LinkedServersSection: React.FC<{
                                     return (
                                       <div
                                         key={hr}
-                                        title={`${WEEKDAY_LONG[dayIdx]} ${String(hr).padStart(2, '0')}:00 — Peak: ${slot.peak} players, Avg: ${slot.avg.toFixed(1)}`}
+                                        title={t('serversUi.slotDetail', {
+                                          day: longWeekdays[dayIdx],
+                                          hour: String(hr).padStart(2, '0'),
+                                          peak: slot.peak,
+                                          avg: slot.avg.toFixed(1),
+                                        })}
                                         style={{
                                           height: 18,
                                           borderRadius: 2,
@@ -1499,12 +1537,13 @@ export const LinkedServersSection: React.FC<{
                     }}
                   >
                     <h4 className="h3" style={{ margin: 0 }}>
-                      Player Breakdown ({range.toUpperCase()})
+                      {t('serversUi.breakdown', { range: rangeLabel.toUpperCase() })}
                     </h4>
                     {detail?.playerBreakdown && detail.playerBreakdown.uniquePlayers > 0 && (
                       <span className="sticker sticker-sm">
-                        {detail.playerBreakdown.uniquePlayers.toLocaleString()} unique{' '}
-                        {detail.playerBreakdown.uniquePlayers === 1 ? 'player' : 'players'}
+                        {detail.playerBreakdown.uniquePlayers === 1
+                          ? t('serversUi.oneUnique')
+                          : t('serversUi.manyUnique', { total: detail.playerBreakdown.uniquePlayers.toLocaleString(i18n.language) })}
                       </span>
                     )}
                   </div>
@@ -1519,10 +1558,10 @@ export const LinkedServersSection: React.FC<{
                     >
                       {(
                         [
-                          { title: 'Editions', items: detail.playerBreakdown.editions },
-                          { title: 'Client Brands', items: detail.playerBreakdown.clientBrands },
-                          { title: 'Player Locales', items: detail.playerBreakdown.locales },
-                          { title: 'View Distance', items: detail.playerBreakdown.viewDistances },
+                          { title: t('serversUi.editions'), items: detail.playerBreakdown.editions },
+                          { title: t('serversUi.brands'), items: detail.playerBreakdown.clientBrands },
+                          { title: t('serversUi.locales'), items: detail.playerBreakdown.locales },
+                          { title: t('serversUi.distances'), items: detail.playerBreakdown.viewDistances },
                         ] as const
                       ).map((group) => (
                         <div key={group.title} className="panel" style={{ padding: '0.9rem 1rem' }}>
@@ -1549,7 +1588,7 @@ export const LinkedServersSection: React.FC<{
                                       {item.label}
                                     </span>
                                     <span className="muted mono" style={{ flexShrink: 0 }}>
-                                      {item.count.toLocaleString()} ({item.percentage.toFixed(1)}%)
+                                      {item.count.toLocaleString(i18n.language)} ({item.percentage.toFixed(1)}%)
                                     </span>
                                   </div>
                                   <div
@@ -1571,14 +1610,14 @@ export const LinkedServersSection: React.FC<{
                               ))}
                             </div>
                           ) : (
-                            <span className="small muted">No data yet</span>
+                            <span className="small muted">{t('serversUi.noData')}</span>
                           )}
                         </div>
                       ))}
                     </div>
                   ) : (
                     <p className="small muted">
-                      Anonymous player edition, client brand, locale, and view distance stats will appear once players join your server.
+                      {t('serversUi.breakdownHint')}
                     </p>
                   )}
                 </div>
@@ -1586,17 +1625,17 @@ export const LinkedServersSection: React.FC<{
                 {/* Active Plugins List */}
                 <div>
                   <h4 className="h3" style={{ marginBottom: '0.6rem' }}>
-                    Loaded Plugins ({detail?.plugins.length ?? activeServer.pluginsCount})
+                    {t('serversUi.plugins', { total: detail?.plugins.length ?? activeServer.pluginsCount })}
                   </h4>
                   {detail && detail.plugins.length > 0 ? (
                     <div className="scroll-x">
                       <table className="ledger">
                         <thead>
                           <tr>
-                            <th>Plugin</th>
-                            <th>Version</th>
-                            <th>Runtime</th>
-                            <th className="end">Marketplace</th>
+                            <th>{t('serversUi.plugin')}</th>
+                            <th>{t('plugin.version')}</th>
+                            <th>{t('serversUi.runtime')}</th>
+                            <th className="end">{t('serversUi.marketplace')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1631,15 +1670,15 @@ export const LinkedServersSection: React.FC<{
                                         href={getMarketUrl(marketPath)}
                                         className="link link-pumpkin small"
                                       >
-                                        View on Market <ExternalLink size={12} />
+                                        {t('serversUi.viewMarket')} <ExternalLink size={12} />
                                       </a>
                                     ) : (
                                       <Link to={marketPath} className="link link-pumpkin small">
-                                        View on Market
+                                        {t('serversUi.viewMarket')}
                                       </Link>
                                     )
                                   ) : (
-                                    <span className="small muted">Custom / Local</span>
+                                    <span className="small muted">{t('serversUi.custom')}</span>
                                   )}
                                 </td>
                               </tr>
@@ -1649,25 +1688,25 @@ export const LinkedServersSection: React.FC<{
                       </table>
                     </div>
                   ) : (
-                    <p className="small muted">No active plugins reported in the latest heartbeat.</p>
+                    <p className="small muted">{t('serversUi.noPlugins')}</p>
                   )}
                 </div>
 
                 {/* Plugin Crashes on This Server */}
                 <div>
                   <h4 className="h3" style={{ marginBottom: '0.6rem' }}>
-                    Recent Plugin Crashes on This Server
+                    {t('serversUi.recentCrashes')}
                   </h4>
                   {detail && detail.crashes.length > 0 ? (
                     <div className="scroll-x">
                       <table className="ledger">
                         <thead>
                           <tr>
-                            <th>Plugin</th>
-                            <th>Trap / Error</th>
-                            <th>Status</th>
-                            <th className="end">Hits</th>
-                            <th className="end">Last Seen</th>
+                            <th>{t('serversUi.plugin')}</th>
+                            <th>{t('serversUi.trap')}</th>
+                            <th>{t('serversUi.status')}</th>
+                            <th className="end">{t('serversUi.hits')}</th>
+                            <th className="end">{t('serversUi.lastSeen')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1687,12 +1726,14 @@ export const LinkedServersSection: React.FC<{
                                     cr.status === 'resolved' ? 'sticker-success' : ''
                                   }`}
                                 >
-                                  {cr.status}
+                                  {cr.status === 'open' || cr.status === 'resolved' || cr.status === 'ignored'
+                                    ? t(`studio.crashes.status_${cr.status}`)
+                                    : cr.status}
                                 </span>
                               </td>
                               <td className="end">{cr.occurrences}</td>
                               <td className="end small muted">
-                                {formatRelativeTime(cr.lastSeen)}
+                                {relativeServerTime(cr.lastSeen, t)}
                               </td>
                             </tr>
                           ))}
@@ -1705,7 +1746,7 @@ export const LinkedServersSection: React.FC<{
                         <Check />
                       </span>
                       <p className="notice-text">
-                        Zero WASM plugin crashes reported from this server.
+                        {t('serversUi.noCrashes')}
                       </p>
                     </div>
                   )}
@@ -1723,7 +1764,7 @@ export const LinkedServersSection: React.FC<{
                 >
                   <span className="muted">
                     <AlertTriangle size={13} style={{ display: 'none' }} />
-                    Ed25519 Public Key:
+                    {t('serversUi.publicKey')}
                   </span>
                   <code style={{ wordBreak: 'break-all' }}>{activeServer.serverPublicKey}</code>
                   <span className="spacer" />
@@ -1733,7 +1774,7 @@ export const LinkedServersSection: React.FC<{
                     onClick={() => handleCopyKey(activeServer.serverPublicKey)}
                   >
                     {copiedKey ? <Check size={13} /> : <Copy size={13} />}
-                    {copiedKey ? 'Copied' : 'Copy Key'}
+                    {copiedKey ? t('serversUi.copied') : t('serversUi.copyKey')}
                   </button>
                 </div>
               </div>
@@ -1749,20 +1790,20 @@ export const LinkedServersSection: React.FC<{
                   <div className="row" style={{ gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
                     <Globe size={18} className="pumpkin" />
                     <h3 className="h3" style={{ margin: 0 }}>
-                      Public Server List
+                      {t('serversUi.publicList')}
                     </h3>
                     {listing?.isListed && listing.moderationStatus === 'active' ? (
-                      <span className="sticker sticker-sm sticker-success">Listed Publicly</span>
+                      <span className="sticker sticker-sm sticker-success">{t('serversUi.listed')}</span>
                     ) : listing?.moderationStatus === 'hidden' ? (
-                      <span className="tag tag-warning">Hidden by Staff</span>
+                      <span className="tag tag-warning">{t('serversUi.hidden')}</span>
                     ) : listing?.moderationStatus === 'banned' ? (
-                      <span className="tag tag-danger">Banned</span>
+                      <span className="tag tag-danger">{t('serversUi.banned')}</span>
                     ) : (
-                      <span className="sticker sticker-sm">Unlisted</span>
+                      <span className="sticker sticker-sm">{t('serversUi.unlisted')}</span>
                     )}
                     {listing && listing.upvotesCount > 0 && (
                       <span className="tag tag-pumpkin">
-                        <ArrowBigUp size={13} /> {listing.upvotesCount.toLocaleString()} Upvotes
+                        <ArrowBigUp size={13} /> {t('serversUi.upvoteTotal', { total: listing.upvotesCount.toLocaleString(i18n.language) })}
                       </span>
                     )}
                   </div>
@@ -1780,14 +1821,14 @@ export const LinkedServersSection: React.FC<{
                           rel="noopener noreferrer"
                           className="button button-sm"
                         >
-                          View Public Page <ExternalLink size={13} />
+                          {t('serversUi.publicPage')} <ExternalLink size={13} />
                         </a>
                       ) : (
                         <Link
                           to={getServerDetailUrl(listing.publicId, listing.slug)}
                           className="button button-sm"
                         >
-                          View Public Page <ExternalLink size={13} />
+                          {t('serversUi.publicPage')} <ExternalLink size={13} />
                         </Link>
                       ))}
                     <a
@@ -1815,9 +1856,9 @@ export const LinkedServersSection: React.FC<{
                           <AlertTriangle />
                         </span>
                         <div className="stack" style={{ '--gap': '2px' } as React.CSSProperties}>
-                          <strong>This server listing has been banned by Pumpkin Staff.</strong>
+                          <strong>{t('serversUi.bannedHint')}</strong>
                           {listing.moderationReason && (
-                            <span className="small">Reason: {listing.moderationReason}</span>
+                            <span className="small">{t('serversUi.reason', { reason: listing.moderationReason })}</span>
                           )}
                         </div>
                       </div>
@@ -1829,9 +1870,9 @@ export const LinkedServersSection: React.FC<{
                           <AlertTriangle />
                         </span>
                         <div className="stack" style={{ '--gap': '2px' } as React.CSSProperties}>
-                          <strong>This server listing was hidden by Pumpkin Staff.</strong>
+                          <strong>{t('serversUi.hiddenHint')}</strong>
                           {listing.moderationReason && (
-                            <span className="small">Reason: {listing.moderationReason}</span>
+                            <span className="small">{t('serversUi.reason', { reason: listing.moderationReason })}</span>
                           )}
                         </div>
                       </div>
@@ -1843,13 +1884,11 @@ export const LinkedServersSection: React.FC<{
                           <Activity />
                         </span>
                         <p className="notice-text">
-                          To publish on <strong>servers.pumpkinmc.org</strong>, your{' '}
-                          {activeServer.serverType === 'vine' ? 'Vine proxy' : 'server'} must be
-                          online with <code>[telemetry] enabled = true</code> in{' '}
-                          <code>
-                            {activeServer.serverType === 'vine' ? 'vine.toml' : 'pumpkin.toml'}
-                          </code>
-                          . You can still configure and save your draft listing details below.
+                          <Trans
+                            i18nKey="serversUi.publishHint"
+                            values={{ nodeName, configFile }}
+                            components={{ strong: <strong />, code: <code /> }}
+                          />
                         </p>
                       </div>
                     )}
@@ -1884,7 +1923,7 @@ export const LinkedServersSection: React.FC<{
                           {listing?.iconUrl ? (
                             <img
                               src={listing.iconUrl}
-                              alt="Server icon"
+                              alt={t('serversUi.icon')}
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
                           ) : (
@@ -1894,7 +1933,7 @@ export const LinkedServersSection: React.FC<{
 
                         <div className="stack" style={{ '--gap': '6px' } as React.CSSProperties}>
                           <span className="field-label" style={{ margin: 0 }}>
-                            Server Icon
+                            {t('serversUi.icon')}
                           </span>
                           <div className="row" style={{ gap: '0.4rem', flexWrap: 'wrap' }}>
                             <input
@@ -1912,10 +1951,10 @@ export const LinkedServersSection: React.FC<{
                             >
                               <Upload size={14} />{' '}
                               {uploadingIcon
-                                ? 'Uploading…'
+                                ? t('serversUi.uploading')
                                 : listing?.iconUrl
-                                  ? 'Change Icon'
-                                  : 'Upload Icon'}
+                                  ? t('serversUi.changeIcon')
+                                  : t('serversUi.uploadIcon')}
                             </button>
                             {listing?.iconUrl && (
                               <button
@@ -1924,11 +1963,11 @@ export const LinkedServersSection: React.FC<{
                                 disabled={uploadingIcon}
                                 onClick={handleRemoveIcon}
                               >
-                                Remove
+                                {t('serversUi.remove')}
                               </button>
                             )}
                           </div>
-                          <span className="small muted">PNG, JPEG, or WebP (square recommended)</span>
+                          <span className="small muted">{t('serversUi.iconHint')}</span>
                         </div>
                       </div>
 
@@ -1963,10 +2002,10 @@ export const LinkedServersSection: React.FC<{
                         />
                         <div>
                           <strong style={{ display: 'block' }}>
-                            Publish on Pumpkin Server List
+                            {t('serversUi.publish')}
                           </strong>
                           <span className="small muted">
-                            Show live players, plugins, and join IP publicly
+                            {t('serversUi.publicDetails')}
                           </span>
                         </div>
                       </label>
@@ -1982,7 +2021,7 @@ export const LinkedServersSection: React.FC<{
                     >
                       <label className="field">
                         <span className="field-label">
-                          Java Join Address {formIsListed ? '*' : ''}
+                          {t('serversUi.javaAddress')} {formIsListed ? '*' : ''}
                         </span>
                         <span className="control">
                           <input
@@ -1996,12 +2035,12 @@ export const LinkedServersSection: React.FC<{
                           />
                         </span>
                         <span className="small muted">
-                          Public domain or IPv4 (default port 25565 omitted automatically)
+                          {t('serversUi.javaHint')}
                         </span>
                       </label>
 
                       <label className="field">
-                        <span className="field-label">Bedrock Address (Optional Crossplay)</span>
+                        <span className="field-label">{t('serversUi.bedrockLabel')}</span>
                         <span className="control">
                           <input
                             type="text"
@@ -2013,7 +2052,7 @@ export const LinkedServersSection: React.FC<{
                           />
                         </span>
                         <span className="small muted">
-                          Adds a Crossplay badge for Bedrock players
+                          {t('serversUi.bedrockHint')}
                         </span>
                       </label>
                     </div>
@@ -2022,7 +2061,7 @@ export const LinkedServersSection: React.FC<{
                     <label className="field">
                       <div className="row" style={{ justifyContent: 'space-between' }}>
                         <span className="field-label">
-                          Short Tagline {formIsListed ? '*' : ''}
+                          {t('serversUi.tagline')} {formIsListed ? '*' : ''}
                         </span>
                         <span className="small muted">{formTagline.length}/140</span>
                       </div>
@@ -2030,7 +2069,7 @@ export const LinkedServersSection: React.FC<{
                         <input
                           type="text"
                           className="input"
-                          placeholder="High-performance vanilla+ Survival SMP running on Rust…"
+                          placeholder={t('serversUi.taglineExample')}
                           value={formTagline}
                           onChange={(e) => setFormTagline(e.target.value)}
                           maxLength={140}
@@ -2041,14 +2080,14 @@ export const LinkedServersSection: React.FC<{
 
                     {/* Categorized Server Tags Picker */}
                     <div className="field">
-                      <span className="field-label">Server Tags (Up to {MAX_SERVER_TAGS})</span>
+                      <span className="field-label">{t('serversUi.tagLimit', { limit: MAX_SERVER_TAGS })}</span>
                       <ServerTagPicker
                         value={formTags}
                         onChange={setFormTags}
                         maxTags={MAX_SERVER_TAGS}
                         onMaxReached={() =>
                           onToast?.(
-                            `You can select up to ${MAX_SERVER_TAGS} tags per server`,
+                            t('serversUi.tagError', { limit: MAX_SERVER_TAGS }),
                             'error'
                           )
                         }
@@ -2058,14 +2097,14 @@ export const LinkedServersSection: React.FC<{
                     {/* Full Description */}
                     <label className="field">
                       <div className="row" style={{ justifyContent: 'space-between' }}>
-                        <span className="field-label">Full Description (Markdown supported)</span>
+                        <span className="field-label">{t('serversUi.description')}</span>
                         <span className="small muted">{formDescription.length}/4000</span>
                       </div>
                       <span className="control">
                         <textarea
                           className="input"
                           rows={6}
-                          placeholder="Tell players what makes your Pumpkin server special, rules, custom WASM plugins, and community events…"
+                          placeholder={t('serversUi.descriptionHint')}
                           value={formDescription}
                           onChange={(e) => setFormDescription(e.target.value)}
                           maxLength={4000}
@@ -2082,7 +2121,7 @@ export const LinkedServersSection: React.FC<{
                       }}
                     >
                       <label className="field">
-                        <span className="field-label">Website URL (Optional)</span>
+                        <span className="field-label">{t('serversUi.websiteUrl')}</span>
                         <span className="control">
                           <input
                             type="url"
@@ -2096,7 +2135,7 @@ export const LinkedServersSection: React.FC<{
                       </label>
 
                       <label className="field">
-                        <span className="field-label">Discord Invite URL (Optional)</span>
+                        <span className="field-label">{t('serversUi.discordUrl')}</span>
                         <span className="control">
                           <input
                             type="url"
@@ -2118,10 +2157,10 @@ export const LinkedServersSection: React.FC<{
                       >
                         <Save size={15} />{' '}
                         {savingListing
-                          ? 'Saving…'
+                          ? t('serversUi.saving')
                           : formIsListed
-                            ? 'Save & Publish Server'
-                            : 'Save Listing Draft'}
+                            ? t('serversUi.savePublish')
+                            : t('serversUi.saveDraft')}
                       </button>
                     </div>
                   </form>

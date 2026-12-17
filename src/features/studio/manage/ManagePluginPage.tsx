@@ -1,3 +1,4 @@
+import SEO from '../../../components/SEO';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import api from '../../../lib/api';
@@ -110,7 +111,7 @@ const ManagePluginPage = () => {
             await api.post(`/plugins/${plugin.id}/unpublish`);
             await fetchPlugin();
         } catch (err: any) {
-            alert(err.response?.data?.error || 'Failed to unpublish plugin.');
+            alert(err.response?.data?.error || t('studioUi.unpublish_failed'));
         } finally {
             setUnpublishing(false);
         }
@@ -139,6 +140,7 @@ const ManagePluginPage = () => {
 
     return (
         <div className="page page-wide st-page">
+            <SEO title={t('developer.dashboard.manage_plugin') + ' · ' + plugin.name} />
             <header className="st-head">
                 <div className="st-mp-id">
                     <span className="avatar st-mp-avatar">
@@ -146,7 +148,7 @@ const ManagePluginPage = () => {
                     </span>
                     <div className="st-head-text">
                         <span className="label mono st-case">
-                            ID: {id}
+                            {t('studioUi.plugin_id', { id })}
                             {plugin.version && ` · v${plugin.version}`}
                             {plugin.api_version && ` · API v${plugin.api_version}`}
                         </span>

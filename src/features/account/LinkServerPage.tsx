@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -28,13 +29,14 @@ interface ServerLinkPreview {
 }
 
 const LinkServerPage: React.FC = () => {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const urlCode = searchParams.get('code') || '';
   const [manualCode, setManualCode] = useState(urlCode);
   const [preview, setPreview] = useState<ServerLinkPreview | null>(null);
-  const [displayName, setDisplayName] = useState('');
+  const [editedName, setEditedName] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(Boolean(urlCode));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,17 +56,11 @@ const LinkServerPage: React.FC = () => {
         const res = await api.get(`/user/servers/link/${encodeURIComponent(urlCode.trim())}`);
         if (cancelled) return;
         setPreview(res.data);
-        setDisplayName(
-          res.data.serverName ||
-            (res.data.serverType === 'vine' ? 'Vine Proxy' : 'Pumpkin Server')
-        );
+        setEditedName(null);
       } catch (err: any) {
         if (cancelled) return;
         setPreview(null);
-        setError(
-          err.response?.data?.error ||
-            'Invalid or expired link code. Run `pumpkin link` or `vine link` in your console again.'
-        );
+        setError(err.response?.data?.error || '');
       } finally {
         if (!cancelled) setLoadingPreview(false);
       }
@@ -83,6 +79,12 @@ const LinkServerPage: React.FC = () => {
     setSearchParams({ code: cleaned });
   };
 
+  const isVine = preview?.serverType === 'vine';
+  const displayName = editedName ?? (preview?.serverName || (isVine ? t('serversUi.vineProxy') : t('serversUi.pumpkinServer')));
+  const errorMessage = error === null ? null : error || (preview
+    ? t('serversUi.linkFailed')
+    : t('serversUi.invalidCode'));
+
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!preview) return;
@@ -95,16 +97,12 @@ const LinkServerPage: React.FC = () => {
       });
       navigate(`/settings?tab=servers&server=${res.data.serverId}`, { replace: true });
     } catch (err: any) {
-      setError(
-        err.response?.data?.error ||
-          'Failed to link node. Please generate a fresh `pumpkin link` or `vine link` code.'
-      );
+      setError(err.response?.data?.error || '');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const isVine = preview?.serverType === 'vine';
   const shortKey = preview
     ? `${preview.serverPublicKey.slice(0, 12)}…${preview.serverPublicKey.slice(-8)}`
     : '';
@@ -112,8 +110,8 @@ const LinkServerPage: React.FC = () => {
   return (
     <div className="ac-auth">
       <SEO
-        title={isVine ? 'Link Vine Proxy' : 'Link Server'}
-        description="Connect your Pumpkin server or Vine proxy to your Pumpkin Account for live telemetry, network topology, and server management."
+        title={isVine ? t('serversUi.linkVine') : t('serversUi.linkServer')}
+        description={t('serversUi.linkSeo')}
       />
       <div className="panel panel-fg ac-card" style={{ maxWidth: '34rem' }}>
         <div className="ac-card-head">
@@ -121,40 +119,39 @@ const LinkServerPage: React.FC = () => {
             {isVine ? <GitFork /> : <Server />}
           </span>
           <h1 className="h1">
-            Link <span className="mark">{isVine ? 'Vine Proxy' : 'Server'}</span>
+            {t('serversUi.link')} <span className="mark">{isVine ? t('serversUi.vineProxy') : t('serversUi.server')}</span>
           </h1>
           <p className="small">
             {isVine
-              ? 'Connect your Vine proxy to your Pumpkin Account to visualize your multi-server routing tree and monitor live proxy traffic.'
-              : 'Connect your Pumpkin server or Vine proxy to your Pumpkin Account for live telemetry, crash monitoring, and network topology.'}
+              ? t('serversUi.linkVineHint')
+              : t('serversUi.linkServerHint')}
           </p>
         </div>
 
         {loadingPreview ? (
           <div className="stack" style={{ alignItems: 'center', padding: '1.5rem 0' }}>
             <span className="loading" />
-            <p className="small">Verifying cryptographic Ed25519 signature…</p>
+            <p className="small">{t('serversUi.verifying')}</p>
           </div>
         ) : !preview ? (
           <form className="stack" onSubmit={handleLookupSubmit}>
-            {error && (
+            {errorMessage && (
               <div className="notice notice-danger ac-alert" role="alert">
                 <span className="mark-box mark-box-danger">
                   <AlertCircle />
                 </span>
-                <p className="notice-text">{error}</p>
+                <p className="notice-text">{errorMessage}</p>
               </div>
             )}
 
             <div className="panel" style={{ padding: '0.875rem 1rem' }}>
               <p className="small" style={{ margin: 0 }}>
-                Run <code>pumpkin link</code> in your Pumpkin server console or{' '}
-                <code>vine link</code> in your Vine proxy console to generate an 8-character claim code.
+                <Trans i18nKey="serversUi.codeHelp" components={{ code: <code /> }} />
               </p>
             </div>
 
             <label className="field" htmlFor="serverLinkCode">
-              <span className="field-label">Server / Proxy Link Code</span>
+              <span className="field-label">{t('serversUi.code')}</span>
               <span className="control">
                 <input
                   id="serverLinkCode"
@@ -171,23 +168,23 @@ const LinkServerPage: React.FC = () => {
             </label>
 
             <button type="submit" className="button button-primary button-lg button-block">
-              Verify Code
+              {t('serversUi.verifyCode')}
             </button>
 
             <p className="ac-card-foot small">
               <Link to="/settings?tab=servers" className="link">
-                ← Back to Your Servers
+                {t('serversUi.backToMine')}
               </Link>
             </p>
           </form>
         ) : (
           <form className="stack" onSubmit={handleConfirm}>
-            {error && (
+            {errorMessage && (
               <div className="notice notice-danger ac-alert" role="alert">
                 <span className="mark-box mark-box-danger">
                   <AlertCircle />
                 </span>
-                <p className="notice-text">{error}</p>
+                <p className="notice-text">{errorMessage}</p>
               </div>
             )}
 
@@ -196,8 +193,11 @@ const LinkServerPage: React.FC = () => {
                 <ShieldCheck />
               </span>
               <p className="notice-text">
-                <strong>Ed25519 Signature Verified</strong> — Key <code>{shortKey}</code> proved possession of{' '}
-                <code>{isVine ? '.vine/identity.key' : '.pumpkin/identity.key'}</code>.
+                <Trans
+                  i18nKey="serversUi.proof"
+                  values={{ key: shortKey, file: isVine ? '.vine/identity.key' : '.pumpkin/identity.key' }}
+                  components={{ strong: <strong />, code: <code /> }}
+                />
               </p>
             </div>
 
@@ -207,7 +207,7 @@ const LinkServerPage: React.FC = () => {
                   <AlertCircle />
                 </span>
                 <p className="notice-text">
-                  This {isVine ? 'proxy' : 'server'} key was previously linked to another account. Confirming will transfer ownership to your Pumpkin Account.
+                  {t('serversUi.transferWarning', { node: isVine ? t('serversUi.proxy') : t('serversUi.serverNoun') })}
                 </p>
               </div>
             )}
@@ -221,11 +221,11 @@ const LinkServerPage: React.FC = () => {
                     ) : (
                       <Server size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
                     )}
-                    Software
+                    {t('serversUi.software')}
                   </span>
                   <span className="spacer" />
                   <span className="row" style={{ gap: '0.4rem', alignItems: 'center' }}>
-                    {isVine && <span className="sticker sticker-sm ac-sticker-vine">Proxy</span>}
+                    {isVine && <span className="sticker sticker-sm ac-sticker-vine">{t('serversUi.proxyBadge')}</span>}
                     <strong>
                       {isVine ? 'Vine' : 'Pumpkin'} {preview.serverVersion}
                       {preview.minecraftVersion ? ` (MC ${preview.minecraftVersion})` : ''}
@@ -236,7 +236,7 @@ const LinkServerPage: React.FC = () => {
                   <div className="row small">
                     <span className="muted">
                       <Cpu size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-                      Platform
+                      {t('serversUi.platform')}
                     </span>
                     <span className="spacer" />
                     <span>{[preview.os, preview.arch].filter(Boolean).join(' • ')}</span>
@@ -245,7 +245,7 @@ const LinkServerPage: React.FC = () => {
                 <div className="row small">
                   <span className="muted">
                     <Key size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-                    Identity Key
+                    {t('serversUi.identityKey')}
                   </span>
                   <span className="spacer" />
                   <code>{shortKey}</code>
@@ -254,7 +254,7 @@ const LinkServerPage: React.FC = () => {
             </div>
 
             <label className="field" htmlFor="displayName">
-              <span className="field-label">Display Name</span>
+              <span className="field-label">{t('serversUi.displayName')}</span>
               <span className="control">
                 <input
                   id="displayName"
@@ -262,15 +262,15 @@ const LinkServerPage: React.FC = () => {
                   type="text"
                   maxLength={64}
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder={isVine ? 'EU Edge Vine Proxy' : 'My Pumpkin Survival Server'}
+                  onChange={(e) => setEditedName(e.target.value)}
+                  placeholder={isVine ? t('serversUi.vineExample') : t('serversUi.serverExample')}
                   required
                 />
               </span>
               <span className="field-hint">
                 {isVine
-                  ? 'Shown in your network topology graph and Pumpkin Account dashboard. You can rename it anytime.'
-                  : 'Shown in your Pumpkin Account telemetry dashboard. You can rename it anytime.'}
+                  ? t('serversUi.vineNameHint')
+                  : t('serversUi.serverNameHint')}
               </span>
             </label>
 
@@ -281,18 +281,18 @@ const LinkServerPage: React.FC = () => {
               aria-busy={submitting}
             >
               {submitting ? (
-                isVine ? 'Linking Vine Proxy…' : 'Linking Server…'
+                isVine ? t('serversUi.linkingVine') : t('serversUi.linkingServer')
               ) : (
                 <>
                   <Check />
                   <span>
                     {preview.alreadyLinkedToYou
                       ? isVine
-                        ? 'Update Linked Proxy'
-                        : 'Update Linked Server'
+                        ? t('serversUi.updateVine')
+                        : t('serversUi.updateServer')
                       : isVine
-                        ? 'Confirm & Link Vine Proxy'
-                        : 'Confirm & Link Server'}
+                        ? t('serversUi.confirmVine')
+                        : t('serversUi.confirmServer')}
                   </span>
                 </>
               )}
@@ -300,7 +300,7 @@ const LinkServerPage: React.FC = () => {
 
             <p className="ac-card-foot small">
               <Link to="/settings?tab=servers" className="link">
-                Cancel
+                {t('common.cancel')}
               </Link>
             </p>
           </form>

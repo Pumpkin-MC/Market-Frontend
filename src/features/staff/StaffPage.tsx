@@ -1,3 +1,4 @@
+import SEO from '../../components/SEO';
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import ApiNoticePanel from './ApiNoticePanel';
@@ -39,6 +40,10 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../../lib/api';
+import { categoryLabel } from '../../lib/categories';
+import { createPluginMatcher } from '../../lib/pluginListSearch';
+import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
+import { SERVER_TAG_MAP } from '../servers/constants';
 import { useAuth } from '../../app/auth';
 import { Select } from '../../components/Select';
 import { GuidelineRejectionPicker, RejectionReasonsList } from '../../components/GuidelineRejectionPicker';
@@ -58,10 +63,53 @@ const extractErrorMessage = (err: any, fallback: string) => {
     return fallback;
 };
 
-const formatBytes = (bytes?: number) => {
+// API values are used for filtering, moderation actions and audit trails.
+// Translate their display labels only, retaining unknown values for inspection.
+const STAFF_LABELS = {
+    user: 'staff.table.user',
+    plugin: 'staff.table.plugin',
+    server: 'serversUi.server',
+    review: 'staffUi.review',
+    report: 'staffUi.report',
+    log: 'staffUi.log',
+    free: 'plugin.free',
+    paid: 'developer.upload.price_paid',
+    adwall: 'storeUi.free_ad',
+    alpha: 'storeUi.track_alpha',
+    beta: 'storeUi.track_beta',
+    stable: 'storeUi.track_stable',
+    active: 'staff.status.active',
+    banned: 'serversUi.banned',
+    hidden: 'staffUi.hidden',
+    published: 'staff.status.published',
+    draft: 'staff.status.draft',
+    suspended: 'staff.status.suspended',
+    deleted: 'staff.status.deleted',
+    rejected: 'staff.status.changes_requested',
+    under_review: 'staff.status.pending_review',
+    open: 'staff.status.open',
+    resolved: 'staff.status.resolved',
+    dismissed: 'staff.status.dismissed',
+    approve_plugin: 'staff.filters.action_approve_plugin',
+    reject_plugin: 'staff.filters.action_reject_plugin',
+    resolve_report: 'staff.filters.action_resolve_report',
+    dismiss_report: 'staff.filters.action_dismiss_report',
+    soft_delete: 'staff.filters.action_soft_delete',
+    role_change: 'staff.filters.action_role_change',
+    claim_plugin: 'staff.actions.claim_review',
+    unclaim_plugin: 'staffUi.release_claim',
+    moderate_server: 'staffUi.server_action',
+    hide_server: 'staffUi.hide',
+    ban_server: 'staffUi.ban',
+    restore_server: 'staffUi.restore',
+} as const;
+
+const reportReasons = [...REPORT_REASONS, ...REVIEW_REPORT_REASONS];
+
+const formatBytes = (bytes: number | undefined, language: string) => {
     if (!bytes || bytes <= 0) return '0 B';
-    if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(2)} MB`;
-    if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes >= 1048576) return `${(bytes / 1048576).toLocaleString(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MB`;
+    if (bytes >= 1024) return `${(bytes / 1024).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KB`;
     return `${bytes} B`;
 };
 
@@ -70,6 +118,7 @@ const CHART_GRID = <CartesianGrid stroke="var(--line)" vertical={false} />;
 const CHART_CURSOR = { stroke: 'var(--fg)', strokeWidth: 1, fill: 'rgba(255, 255, 255, 0.04)' };
 
 const StaffChartTip = ({ active, payload, label }: any) => {
+    const { i18n } = useTranslation();
     if (!active || !payload?.length) return null;
     return (
         <div className="st-tip">
@@ -77,7 +126,7 @@ const StaffChartTip = ({ active, payload, label }: any) => {
             {payload.map((entry: any, index: number) => (
                 <span key={index} className="st-tip-row">
                     <span className="dot" style={{ background: entry.color }} />
-                    {entry.name}: {Number(entry.value || 0).toLocaleString()}
+                    {entry.name}: {Number(entry.value || 0).toLocaleString(i18n.language)}
                 </span>
             ))}
         </div>
@@ -101,7 +150,7 @@ interface ActionModalState {
 }
 
 const StaffPage = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user: currentUser } = useAuth();
     const isAdmin = currentUser?.role === 'admin';
     const isStaff = currentUser?.role === 'admin' || currentUser?.role === 'moderator';
@@ -110,6 +159,32 @@ const StaffPage = () => {
         currentUser?.has_passkey ||
         (typeof currentUser?.passkey_count === 'number' && currentUser.passkey_count > 0)
     );
+
+    const numbers = useMemo(() => new Intl.NumberFormat(i18n.language), [i18n.language]);
+    const prices = useMemo(() => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' }), [i18n.language]);
+    const roleOptions = (['user', 'reviewer', 'moderator', 'admin'] as const).map(value => ({
+        value,
+        label: t(`staff.roles.${value}`),
+    }));
+    const roleLabel = (role: string) => roleOptions.find(option => option.value === role)?.label ?? role;
+    const staffLabel = (value: string) => Object.hasOwn(STAFF_LABELS, value)
+        ? t(STAFF_LABELS[value as keyof typeof STAFF_LABELS])
+        : value;
+    const reportReason = (reason: string) => {
+        const preset = reportReasons.find(entry => entry.value === reason);
+        return preset ? t(preset.key) : reason;
+    };
+    const auditReason = (reason?: string | null) => {
+        if (reason === 'Restored by Pumpkin Staff') return t('staffUi.restore_log');
+        if (reason === 'Passed pre-launch & policy review') return t('staffUi.approve_log');
+        if (reason === 'Approved during page inspection') return t('staffUi.inspection_log');
+        const role = reason?.match(/^Role updated to (user|reviewer|moderator|admin)$/);
+        return role ? t('staffUi.role_log', { role: roleLabel(role[1]) }) : formatRejectionReasonSummary(reason, t);
+    };
+    const serverStatus = (server: { isOnline: boolean; onlinePlayers: number; maxPlayers: number }) =>
+        server.isOnline
+            ? t('staffUi.online_count', { online: numbers.format(server.onlinePlayers), max: numbers.format(server.maxPlayers) })
+            : t('serversUi.offline');
 
     const formatRelativeTime = (iso?: string | null) => {
         if (!iso) return '—';
@@ -195,7 +270,7 @@ const StaffPage = () => {
             setRescanNotice(t('staff.rescan_notice', { scanned, updated }));
             await fetchAllOverviewData();
         } catch (err: any) {
-            setError(extractErrorMessage(err, 'Failed to rescan plugin WASM metadata'));
+            setError(extractErrorMessage(err, t('staffUi.rescan_failed')));
         } finally {
             setRescanBusy(false);
         }
@@ -256,7 +331,7 @@ const StaffPage = () => {
                 throw results[0].reason;
             }
         } catch (err: any) {
-            setError(extractErrorMessage(err, 'Failed to fetch staff dashboard data'));
+            setError(extractErrorMessage(err, t('staffUi.dashboard_failed')));
         } finally {
             setLoading(false);
         }
@@ -285,7 +360,7 @@ const StaffPage = () => {
                 setAdminAnalytics(res.data);
             }
         } catch (err: any) {
-            setError(extractErrorMessage(err, 'Failed to refresh tab data'));
+            setError(extractErrorMessage(err, t('staffUi.refresh_failed')));
         }
     };
 
@@ -426,7 +501,7 @@ const StaffPage = () => {
             setActionModal(null);
             setActionReason('');
         } catch (err: any) {
-            alert(extractErrorMessage(err, 'Failed to complete moderation action'));
+            alert(extractErrorMessage(err, t('staffUi.moderation_failed')));
         } finally {
             setActionBusy(false);
         }
@@ -452,7 +527,7 @@ const StaffPage = () => {
                 });
             }
         } catch (err: any) {
-            alert(extractErrorMessage(err, 'Failed to restore server listing'));
+            alert(extractErrorMessage(err, t('staffUi.restore_failed')));
         }
     };
 
@@ -461,7 +536,7 @@ const StaffPage = () => {
             await api.put(`/admin/users/${id}/role`, { role: newRole, reason: `Role updated to ${newRole}` });
             setUsers(users.map(u => (u.id === id ? { ...u, role: newRole } : u)));
         } catch (err: any) {
-            alert(extractErrorMessage(err, 'Failed to update role'));
+            alert(extractErrorMessage(err, t('staffUi.role_failed')));
         }
     };
 
@@ -482,7 +557,7 @@ const StaffPage = () => {
                 });
             }
         } catch (err: any) {
-            alert(extractErrorMessage(err, 'Failed to approve plugin'));
+            alert(extractErrorMessage(err, t('storeUi.approve_failed')));
         }
     };
 
@@ -499,7 +574,7 @@ const StaffPage = () => {
                 setSelectedItem({ type: 'plugin', data: { ...selectedItem.data, ...claimData } });
             }
         } catch (err: any) {
-            alert(extractErrorMessage(err, 'Failed to claim plugin'));
+            alert(extractErrorMessage(err, t('staffUi.claim_failed')));
             fetchTabData(activeTab);
         }
     };
@@ -512,7 +587,7 @@ const StaffPage = () => {
                 setSelectedItem({ type: 'plugin', data: { ...selectedItem.data, claimed_by_id: null, claimed_by_name: null, claimed_at: null } });
             }
         } catch (err: any) {
-            alert(extractErrorMessage(err, 'Failed to unclaim plugin'));
+            alert(extractErrorMessage(err, t('staffUi.unclaim_failed')));
         }
     };
 
@@ -570,27 +645,21 @@ const StaffPage = () => {
         u =>
             u.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            roleLabel(u.role)?.toLowerCase().includes(searchQuery.toLowerCase()) ||
             u.id.toString().includes(searchQuery)
     );
 
-    const matchesPluginSearch = (p: any, q: string) => {
-        if (!q) return true;
-        return (
-            p.name?.toLowerCase().includes(q) ||
-            p.dev_name?.toLowerCase().includes(q) ||
-            (p.public_id && p.public_id.toLowerCase().includes(q)) ||
-            (p.category && p.category.toLowerCase().includes(q)) ||
-            p.id.toString().includes(q)
-        );
-    };
+    const matchesPluginSearch = useMemo(
+        () => createPluginMatcher(searchQuery, i18n.language, categoryLabel),
+        [searchQuery, i18n.language],
+    );
 
     // Dedicated Review Queue list (separated from All Plugins catalog)
     const queuePlugins = useMemo(() => {
-        const q = searchQuery.toLowerCase().trim();
         return plugins
             .filter(p => {
                 if (p.deleted_at) return false;
-                if (!matchesPluginSearch(p, q)) return false;
+                if (!matchesPluginSearch(p)) return false;
                 if (queueFilter === 'under_review') return p.status === 'under_review';
                 if (queueFilter === 'unclaimed') return p.status === 'under_review' && !p.claimed_by_id;
                 if (queueFilter === 'claimed_by_me') return p.status === 'under_review' && p.claimed_by_id === currentUser?.id;
@@ -602,14 +671,13 @@ const StaffPage = () => {
                 if (a.status !== 'under_review' && b.status === 'under_review') return 1;
                 return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
             });
-    }, [plugins, searchQuery, queueFilter, currentUser?.id]);
+    }, [plugins, matchesPluginSearch, queueFilter, currentUser?.id]);
 
     // Dedicated All Plugins catalog list
     const filteredPlugins = useMemo(() => {
-        const q = searchQuery.toLowerCase().trim();
         return plugins
             .filter(p => {
-                if (!matchesPluginSearch(p, q)) return false;
+                if (!matchesPluginSearch(p)) return false;
                 if (pluginStatusFilter === 'deleted') return Boolean(p.deleted_at);
                 if (p.deleted_at) return false;
                 if (pluginStatusFilter === 'all') return true;
@@ -627,11 +695,11 @@ const StaffPage = () => {
                     return (b.downloads || 0) - (a.downloads || 0);
                 }
                 if (pluginSortBy === 'name') {
-                    return (a.name || '').localeCompare(b.name || '');
+                    return (a.name || '').localeCompare(b.name || '', i18n.language);
                 }
                 return 0;
             });
-    }, [plugins, searchQuery, pluginStatusFilter, pluginSortBy]);
+    }, [plugins, matchesPluginSearch, pluginStatusFilter, pluginSortBy, i18n.language]);
 
     const filteredReports = reports.filter(r => {
         const q = searchQuery.toLowerCase();
@@ -639,6 +707,8 @@ const StaffPage = () => {
             r.plugin_name?.toLowerCase().includes(q) ||
             r.reporter_username?.toLowerCase().includes(q) ||
             r.reason?.toLowerCase().includes(q) ||
+            reportReason(r.reason)?.toLowerCase().includes(q) ||
+            staffLabel(r.target_type)?.toLowerCase().includes(q) ||
             r.review_comment?.toLowerCase().includes(q);
         const matchesStatus = reportStatusFilter === 'all' || r.status === reportStatusFilter;
         return matchesSearch && matchesStatus;
@@ -664,11 +734,13 @@ const StaffPage = () => {
 
     const filteredLogs = logs.filter(l => {
         const q = searchQuery.toLowerCase();
-        const formattedReason = formatRejectionReasonSummary(l.reason, t).toLowerCase();
+        const formattedReason = auditReason(l.reason).toLowerCase();
         const matchesSearch =
             l.moderator_name.toLowerCase().includes(q) ||
             l.action.toLowerCase().includes(q) ||
             l.target_type.toLowerCase().includes(q) ||
+            staffLabel(l.action).toLowerCase().includes(q) ||
+            staffLabel(l.target_type).toLowerCase().includes(q) ||
             l.reason?.toLowerCase().includes(q) ||
             formattedReason.includes(q) ||
             l.target_id.toString().includes(searchQuery);
@@ -685,14 +757,20 @@ const StaffPage = () => {
     const analyticsChartData = useMemo(() => {
         const daily = adminAnalytics?.timeline?.daily_30d || [];
         const monthly = adminAnalytics?.timeline?.monthly_12m || [];
-        if (analyticsTimeframe === '7d') {
-            return daily.slice(-7);
-        }
-        if (analyticsTimeframe === '30d') {
-            return daily;
-        }
-        return monthly;
-    }, [adminAnalytics, analyticsTimeframe]);
+        const isMonthly = analyticsTimeframe === '365d';
+        const points = isMonthly ? monthly : analyticsTimeframe === '7d' ? daily.slice(-7) : daily;
+        const formatter = new Intl.DateTimeFormat(i18n.language, {
+            month: 'short',
+            day: isMonthly ? undefined : 'numeric',
+            timeZone: 'UTC',
+        });
+        return points.map((point: { date?: string; month?: string; label: string }) => {
+            const value = point.date || point.month || point.label;
+            if (!/^\d{4}-\d{2}(?:-\d{2})?$/.test(value)) return point;
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? point : { ...point, label: formatter.format(date) };
+        });
+    }, [adminAnalytics, analyticsTimeframe, i18n.language]);
 
     const recentlyUpdatedList = useMemo(() => {
         const rawList: any[] =
@@ -702,9 +780,8 @@ const StaffPage = () => {
                 .sort((a, b) => new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime())
                 .slice(0, 25);
 
-        const q = searchQuery.toLowerCase().trim();
         return rawList.filter(p => {
-            if (!matchesPluginSearch(p, q)) return false;
+            if (!matchesPluginSearch(p)) return false;
             const createdMs = p.created_at ? new Date(p.created_at).getTime() : 0;
             const updatedMs = p.updated_at ? new Date(p.updated_at).getTime() : createdMs;
             const isUpdate = (p.versions_count || 1) > 1 || updatedMs - createdMs > 5 * 60 * 1000;
@@ -712,7 +789,7 @@ const StaffPage = () => {
             if (recentActivityFilter === 'uploads') return !isUpdate;
             return true;
         });
-    }, [adminAnalytics, plugins, searchQuery, recentActivityFilter]);
+    }, [adminAnalytics, plugins, matchesPluginSearch, recentActivityFilter]);
 
     const status = (deletedAt?: string) =>
         deletedAt ? (
@@ -769,7 +846,7 @@ const StaffPage = () => {
                     </span>
                 );
             default:
-                return <span className="tag tag-fg">{p.status || t('staff.status.draft')}</span>;
+                return <span className="tag tag-fg">{staffLabel(p.status || 'draft')}</span>;
         }
     };
 
@@ -780,7 +857,7 @@ const StaffPage = () => {
         const hasMedia = (p.screenshots_count || 0) > 0;
 
         return (
-            <div className="sf-checks" title={`${formatBytes(p.file_size)} • ${p.screenshots_count || 0} • ${p.commands_count || 0}`}>
+            <div className="sf-checks" title={`${formatBytes(p.file_size, i18n.language)} • ${p.screenshots_count || 0} • ${p.commands_count || 0}`}>
                 <span className={`sf-check-pill ${hasBin ? 'sf-check-ok' : 'sf-check-warn'}`}>
                     {hasBin ? <Check /> : <X />} {t('staff.checks.wasm')}
                 </span>
@@ -816,15 +893,15 @@ const StaffPage = () => {
                 [t('staff.inspection.fields.id'), selectedItem.data.id],
                 [t('staff.inspection.fields.username'), selectedItem.data.username],
                 [t('staff.inspection.fields.email'), selectedItem.data.email],
-                [t('staff.inspection.fields.role'), selectedItem.data.role],
+                [t('staff.inspection.fields.role'), roleLabel(selectedItem.data.role)],
                 [t('staff.inspection.fields.dev_account'), selectedItem.data.is_developer ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.verified_badge'), selectedItem.data.is_verified ? t('staff.table.verified') : t('staff.inspection.fields.standard_badge')],
-                [t('staff.inspection.fields.published_total_plugins'), selectedItem.data.plugin_count ?? 0],
+                [t('staff.inspection.fields.published_total_plugins'), numbers.format(selectedItem.data.plugin_count ?? 0)],
                 ...(isAdmin ? [[t('staff.inspection.fields.stripe_ready'), selectedItem.data.stripe_ready ? t('staff.inspection.yes') : t('staff.inspection.no')] as [string, any]] : []),
                 [t('staff.inspection.fields.totp_enabled'), selectedItem.data.totp_enabled ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.passkey_enabled'), selectedItem.data.has_passkey ? t('staff.inspection.yes') : t('staff.inspection.no')],
-                [t('staff.inspection.fields.created'), new Date(selectedItem.data.created_at).toLocaleString()],
-                [t('staff.inspection.fields.status'), selectedItem.data.deleted_at ? t('staff.inspection.deleted_at', { date: new Date(selectedItem.data.deleted_at).toLocaleString() }) : t('staff.status.active')],
+                [t('staff.inspection.fields.created'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
+                [t('staff.inspection.fields.status'), selectedItem.data.deleted_at ? t('staff.inspection.deleted_at', { date: new Date(selectedItem.data.deleted_at).toLocaleString(i18n.language) }) : t('staff.status.active')],
             ]
           : selectedItem.type === 'plugin'
             ? [
@@ -832,7 +909,7 @@ const StaffPage = () => {
                   [t('staff.inspection.fields.name'), selectedItem.data.name],
                   [t('staff.inspection.fields.version'), selectedItem.data.version ? `v${selectedItem.data.version}` : '—'],
                   [t('staff.inspection.fields.api_target'), selectedItem.data.api_version ? `v${selectedItem.data.api_version}` : '—'],
-                  [t('staff.inspection.fields.file_size'), formatBytes(selectedItem.data.file_size)],
+                  [t('staff.inspection.fields.file_size'), formatBytes(selectedItem.data.file_size, i18n.language)],
                   [t('staff.inspection.fields.sha256'), selectedItem.data.sha256 ? <code className="mono">{selectedItem.data.sha256}</code> : t('staff.inspection.no_binary')],
                   [
                       t('staff.inspection.fields.permissions'),
@@ -858,8 +935,8 @@ const StaffPage = () => {
                   ],
                   [t('staff.inspection.fields.developer'), `@${selectedItem.data.dev_name}${selectedItem.data.dev_verified ? ` (${t('staff.table.verified')})` : ''}`],
                   [t('staff.inspection.fields.dev_security'), selectedItem.data.dev_secure_auth ? t('staff.inspection.mfa_active') : t('staff.inspection.mfa_none')],
-                  [t('staff.inspection.fields.license_pricing'), `${selectedItem.data.type} (€${((selectedItem.data.price_cents || 0) / 100).toFixed(2)})`],
-                  [t('staff.inspection.fields.category'), selectedItem.data.category || '—'],
+                  [t('staff.inspection.fields.license_pricing'), `${staffLabel(selectedItem.data.type)} (${prices.format((selectedItem.data.price_cents || 0) / 100)})`],
+                  [t('staff.inspection.fields.category'), categoryLabel(selectedItem.data.category) || '—'],
                   [
                       t('staff.inspection.fields.source_repo'),
                       selectedItem.data.source_link ? (
@@ -870,10 +947,10 @@ const StaffPage = () => {
                           t('staff.inspection.not_provided')
                       ),
                   ],
-                  [t('staff.inspection.fields.downloads'), (selectedItem.data.downloads ?? 0).toLocaleString()],
-                  [t('staff.inspection.fields.created_uploaded'), selectedItem.data.created_at ? new Date(selectedItem.data.created_at).toLocaleString() : '—'],
-                  [t('staff.inspection.fields.last_updated'), selectedItem.data.updated_at ? new Date(selectedItem.data.updated_at).toLocaleString() : '—'],
-                  [t('staff.inspection.fields.review_status'), selectedItem.data.deleted_at ? t('staff.inspection.deleted_at', { date: new Date(selectedItem.data.deleted_at).toLocaleString() }) : selectedItem.data.status || 'draft'],
+                  [t('staff.inspection.fields.downloads'), (selectedItem.data.downloads ?? 0).toLocaleString(i18n.language)],
+                  [t('staff.inspection.fields.created_uploaded'), selectedItem.data.created_at ? new Date(selectedItem.data.created_at).toLocaleString(i18n.language) : '—'],
+                  [t('staff.inspection.fields.last_updated'), selectedItem.data.updated_at ? new Date(selectedItem.data.updated_at).toLocaleString(i18n.language) : '—'],
+                  [t('staff.inspection.fields.review_status'), selectedItem.data.deleted_at ? t('staff.inspection.deleted_at', { date: new Date(selectedItem.data.deleted_at).toLocaleString(i18n.language) }) : staffLabel(selectedItem.data.status || 'draft')],
                   ...(selectedItem.data.claimed_by_name ? [[t('staff.inspection.fields.claimed_by'), `@${selectedItem.data.claimed_by_name}`] as [string, any]] : []),
                   ...(selectedItem.data.rejection_reason
                       ? [[t('staff.inspection.fields.reviewer_feedback'), <RejectionReasonsList rejectionReason={selectedItem.data.rejection_reason} />] as [string, any]]
@@ -881,38 +958,38 @@ const StaffPage = () => {
               ]
             : selectedItem.type === 'server'
               ? [
-                    ['Server ID', `${selectedItem.data.serverId} (${selectedItem.data.publicId})`],
-                    ['Name', selectedItem.data.name],
-                    ['Owner', `@${selectedItem.data.ownerUsername}`],
-                    ['Java Address', selectedItem.data.javaAddress || '—'],
-                    ['Bedrock Address', selectedItem.data.bedrockAddress || '—'],
-                    ['Tagline', selectedItem.data.tagline || '—'],
-                    ['Tags', selectedItem.data.tags?.length ? selectedItem.data.tags.join(', ') : '—'],
-                    ['Website', selectedItem.data.websiteUrl || '—'],
+                    [t('staffUi.server_id'), `${selectedItem.data.serverId} (${selectedItem.data.publicId})`],
+                    [t('staff.inspection.fields.name'), selectedItem.data.name],
+                    [t('serversUi.owner'), `@${selectedItem.data.ownerUsername}`],
+                    [t('serversUi.javaAddress'), selectedItem.data.javaAddress || '—'],
+                    [t('staffUi.bedrock'), selectedItem.data.bedrockAddress || '—'],
+                    [t('serversUi.tagline'), selectedItem.data.tagline || '—'],
+                    [t('staffUi.tags'), selectedItem.data.tags?.length ? selectedItem.data.tags.map((tag: string) => SERVER_TAG_MAP[tag]?.labelKey ? t(SERVER_TAG_MAP[tag].labelKey) : tag).join(', ') : '—'],
+                    [t('serversUi.website'), selectedItem.data.websiteUrl || '—'],
                     ['Discord', selectedItem.data.discordUrl || '—'],
-                    ['Live Status', selectedItem.data.isOnline ? `Online (${selectedItem.data.onlinePlayers}/${selectedItem.data.maxPlayers})` : 'Offline'],
-                    ['Upvotes', (selectedItem.data.upvotesCount ?? 0).toLocaleString()],
-                    ['Moderation Status', selectedItem.data.moderationStatus],
+                    [t('staffUi.live_status'), serverStatus(selectedItem.data)],
+                    [t('staffUi.upvotes'), (selectedItem.data.upvotesCount ?? 0).toLocaleString(i18n.language)],
+                    [t('staffUi.moderation_status'), staffLabel(selectedItem.data.moderationStatus)],
                     ...(selectedItem.data.moderationReason
-                        ? [['Moderation Reason', selectedItem.data.moderationReason] as [string, any]]
+                        ? [[t('staffUi.moderation_reason'), selectedItem.data.moderationReason] as [string, any]]
                         : []),
                 ]
               : selectedItem.type === 'report'
               ? [
                     [t('staff.inspection.fields.report_id'), selectedItem.data.id],
-                    [t('staff.inspection.fields.target_type'), selectedItem.data.target_type],
+                    [t('staff.inspection.fields.target_type'), staffLabel(selectedItem.data.target_type)],
                     [t('staff.inspection.fields.plugin'), `${selectedItem.data.plugin_name} (${selectedItem.data.plugin_public_id})`],
                     [t('staff.inspection.fields.reported_by'), `@${selectedItem.data.reporter_username}`],
-                    [t('staff.inspection.fields.reason'), selectedItem.data.reason],
+                    [t('staff.inspection.fields.reason'), reportReason(selectedItem.data.reason)],
                     ...(selectedItem.data.review_comment
                         ? [
-                              [t('staff.inspection.fields.review_author'), `@${selectedItem.data.review_author_username || 'Unknown'}`] as [string, any],
+                              [t('staff.inspection.fields.review_author'), `@${selectedItem.data.review_author_username || t('staffUi.unknown')}`] as [string, any],
                               [t('staff.inspection.fields.review_rating'), `${selectedItem.data.review_rating} / 5`] as [string, any],
                               [t('staff.inspection.fields.review_content'), selectedItem.data.review_comment] as [string, any],
                           ]
                         : []),
-                    [t('staff.inspection.fields.status'), selectedItem.data.status],
-                    [t('staff.inspection.fields.submitted_at'), new Date(selectedItem.data.created_at).toLocaleString()],
+                    [t('staff.inspection.fields.status'), staffLabel(selectedItem.data.status)],
+                    [t('staff.inspection.fields.submitted_at'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
                     ...(selectedItem.data.resolved_by_username
                         ? [
                               [t('staff.inspection.fields.resolved_by'), `@${selectedItem.data.resolved_by_username}`] as [string, any],
@@ -921,17 +998,17 @@ const StaffPage = () => {
                         : []),
                 ]
               : [
-                    [t('staff.inspection.fields.date'), new Date(selectedItem.data.created_at).toLocaleString()],
+                    [t('staff.inspection.fields.date'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
                     [t('staff.inspection.fields.moderator'), selectedItem.data.moderator_name],
-                    [t('staff.inspection.fields.action'), selectedItem.data.action],
-                    [t('staff.inspection.fields.target_type'), selectedItem.data.target_type],
+                    [t('staff.inspection.fields.action'), staffLabel(selectedItem.data.action)],
+                    [t('staff.inspection.fields.target_type'), staffLabel(selectedItem.data.target_type)],
                     [t('staff.inspection.fields.target_id'), selectedItem.data.target_id],
                     [
                         t('staff.inspection.fields.reason'),
                         selectedItem.data.action === 'reject_plugin' && selectedItem.data.reason ? (
                             <RejectionReasonsList rejectionReason={selectedItem.data.reason} />
                         ) : (
-                            selectedItem.data.reason || t('staff.inspection.no_reason')
+                            auditReason(selectedItem.data.reason) || t('staff.inspection.no_reason')
                         ),
                     ],
                 ];
@@ -941,7 +1018,7 @@ const StaffPage = () => {
         ['plugins', t('staff.tabs.plugins', { count: kpis.totalActivePlugins })],
         ...(isStaff
             ? [
-                  ['servers', `Servers (${serverListings.length})`] as [StaffTab, string],
+                  ['servers', t('staffUi.server_tab', { count: serverListings.length })] as [StaffTab, string],
                   ['reports', kpis.openReports > 0 ? t('staff.tabs.reports_open', { count: kpis.openReports }) : t('staff.tabs.reports')] as [StaffTab, string],
                   ['users', t('staff.tabs.users')] as [StaffTab, string],
               ]
@@ -1057,17 +1134,17 @@ const StaffPage = () => {
                                     <div className="sf-plugin-meta">
                                         <div className="row" style={{ '--gap': '6px' } as React.CSSProperties}>
                                             <strong>{p.name}</strong>
-                                            {p.category && <span className="tag tag-fg">{p.category}</span>}
+                                            {p.category && <span className="tag tag-fg">{categoryLabel(p.category)}</span>}
                                             {(p.open_reports_count || 0) > 0 && (
                                                 <span className="tag tag-danger">
-                                                    <Flag size={11} /> {p.open_reports_count}
+                                                    <Flag size={11} /> {numbers.format(p.open_reports_count)}
                                                 </span>
                                             )}
                                         </div>
                                         <span className="small mono muted">
                                             #{p.id} · {p.version ? `v${p.version}` : t('staff.table.no_build')}
                                             {p.api_version ? ` · API v${p.api_version}` : ''}
-                                            {p.file_size ? ` · ${formatBytes(p.file_size)}` : ''}
+                                            {p.file_size ? ` · ${formatBytes(p.file_size, i18n.language)}` : ''}
                                         </span>
                                     </div>
                                 </div>
@@ -1089,16 +1166,16 @@ const StaffPage = () => {
                                 <div className="sf-plugin-meta">
                                     {mode === 'catalog' ? (
                                         <strong>
-                                            {(p.downloads ?? 0).toLocaleString()} dl · {p.versions_count || 1} rel
+                                            {t('staffUi.download_count', { total: numbers.format(p.downloads ?? 0) })} · {t('staff.analytics.releases_count', { count: p.versions_count || 1 })}
                                         </strong>
                                     ) : (
                                         <strong>{formatRelativeTime(p.updated_at || p.created_at)}</strong>
                                     )}
-                                    <span className="small muted" title={p.updated_at ? new Date(p.updated_at).toLocaleString() : undefined}>
+                                    <span className="small muted" title={p.updated_at ? new Date(p.updated_at).toLocaleString(i18n.language) : undefined}>
                                         {mode === 'catalog'
                                             ? t('staff.table.updated_ago', { time: formatRelativeTime(p.updated_at || p.created_at) })
                                             : p.created_at
-                                              ? t('staff.table.uploaded_on', { date: new Date(p.created_at).toLocaleDateString() })
+                                              ? t('staff.table.uploaded_on', { date: new Date(p.created_at).toLocaleDateString(i18n.language) })
                                               : '—'}
                                     </span>
                                 </div>
@@ -1106,8 +1183,8 @@ const StaffPage = () => {
                             <td>{renderReadinessSignals(p)}</td>
                             <td>
                                 <div className="sf-plugin-meta">
-                                    <span className={`tag ${typeTone[p.type] || ''}`}>{p.type}</span>
-                                    {p.type === 'paid' && <span className="small mono">€{((p.price_cents || 0) / 100).toFixed(2)}</span>}
+                                    <span className={`tag ${typeTone[p.type] || ''}`}>{staffLabel(p.type)}</span>
+                                    {p.type === 'paid' && <span className="small mono">{prices.format((p.price_cents || 0) / 100)}</span>}
                                 </div>
                             </td>
                             <td>{pluginStatusBadge(p)}</td>
@@ -1121,6 +1198,7 @@ const StaffPage = () => {
 
     return (
         <div className="page page-wide stack sf-pad sf-staff">
+            <SEO title={t('nav.staff')} />
             <header className="stack">
                 <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap' }}>
                     <div className="stack" style={{ '--gap': '4px' } as React.CSSProperties}>
@@ -1283,19 +1361,7 @@ const StaffPage = () => {
                         name="adminSearch"
                         className="input"
                         type="search"
-                        placeholder={
-                            activeTab === 'queue'
-                                ? t('staff.search.queue')
-                                : activeTab === 'plugins'
-                                  ? t('staff.search.plugins')
-                                  : activeTab === 'servers'
-                                    ? 'Search server listings by name, IP, or owner…'
-                                    : activeTab === 'reports'
-                                      ? t('staff.search.reports')
-                                      : activeTab === 'users'
-                                        ? t('staff.search.users')
-                                        : t('staff.search.logs')
-                        }
+                        placeholder={activeTab === 'servers' ? t('staffUi.search_servers') : t(`staff.search.${activeTab}`)}
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
                         autoComplete="off"
@@ -1348,23 +1414,23 @@ const StaffPage = () => {
                 {activeTab === 'servers' && (
                     <Select
                         options={[
-                            { value: 'all', label: `All Listings (${serverListings.length})` },
+                            { value: 'all', label: t('staffUi.all_listings', { count: serverListings.length }) },
                             {
                                 value: 'listed',
-                                label: `Publicly Listed (${serverListings.filter(s => s.isListed && s.moderationStatus === 'active').length})`,
+                                label: t('staffUi.listed_count', { count: serverListings.filter(s => s.isListed && s.moderationStatus === 'active').length }),
                             },
                             {
                                 value: 'hidden',
-                                label: `Hidden (${serverListings.filter(s => s.moderationStatus === 'hidden').length})`,
+                                label: t('staffUi.hidden_count', { count: serverListings.filter(s => s.moderationStatus === 'hidden').length }),
                             },
                             {
                                 value: 'banned',
-                                label: `Banned (${serverListings.filter(s => s.moderationStatus === 'banned').length})`,
+                                label: t('staffUi.banned_count', { count: serverListings.filter(s => s.moderationStatus === 'banned').length }),
                             },
                         ]}
                         value={serverStatusFilter}
                         onChange={setServerStatusFilter}
-                        aria-label="Filter server listings"
+                        aria-label={t('staffUi.filter_servers')}
                     />
                 )}
                 {activeTab === 'reports' && (
@@ -1507,9 +1573,9 @@ const StaffPage = () => {
                 filteredServers.length === 0 ? (
                     <div className="blank">
                         <Server size={28} className="muted" />
-                        <p className="h3">No server listings found</p>
+                        <p className="h3">{t('staffUi.no_servers')}</p>
                         <p className="small muted">
-                            Public and draft server listings configured via Your Servers will appear here.
+                            {t('staffUi.no_servers_hint')}
                         </p>
                     </div>
                 ) : (
@@ -1517,12 +1583,12 @@ const StaffPage = () => {
                         <table className="ledger">
                             <thead>
                                 <tr>
-                                    <th>Server</th>
-                                    <th>Owner</th>
-                                    <th>Join Address</th>
-                                    <th>Live Telemetry</th>
-                                    <th>Status</th>
-                                    <th className="end">Actions</th>
+                                    <th>{t('serversUi.server')}</th>
+                                    <th>{t('serversUi.owner')}</th>
+                                    <th>{t('staffUi.join_address')}</th>
+                                    <th>{t('staffUi.live_data')}</th>
+                                    <th>{t('staff.table.status')}</th>
+                                    <th className="end">{t('staff.table.actions')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1543,7 +1609,7 @@ const StaffPage = () => {
                                                         <span className="small mono muted">{s.publicId}</span>
                                                     </div>
                                                     <span className="small muted">
-                                                        {s.tagline || 'No tagline'}
+                                                        {s.tagline || t('staffUi.no_tagline')}
                                                     </span>
                                                 </div>
                                             </div>
@@ -1558,7 +1624,7 @@ const StaffPage = () => {
                                                 <code className="mono">{s.javaAddress || '—'}</code>
                                                 {s.bedrockAddress && (
                                                     <span className="small mono muted">
-                                                        Bedrock: {s.bedrockAddress}
+                                                        {t('serversUi.bedrockAddress', { address: s.bedrockAddress })}
                                                     </span>
                                                 )}
                                             </div>
@@ -1566,24 +1632,22 @@ const StaffPage = () => {
                                         <td>
                                             <div className="sf-plugin-meta">
                                                 <strong>
-                                                    {s.isOnline
-                                                        ? `${s.onlinePlayers}/${s.maxPlayers} online`
-                                                        : 'Offline'}
+                                                    {serverStatus(s)}
                                                 </strong>
                                                 <span className="small muted">
-                                                    {(s.upvotesCount ?? 0).toLocaleString()} upvotes
+                                                    {t('staffUi.upvote_count', { total: numbers.format(s.upvotesCount ?? 0) })}
                                                 </span>
                                             </div>
                                         </td>
                                         <td>
                                             {s.moderationStatus === 'banned' ? (
-                                                <span className="tag tag-danger">Banned</span>
+                                                <span className="tag tag-danger">{t('serversUi.banned')}</span>
                                             ) : s.moderationStatus === 'hidden' ? (
-                                                <span className="tag tag-warning">Hidden</span>
+                                                <span className="tag tag-warning">{t('staffUi.hidden')}</span>
                                             ) : s.isListed ? (
-                                                <span className="tag tag-success">Listed</span>
+                                                <span className="tag tag-success">{t('serversUi.listed')}</span>
                                             ) : (
-                                                <span className="tag tag-fg">Unlisted</span>
+                                                <span className="tag tag-fg">{t('serversUi.unlisted')}</span>
                                             )}
                                         </td>
                                         <td>
@@ -1595,7 +1659,7 @@ const StaffPage = () => {
                                                         target="_blank"
                                                         rel="noreferrer"
                                                     >
-                                                        <ExternalLink size={14} /> View
+                                                        <ExternalLink size={14} /> {t('staff.actions.view')}
                                                     </a>
                                                 )}
                                                 <button
@@ -1603,7 +1667,7 @@ const StaffPage = () => {
                                                     className="button button-sm"
                                                     onClick={() => setSelectedItem({ type: 'server', data: s })}
                                                 >
-                                                    Details
+                                                    {t('staff.actions.details')}
                                                 </button>
                                                 {s.moderationStatus !== 'active' && (
                                                     <button
@@ -1611,7 +1675,7 @@ const StaffPage = () => {
                                                         className="button button-primary button-sm"
                                                         onClick={() => void restoreServerListing(s.serverId)}
                                                     >
-                                                        Restore
+                                                        {t('staffUi.restore')}
                                                     </button>
                                                 )}
                                                 {s.moderationStatus !== 'hidden' && (
@@ -1627,7 +1691,7 @@ const StaffPage = () => {
                                                             })
                                                         }
                                                     >
-                                                        Hide
+                                                        {t('staffUi.hide')}
                                                     </button>
                                                 )}
                                                 {s.moderationStatus !== 'banned' && (
@@ -1643,7 +1707,7 @@ const StaffPage = () => {
                                                             })
                                                         }
                                                     >
-                                                        Ban
+                                                        {t('staffUi.ban')}
                                                     </button>
                                                 )}
                                             </div>
@@ -1680,7 +1744,7 @@ const StaffPage = () => {
                                         <td className="mono">#{r.id}</td>
                                         <td>
                                             <span className={`tag ${r.target_type === 'plugin' ? 'tag-pumpkin' : 'tag-info'}`}>
-                                                {r.target_type.toUpperCase()}
+                                                {staffLabel(r.target_type)}
                                             </span>
                                         </td>
                                         <td>
@@ -1691,7 +1755,7 @@ const StaffPage = () => {
                                         </td>
                                         <td>
                                             <div className="sf-plugin-meta">
-                                                <strong>{r.reason}</strong>
+                                                <strong>{reportReason(r.reason)}</strong>
                                                 {r.review_comment && (
                                                     <div className="sf-report-quote">
                                                         <span className="mono muted">@{r.review_author_username} ({r.review_rating}★): </span>
@@ -1734,7 +1798,7 @@ const StaffPage = () => {
                                                             openActionModal({
                                                                 kind: 'resolve_report',
                                                                 targetId: r.id,
-                                                                targetName: `${r.target_type} — ${r.plugin_name}`,
+                                                                targetName: r.plugin_name,
                                                                 extra: r,
                                                             })
                                                         }
@@ -1781,7 +1845,7 @@ const StaffPage = () => {
                                     <td>
                                         <div className="sf-checks">
                                             <span className={`sf-check-pill ${u.totp_enabled || u.has_passkey ? 'sf-check-ok' : 'sf-check-warn'}`}>
-                                                {u.totp_enabled || u.has_passkey ? <Check /> : <X />} 2FA/Passkey
+                                                {u.totp_enabled || u.has_passkey ? <Check /> : <X />} {t('staffUi.mfa')}
                                             </span>
                                             {u.is_developer && (
                                                 <span className="sf-check-pill sf-check-ok">
@@ -1793,27 +1857,14 @@ const StaffPage = () => {
                                     <td>
                                         {isAdmin && !u.deleted_at ? (
                                             <Select
-                                                options={[
-                                                    { value: 'user', label: t('staff.roles.user') },
-                                                    { value: 'reviewer', label: t('staff.roles.reviewer') },
-                                                    { value: 'moderator', label: t('staff.roles.moderator') },
-                                                    { value: 'admin', label: t('staff.roles.admin') },
-                                                ]}
+                                                options={roleOptions}
                                                 value={u.role}
                                                 onChange={role => role !== u.role && changeRole(u.id, role)}
                                                 aria-label={t('staff.table.role')}
                                             />
                                         ) : (
                                             <span className={`tag ${roleTone[u.role] || ''}`}>
-                                                {u.role === 'admin'
-                                                    ? t('staff.roles.admin')
-                                                    : u.role === 'moderator'
-                                                      ? t('staff.roles.moderator')
-                                                      : u.role === 'reviewer'
-                                                        ? t('staff.roles.reviewer')
-                                                        : u.role === 'user'
-                                                          ? t('staff.roles.user')
-                                                          : u.role}
+                                                {roleLabel(u.role)}
                                             </span>
                                         )}
                                     </td>
@@ -1856,10 +1907,10 @@ const StaffPage = () => {
                             <span className="sf-kpi-val">
                                 +{
                                     analyticsTimeframe === '7d'
-                                        ? (adminAnalytics?.plugins?.uploaded_7d ?? kpis.uploaded7d)
+                                        ? numbers.format(adminAnalytics?.plugins?.uploaded_7d ?? kpis.uploaded7d)
                                         : analyticsTimeframe === '30d'
-                                          ? (adminAnalytics?.plugins?.uploaded_30d ?? kpis.uploaded30d)
-                                          : (adminAnalytics?.plugins?.uploaded_365d ?? kpis.uploaded365d)
+                                          ? numbers.format(adminAnalytics?.plugins?.uploaded_30d ?? kpis.uploaded30d)
+                                          : numbers.format(adminAnalytics?.plugins?.uploaded_365d ?? kpis.uploaded365d)
                                 }{' '}
                                 <span className="small muted">
                                     ({analyticsTimeframe === '7d' ? t('staff.analytics.this_week') : analyticsTimeframe === '30d' ? t('staff.analytics.this_month') : t('staff.analytics.this_year')})
@@ -1868,15 +1919,15 @@ const StaffPage = () => {
                             <div className="sf-an-periods">
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.week_7d')}</span>
-                                    <strong className="num">{adminAnalytics?.plugins?.uploaded_7d ?? kpis.uploaded7d}</strong>
+                                    <strong className="num">{numbers.format(adminAnalytics?.plugins?.uploaded_7d ?? kpis.uploaded7d)}</strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.month_30d')}</span>
-                                    <strong className="num">{adminAnalytics?.plugins?.uploaded_30d ?? kpis.uploaded30d}</strong>
+                                    <strong className="num">{numbers.format(adminAnalytics?.plugins?.uploaded_30d ?? kpis.uploaded30d)}</strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.year_365d')}</span>
-                                    <strong className="num">{adminAnalytics?.plugins?.uploaded_365d ?? kpis.uploaded365d}</strong>
+                                    <strong className="num">{numbers.format(adminAnalytics?.plugins?.uploaded_365d ?? kpis.uploaded365d)}</strong>
                                 </div>
                             </div>
                         </div>
@@ -1889,10 +1940,10 @@ const StaffPage = () => {
                             <span className="sf-kpi-val">
                                 {
                                     analyticsTimeframe === '7d'
-                                        ? (adminAnalytics?.plugins?.updated_7d ?? kpis.updated7d)
+                                        ? numbers.format(adminAnalytics?.plugins?.updated_7d ?? kpis.updated7d)
                                         : analyticsTimeframe === '30d'
-                                          ? (adminAnalytics?.plugins?.updated_30d ?? kpis.updated30d)
-                                          : (adminAnalytics?.plugins?.updated_365d ?? kpis.uploaded365d)
+                                          ? numbers.format(adminAnalytics?.plugins?.updated_30d ?? kpis.updated30d)
+                                          : numbers.format(adminAnalytics?.plugins?.updated_365d ?? kpis.uploaded365d)
                                 }{' '}
                                 <span className="small muted">{t('staff.analytics.updated')}</span>
                             </span>
@@ -1900,19 +1951,19 @@ const StaffPage = () => {
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.week_7d')}</span>
                                     <strong className="num">
-                                        {adminAnalytics?.plugins?.updated_7d ?? kpis.updated7d}
+                                        {numbers.format(adminAnalytics?.plugins?.updated_7d ?? kpis.updated7d)}
                                     </strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.month_30d')}</span>
                                     <strong className="num">
-                                        {adminAnalytics?.plugins?.updated_30d ?? kpis.updated30d}
+                                        {numbers.format(adminAnalytics?.plugins?.updated_30d ?? kpis.updated30d)}
                                     </strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.year_365d')}</span>
                                     <strong className="num">
-                                        {adminAnalytics?.plugins?.updated_365d ?? kpis.uploaded365d}
+                                        {numbers.format(adminAnalytics?.plugins?.updated_365d ?? kpis.uploaded365d)}
                                     </strong>
                                 </div>
                             </div>
@@ -1924,21 +1975,21 @@ const StaffPage = () => {
                                 <Users size={18} className="pumpkin" />
                             </div>
                             <span className="sf-kpi-val">
-                                {(adminAnalytics?.users?.total_active ?? kpis.activeUsersCount).toLocaleString()}{' '}
+                                {(adminAnalytics?.users?.total_active ?? kpis.activeUsersCount).toLocaleString(i18n.language)}{' '}
                                 <span className="small muted">{t('staff.analytics.total')}</span>
                             </span>
                             <div className="sf-an-periods">
                                 <div className="sf-an-period">
                                     <span className="small muted">+{t('staff.analytics.week_7d')}</span>
-                                    <strong className="num">+{adminAnalytics?.users?.new_7d ?? 0}</strong>
+                                    <strong className="num">+{numbers.format(adminAnalytics?.users?.new_7d ?? 0)}</strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">+{t('staff.analytics.month_30d')}</span>
-                                    <strong className="num">+{adminAnalytics?.users?.new_30d ?? kpis.newUsers30d}</strong>
+                                    <strong className="num">+{numbers.format(adminAnalytics?.users?.new_30d ?? kpis.newUsers30d)}</strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">+{t('staff.analytics.year_365d')}</span>
-                                    <strong className="num">+{adminAnalytics?.users?.new_365d ?? kpis.activeUsersCount}</strong>
+                                    <strong className="num">+{numbers.format(adminAnalytics?.users?.new_365d ?? kpis.activeUsersCount)}</strong>
                                 </div>
                             </div>
                         </div>
@@ -1949,21 +2000,21 @@ const StaffPage = () => {
                                 <Download size={18} className="pumpkin" />
                             </div>
                             <span className="sf-kpi-val">
-                                {(adminAnalytics?.activity?.total_downloads ?? 0).toLocaleString()}{' '}
+                                {(adminAnalytics?.activity?.total_downloads ?? 0).toLocaleString(i18n.language)}{' '}
                                 <span className="small muted">{t('staff.analytics.all_time')}</span>
                             </span>
                             <div className="sf-an-periods">
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.week_7d')}</span>
-                                    <strong className="num">{adminAnalytics?.activity?.downloads_7d ?? 0}</strong>
+                                    <strong className="num">{numbers.format(adminAnalytics?.activity?.downloads_7d ?? 0)}</strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.month_30d')}</span>
-                                    <strong className="num">{adminAnalytics?.activity?.downloads_30d ?? 0}</strong>
+                                    <strong className="num">{numbers.format(adminAnalytics?.activity?.downloads_30d ?? 0)}</strong>
                                 </div>
                                 <div className="sf-an-period">
                                     <span className="small muted">{t('staff.analytics.year_365d')}</span>
-                                    <strong className="num">{adminAnalytics?.activity?.downloads_365d ?? 0}</strong>
+                                    <strong className="num">{numbers.format(adminAnalytics?.activity?.downloads_365d ?? 0)}</strong>
                                 </div>
                             </div>
                         </div>
@@ -1993,7 +2044,7 @@ const StaffPage = () => {
                                         <BarChart data={analyticsChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                             {CHART_GRID}
                                             <XAxis dataKey="label" {...CHART_AXIS} dy={8} />
-                                            <YAxis allowDecimals={false} {...CHART_AXIS} />
+                                            <YAxis allowDecimals={false} tickFormatter={numbers.format} {...CHART_AXIS} />
                                             <Tooltip content={<StaffChartTip />} cursor={CHART_CURSOR} />
                                             <Bar dataKey="plugins_uploaded" name={t('staff.analytics.new_plugins')} fill="var(--pumpkin)" radius={0} />
                                             <Bar dataKey="plugin_updates" name={t('staff.analytics.version_releases')} fill="var(--fg)" radius={0} />
@@ -2025,7 +2076,7 @@ const StaffPage = () => {
                                         <AreaChart data={analyticsChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                             {CHART_GRID}
                                             <XAxis dataKey="label" {...CHART_AXIS} dy={8} />
-                                            <YAxis allowDecimals={false} {...CHART_AXIS} />
+                                            <YAxis allowDecimals={false} tickFormatter={numbers.format} {...CHART_AXIS} />
                                             <Tooltip content={<StaffChartTip />} cursor={CHART_CURSOR} />
                                             <Area
                                                 type="linear"
@@ -2063,23 +2114,23 @@ const StaffPage = () => {
                                 <dl className="specs">
                                     <dt>{t('staff.analytics.total_active_users')}</dt>
                                     <dd>
-                                        <strong>{(adminAnalytics?.users?.total_active ?? kpis.activeUsersCount).toLocaleString()}</strong>
+                                        <strong>{(adminAnalytics?.users?.total_active ?? kpis.activeUsersCount).toLocaleString(i18n.language)}</strong>
                                         {adminAnalytics?.users?.total_deleted > 0 && (
                                             <span className="small muted"> {t('staff.analytics.deactivated_count', { count: adminAnalytics.users.total_deleted })}</span>
                                         )}
                                     </dd>
                                     <dt>{t('staff.analytics.onboarded_developers')}</dt>
                                     <dd>
-                                        <strong>{adminAnalytics?.users?.developers_count ?? 0}</strong>
+                                        <strong>{numbers.format(adminAnalytics?.users?.developers_count ?? 0)}</strong>
                                         <span className="small muted"> {t('staff.analytics.verified_count', { count: adminAnalytics?.users?.verified_devs_count ?? kpis.verifiedDevs })}</span>
                                     </dd>
                                     <dt>{t('staff.analytics.stripe_ready_sellers')}</dt>
                                     <dd>
-                                        <strong>{adminAnalytics?.users?.stripe_ready_devs_count ?? 0}</strong>
+                                        <strong>{numbers.format(adminAnalytics?.users?.stripe_ready_devs_count ?? 0)}</strong>
                                     </dd>
                                     <dt>{t('staff.analytics.mfa_secured')}</dt>
                                     <dd>
-                                        <strong>{adminAnalytics?.users?.mfa_enabled_count ?? kpis.mfaUsers}</strong>
+                                        <strong>{numbers.format(adminAnalytics?.users?.mfa_enabled_count ?? kpis.mfaUsers)}</strong>
                                         <span className="small muted">
                                             {' '}
                                             {t('staff.analytics.adoption_pct', {
@@ -2121,7 +2172,7 @@ const StaffPage = () => {
                                     <span className="spacer" />
                                     <span className="small muted">
                                         <Star size={13} className="pumpkin" style={{ verticalAlign: '-2px' }} />{' '}
-                                        {adminAnalytics?.activity?.avg_rating ? `${adminAnalytics.activity.avg_rating}★` : '—'} (
+                                        {adminAnalytics?.activity?.avg_rating ? `${numbers.format(adminAnalytics.activity.avg_rating)}★` : '—'} (
                                         {t('staff.analytics.reviews_count', { count: adminAnalytics?.activity?.total_reviews ?? 0 })})
                                     </span>
                                 </div>
@@ -2134,10 +2185,10 @@ const StaffPage = () => {
                                             return (
                                                 <div key={cat.category} className="st-an-version">
                                                     <div className="row">
-                                                        <span>{cat.category}</span>
+                                                        <span>{categoryLabel(cat.category)}</span>
                                                         <span className="spacer" />
                                                         <span className="small num muted">
-                                                            {t('staff.table.plugins_count', { count: cat.count })} · {(cat.downloads || 0).toLocaleString()} dl
+                                                            {t('staff.table.plugins_count', { count: cat.count })} · {t('staffUi.download_count', { total: numbers.format(cat.downloads || 0) })}
                                                         </span>
                                                     </div>
                                                     <div className="meter meter-pumpkin">
@@ -2223,10 +2274,10 @@ const StaffPage = () => {
                                                                 <div className="sf-plugin-meta">
                                                                     <div className="row" style={{ '--gap': '6px' } as React.CSSProperties}>
                                                                         <strong>{p.name}</strong>
-                                                                        {p.category && <span className="tag tag-fg">{p.category}</span>}
+                                                                        {p.category && <span className="tag tag-fg">{categoryLabel(p.category)}</span>}
                                                                     </div>
                                                                     <span className="small mono muted">
-                                                                        #{p.id} · {p.public_id} · {(p.downloads ?? 0).toLocaleString()} dl
+                                                                        #{p.id} · {p.public_id} · {t('staffUi.download_count', { total: numbers.format(p.downloads ?? 0) })}
                                                                     </span>
                                                                 </div>
                                                             </div>
@@ -2245,7 +2296,7 @@ const StaffPage = () => {
                                                                     )}
                                                                     {p.latest_release_track && p.latest_release_track !== 'stable' && (
                                                                         <span className="tag tag-warning">
-                                                                            {p.latest_release_track.toUpperCase()}
+                                                                            {staffLabel(p.latest_release_track)}
                                                                         </span>
                                                                     )}
                                                                     <span className="small muted">
@@ -2274,9 +2325,9 @@ const StaffPage = () => {
                                                                 <strong>{formatRelativeTime(p.updated_at || p.created_at)}</strong>
                                                                 <span className="small muted">
                                                                     {p.updated_at
-                                                                        ? new Date(p.updated_at).toLocaleString()
+                                                                        ? new Date(p.updated_at).toLocaleString(i18n.language)
                                                                         : p.created_at
-                                                                          ? new Date(p.created_at).toLocaleString()
+                                                                          ? new Date(p.created_at).toLocaleString(i18n.language)
                                                                           : '—'}
                                                                 </span>
                                                             </div>
@@ -2327,18 +2378,18 @@ const StaffPage = () => {
                         <tbody>
                             {filteredLogs.map(l => (
                                 <tr key={l.id}>
-                                    <td className="muted">{new Date(l.created_at).toLocaleString()}</td>
+                                    <td className="muted">{new Date(l.created_at).toLocaleString(i18n.language)}</td>
                                     <td>
                                         <strong>{l.moderator_name}</strong>
                                     </td>
                                     <td>
-                                        <span className="tag tag-fg">{l.action.toUpperCase()}</span>
+                                        <span className="tag tag-fg">{staffLabel(l.action)}</span>
                                     </td>
                                     <td>
-                                        {l.target_type} <span className="mono muted">({l.target_id})</span>
+                                        {staffLabel(l.target_type)} <span className="mono muted">({l.target_id})</span>
                                     </td>
                                     <td style={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                        <span className="small">{formatRejectionReasonSummary(l.reason, t) || '—'}</span>
+                                        <span className="small">{auditReason(l.reason) || '—'}</span>
                                     </td>
                                     <td>
                                         <div className="row sf-actions">
@@ -2366,11 +2417,11 @@ const StaffPage = () => {
                     >
                         <div className="sheet-head">
                             <div className="stack">
-                                <span className="sticker sticker-sm">{selectedItem.type}</span>
+                                <span className="sticker sticker-sm">{staffLabel(selectedItem.type)}</span>
                                 <h2 className="h1" id="sf-staff-details">
                                     {selectedItem.type === 'plugin'
                                         ? t('staff.inspection.plugin_title', { name: selectedItem.data.name })
-                                        : t('staff.inspection.item_title', { type: selectedItem.type.toUpperCase() })}
+                                        : t('staff.inspection.item_title', { type: staffLabel(selectedItem.type) })}
                                 </h2>
                             </div>
                             <button className="button button-ghost button-icon" aria-label={t('common.close', 'Close')} onClick={() => setSelectedItem(null)}>
@@ -2389,7 +2440,7 @@ const StaffPage = () => {
                                                 <p className="small muted">
                                                     {selectedItem.data.has_binary
                                                         ? t('staff.inspection.wasm_uploaded', {
-                                                              size: formatBytes(selectedItem.data.file_size),
+                                                              size: formatBytes(selectedItem.data.file_size, i18n.language),
                                                               count: selectedItem.data.versions_count || 1,
                                                           })
                                                         : t('staff.inspection.wasm_missing')}
@@ -2481,10 +2532,10 @@ const StaffPage = () => {
                                           : actionModal.kind === 'delete_user'
                                             ? t('staff.modal.title_delete_user', { name: actionModal.targetName })
                                             : actionModal.kind === 'hide_server'
-                                              ? `Hide Server Listing — ${actionModal.targetName}`
+                                              ? t('staffUi.hide_title', { name: actionModal.targetName })
                                               : actionModal.kind === 'ban_server'
-                                                ? `Ban Server Listing — ${actionModal.targetName}`
-                                                : t('staff.modal.title_resolve_report', { name: actionModal.targetName })}
+                                                ? t('staffUi.ban_title', { name: actionModal.targetName })
+                                                : t('staff.modal.title_resolve_report', { name: `${staffLabel(actionModal.extra?.target_type)} — ${actionModal.targetName}` })}
                                 </h2>
                             </div>
                             <button className="button button-ghost button-icon" aria-label={t('common.close', 'Close')} onClick={closeActionModal}>

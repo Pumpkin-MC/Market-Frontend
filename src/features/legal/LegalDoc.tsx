@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, type ReactNode } from 'react';
 import '../../styles/legal.css';
 
@@ -11,7 +12,22 @@ interface LegalDocProps {
   footer?: ReactNode;
 }
 
+export const LegalLoadError = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="page sect">
+      <div className="blank" role="alert">
+        <p className="h2">{t('sharedUi.document_unavailable')}</p>
+        <button type="button" className="button" onClick={() => window.location.reload()}>
+          {t('storeUi.retry')}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const LegalDoc = ({ kicker, title, lede, updated, toc, children, footer }: LegalDocProps) => {
+  const { t } = useTranslation();
   const [active, setActive] = useState<string | null>(null);
 
   return (
@@ -25,8 +41,8 @@ const LegalDoc = ({ kicker, title, lede, updated, toc, children, footer }: Legal
 
       <div className={`lg-layout${toc ? '' : ' lg-solo'}`}>
         {toc && (
-          <nav className="lg-toc" aria-label="On this page">
-            <span className="label">On this page</span>
+          <nav className="lg-toc" aria-label={t('sharedUi.contents')}>
+            <span className="label">{t('sharedUi.contents')}</span>
             <ol>
               {toc.map(s => (
                 <li key={s.id}>

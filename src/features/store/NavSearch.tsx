@@ -9,6 +9,7 @@ import {
   ArrowRight,
   CornerDownLeft,
 } from 'lucide-react';
+import { categoryLabel } from '../../lib/categories';
 import api from '../../lib/api';
 import { getPluginUrl } from '../../lib/url';
 import '../../styles/store.css';
@@ -395,9 +396,9 @@ export const NavSearch: React.FC<NavSearchProps> = ({
       </label>
 
       <div className="sf-nav-search-end">
-        {loading && <span className="loading" aria-label="Loading suggestions" />}
+        {loading && <span className="loading" aria-label={t('storeUi.loading_suggestions')} />}
         {query && (
-          <button type="button" className="sf-icon-btn" onClick={handleClear} aria-label="Clear search input">
+          <button type="button" className="sf-icon-btn" onClick={handleClear} aria-label={t('storeUi.clear_search')}>
             <X />
           </button>
         )}
@@ -423,7 +424,7 @@ export const NavSearch: React.FC<NavSearchProps> = ({
                       type="button"
                       className="sf-icon-btn"
                       onClick={(e) => handleRemoveRecent(e, term)}
-                      aria-label={`Remove ${term} from recent searches`}
+                      aria-label={t('storeUi.remove_recent', { term })}
                     >
                       <X />
                     </button>
@@ -492,11 +493,11 @@ export const NavSearch: React.FC<NavSearchProps> = ({
                         <span className="sf-suggest-main">
                           <span>
                             {plugin.name}
-                            {plugin.is_preorder && <> <span className="tag tag-info">{t('plugin.pre_order')}</span></>}
+                            {plugin.is_preorder && <> <span className="tag tag-info">{t('storeUi.preorder')}</span></>}
                           </span>
                           <span className="small">
-                            by {plugin.dev_name}
-                            {plugin.category && <> · {plugin.category}</>}
+                            {t('storeUi.by')} {plugin.dev_name}
+                            {plugin.category && <> · {categoryLabel(plugin.category)}</>}
                           </span>
                         </span>
 

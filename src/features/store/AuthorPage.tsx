@@ -1,22 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import api from '../../lib/api';
 import SEO from '../../components/SEO';
 import PluginCard from '../../components/PluginCard';
 import '../../styles/store.css';
 
 const AuthorPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { username } = useParams();
   const [author, setAuthor] = useState<any>(null);
   const [plugins, setPlugins] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     setLoading(true);
-    setError(null);
+    setError(false);
 
     api.get(`/user/public/${username}`)
       .then(res => {
@@ -28,7 +28,7 @@ const AuthorPage = () => {
       })
       .catch(err => {
         console.error('Fetch error:', err);
-        setError('User not found or failed to load plugins.');
+        setError(true);
       })
       .finally(() => {
         setLoading(false);
@@ -38,15 +38,15 @@ const AuthorPage = () => {
   if (loading) return <div className="page-loader"><span className="loading" /></div>;
   if (error || !author) return (
     <div className="page sf-pad">
-      <div className="blank"><h2 className="h2">{error || 'User not found'}</h2></div>
+      <div className="blank"><h2 className="h2">{t('storeUi.author_error')}</h2></div>
     </div>
   );
 
   return (
     <>
       <SEO
-        title={`${author.username}'s Profile`}
-        description={`Check out all Minecraft plugins created by ${author.username} on Pumpkin Market.`}
+        title={t('storeUi.author_title', { name: author.username })}
+        description={t('storeUi.author_description', { name: author.username })}
       />
 
       <section className="sf-hero">
@@ -62,7 +62,7 @@ const AuthorPage = () => {
             <h1 className="display-1 sf-profile-name">{author.display_name || author.username}</h1>
             <p className="small">
               {t('studio.author_page.member_since', {
-                date: author.created_at ? new Date(author.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long' }) : 'N/A',
+                date: author.created_at ? new Date(author.created_at).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long' }) : '—',
                 defaultValue: 'Member since {{date}}',
               })}
             </p>
@@ -75,7 +75,7 @@ const AuthorPage = () => {
 
       <section className="band band-surface">
         <div className="page sect">
-          <h2 className="sect-title">{t('studio.author_page.plugins_by', 'Plugins by')} <span className="mark">{author.display_name || author.username}</span></h2>
+          <h2 className="sect-title"><Trans i18nKey="storeUi.author_plugins" components={{ author: <span className="mark">{author.display_name || author.username}</span> }} /></h2>
           {plugins.length > 0 ? (
             <div className="catalogue">
               {plugins.map((plugin) => (

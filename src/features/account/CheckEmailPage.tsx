@@ -1,3 +1,5 @@
+import SEO from '../../components/SEO';
+import { Trans, useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Mail } from 'lucide-react';
@@ -6,12 +8,13 @@ import { IS_ACCOUNTS_SURFACE, completePostAuthNavigation } from '../../lib/domai
 import '../../styles/account.css';
 
 const CheckEmailPage = () => {
+    const { t } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
     const { user, refreshUser } = useAuth();
     const handledRef = useRef(false);
     const state = (location.state as { email?: string; redirectTo?: string | null } | null) || null;
-    const email = state?.email || 'your email address';
+    const email = state?.email || t('accountUi.your_email');
     const redirectTo = state?.redirectTo || null;
 
     useEffect(() => {
@@ -41,15 +44,16 @@ const CheckEmailPage = () => {
 
     return (
         <div className="ac-auth">
+            <SEO title={t('sharedUi.check_email')} />
             <div className="panel panel-fg ac-card">
                 <div className="ac-card-head">
                     <span className="ac-badge"><Mail /></span>
-                    <h1 className="h1">Check Your <span className="mark">Inbox</span></h1>
+                    <h1 className="h1"><Trans i18nKey="accountUi.check_inbox" components={{ accent: <span className="mark" /> }} /></h1>
                 </div>
-                <p className="body">We've sent a verification link to <strong>{email}</strong>.</p>
-                <p className="small">Please click the link in the email to activate your account. The link will expire in 15 minutes.</p>
+                <p className="body"><Trans i18nKey="accountUi.verification_sent" values={{ email }} components={{ strong: <strong /> }} /></p>
+                <p className="small">{t('accountUi.verify_link_hint')}</p>
                 <p className="ac-card-foot small">
-                    Didn't receive the email? Check your spam folder or try registering again.
+                    {t('accountUi.verify_not_received')}
                 </p>
             </div>
         </div>

@@ -19,9 +19,10 @@ const PAGE_SIZE = 12;
 // anchors; they keep their styling but the whole card stays the click target.
 const heroMarkdownComponents = {
     a: ({ children }: { children?: ReactNode }) => <span className="sf-md-link">{children}</span>,
-    img: ({ src, alt }: { src?: string | Blob; alt?: string }) => {
+    img: function HeroImage({ src, alt }: { src?: string | Blob; alt?: string }) {
+        const { t } = useTranslation();
         const isSafe = typeof src === 'string' && (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/'));
-        return isSafe ? <img src={src} alt={alt || 'Plugin illustration'} loading="lazy" decoding="async" className="sf-md-img" /> : null;
+        return isSafe ? <img src={src} alt={alt || t('storeUi.illustration')} loading="lazy" decoding="async" className="sf-md-img" /> : null;
     },
 };
 
@@ -224,7 +225,7 @@ const HomePage = () => {
         return (
             <div className="sf-loader">
                 <span className="loading" />
-                <p className="small">Discovering best plugins...</p>
+                <p className="small">{t('storeUi.discovering')}</p>
             </div>
         );
     }
@@ -248,8 +249,8 @@ const HomePage = () => {
     return (
         <>
             <SEO
-                title="Home"
-                description="Discover the best WASM-powered Minecraft plugins at Pumpkin Market. Performance, security, and variety in one place."
+                title={t('storeUi.home')}
+                description={t('storeUi.home_description')}
             />
 
             {activeFeatured && (
@@ -266,15 +267,15 @@ const HomePage = () => {
                                 )}
                                 {activeFeatured.type !== 'free' && isSale && (
                                     <div className="entry-flags">
-                                        <span className="sticker">-{activeFeatured.sale_discount_percent}% OFF</span>
+                                        <span className="sticker">{t('storeUi.discount', { percent: activeFeatured.sale_discount_percent })}</span>
                                     </div>
                                 )}
                             </div>
 
                             <div className="feature-body">
-                                <span className="sticker sticker-success">Trending & Popular</span>
+                                <span className="sticker sticker-success">{t('storeUi.trending')}</span>
                                 <h2 className="display-2 sf-feature-name" title={activeFeatured.name}>{activeFeatured.name}</h2>
-                                <p className="entry-by">by <strong>{activeFeatured.dev_name}</strong></p>
+                                <p className="entry-by">{t('storeUi.by')} <strong>{activeFeatured.dev_name}</strong></p>
 
                                 <div className="sf-thumbs">
                                     {[0, 1, 2, 3].map((idx) => {
@@ -288,7 +289,7 @@ const HomePage = () => {
                                                     setHeroSubImageIndex(idx);
                                                 }}
                                             >
-                                                <img src={src} alt="thumbnail" />
+                                                <img src={src} alt={t('storeUi.thumbnail')} />
                                             </span>
                                         ) : (
                                             <span key={idx} data-empty />
@@ -298,18 +299,20 @@ const HomePage = () => {
 
                                 <div className="sf-feature-desc sf-md">
                                     <ReactMarkdown remarkPlugins={[remarkGfm]} components={heroMarkdownComponents}>
-                                        {getDesc(activeFeatured.translated_descriptions)}
+                                        {(activeFeatured.translated_descriptions
+                                            ? getDesc(activeFeatured.translated_descriptions)
+                                            : activeFeatured.description) || t('storeUi.default_description')}
                                     </ReactMarkdown>
                                 </div>
 
                                 <dl className="specs">
-                                    <dt>Downloads</dt><dd>{(activeFeatured.downloads || 0).toLocaleString()}</dd>
-                                    <dt>Version</dt><dd className="mono">{activeFeatured.version ? `v${activeFeatured.version}` : '—'}</dd>
+                                    <dt>{t('plugin.downloads')}</dt><dd>{(activeFeatured.downloads || 0).toLocaleString(i18n.language)}</dd>
+                                    <dt>{t('plugin.version')}</dt><dd className="mono">{activeFeatured.version ? `v${activeFeatured.version}` : '—'}</dd>
                                 </dl>
 
                                 <div className="row sf-feature-foot">
                                     {activeFeatured.type === 'free' ? (
-                                        <span className="cost cost-free cost-lg">Free</span>
+                                        <span className="cost cost-free cost-lg">{t('plugin.free')}</span>
                                     ) : isSale ? (
                                         <span className="cost cost-sale cost-lg">
                                             <s>€{((activeFeatured.price_cents || 0) / 100).toFixed(2)}</s>
@@ -319,7 +322,7 @@ const HomePage = () => {
                                         <span className="cost cost-lg">€{((activeFeatured.price_cents || 0) / 100).toFixed(2)}</span>
                                     )}
                                     <span className="spacer" />
-                                    <span className="button button-primary">View Plugin<ArrowRight /></span>
+                                    <span className="button button-primary">{t('storeUi.view_plugin')}<ArrowRight /></span>
                                 </div>
                             </div>
                         </Link>
@@ -366,29 +369,29 @@ const HomePage = () => {
                         {loadingMore && (
                             <div className="row sf-more">
                                 <span className="loading" />
-                                <span className="small">Loading more plugins...</span>
+                                <span className="small">{t('storeUi.loading_more')}</span>
                             </div>
                         )}
 
                         {moreFailed && (
                             <div className="row sf-more">
-                                <button className="button" onClick={() => setMoreFailed(false)}>Retry</button>
+                                <button className="button" onClick={() => setMoreFailed(false)}>{t('storeUi.retry')}</button>
                             </div>
                         )}
 
                         {sectionsFailed && popular.length === 0 && newest.length === 0 && allPlugins.length === 0 && (
                             <div className="row sf-more">
-                                <button className="button button-primary" onClick={loadSections}>Retry loading plugins</button>
+                                <button className="button button-primary" onClick={loadSections}>{t('storeUi.retry_plugins')}</button>
                             </div>
                         )}
 
                         {!hasMore && allPlugins.length > 0 && (
-                            <span className="sticker sticker-fg sf-end">You've reached the end of the plugins catalog.</span>
+                            <span className="sticker sticker-fg sf-end">{t('storeUi.end')}</span>
                         )}
 
                         {(fetched.current?.popular && fetched.current?.newest && popular.length === 0 && newest.length === 0 && allPlugins.length === 0) && (
                             <div className="blank">
-                                <p className="h2">No plugins found. Check back later!</p>
+                                <p className="h2">{t('storeUi.empty')}</p>
                             </div>
                         )}
                     </div>

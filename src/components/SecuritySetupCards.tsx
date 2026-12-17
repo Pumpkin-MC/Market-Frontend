@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { useAuth } from '../app/auth';
 import api from '../lib/api';
@@ -29,14 +30,15 @@ interface SecuritySetupCardsProps {
 }
 
 export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
-    title = 'Secure Your Account',
-    description = 'Protect your account with modern security. Choose between biometric passkeys or standard 2FA authenticator apps.',
+    title,
+    description,
     onComplete,
     onSkip,
     canSkip = false,
     isRequired = false,
     compact = false,
 }) => {
+    const { t } = useTranslation();
     const { login, user, refreshUser } = useAuth();
 
     const [expandedBox, setExpandedBox] = useState<'passkey' | 'totp' | null>(null);
@@ -77,7 +79,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
             setTotpUri(res.data.uri);
             setTotpSecret(res.data.secret);
         } catch (err: any) {
-            setTotpError(err.response?.data?.error || 'Failed to initialize 2FA setup.');
+            setTotpError(err.response?.data?.error || t('accountUi.otp_setup_failed'));
         } finally {
             setTotpLoading(false);
         }
@@ -94,7 +96,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
         e.preventDefault();
         const clean = totpCode.trim();
         if (clean.length !== 6) {
-            setTotpError('Please enter a valid 6-digit authentication code.');
+            setTotpError(t('accountUi.enter_otp'));
             return;
         }
 
@@ -117,7 +119,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                 }, 1200);
             }
         } catch (err: any) {
-            setTotpError(err.response?.data?.error || 'Invalid 2FA code. Please try again.');
+            setTotpError(err.response?.data?.error || t('accountUi.incorrect_otp'));
         } finally {
             setTotpVerifying(false);
         }
@@ -156,12 +158,12 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
         } catch (err: any) {
             console.error('Passkey registration error:', err);
             if (err.name === 'NotAllowedError') {
-                setPasskeyError('Registration was canceled or timed out.');
+                setPasskeyError(t('accountUi.passkey_cancelled'));
             } else {
                 setPasskeyError(
                     err.response?.data?.error ||
                     err.message ||
-                    'Failed to register passkey. Ensure your device supports biometrics/WebAuthn.'
+                    t('accountUi.passkey_unsupported')
                 );
             }
         } finally {
@@ -176,12 +178,12 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
             <div className="ac-setup-head">
                 <span className={compact ? 'ac-icon ac-icon-pumpkin' : 'ac-badge'}><Shield /></span>
                 <div className="stack ac-tight">
-                    <h2 className={compact ? 'h3' : 'h2'}>{title}</h2>
-                    <p className="small">{description}</p>
+                    <h2 className={compact ? 'h3' : 'h2'}>{title ?? t('accountUi.secure_account')}</h2>
+                    <p className="small">{description ?? t('accountUi.secure_account_desc')}</p>
                 </div>
                 {isRequired && (
                     <span className="sticker sticker-danger sticker-sm">
-                        {compact ? 'Required' : 'Required for Plugin Publishing & Developer Verification'}
+                        {compact ? t('accountUi.required') : t('accountUi.required_for_upload')}
                     </span>
                 )}
             </div>
@@ -197,11 +199,11 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                         <span className="ac-icon ac-icon-success"><Fingerprint /></span>
                         <div>
                             <span className="row ac-tight">
-                                <span className="h3">Passkey & Biometrics</span>
-                                <span className="tag tag-solid tag-success">Recommended</span>
+                                <span className="h3">{t('accountUi.passkeys')}</span>
+                                <span className="tag tag-solid tag-success">{t('accountUi.recommended')}</span>
                             </span>
                             <span className="small">
-                                Fastest & most secure. Touch ID, Face ID, Windows Hello, or Security Key.
+                                {t('accountUi.passkey_methods')}
                             </span>
                         </div>
                         {expandedBox === 'passkey' ? <ChevronUp /> : <ChevronDown />}
@@ -210,7 +212,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                     {expandedBox === 'passkey' && (
                         <div className="ac-option-body">
                             <p className="small">
-                                <strong className="pumpkin">How it works:</strong> Passkeys replace passwords and SMS codes with cryptographic keys stored securely in your device's keychain. They are 100% phishing-proof.
+                                <strong className="pumpkin">{t('accountUi.how_it_works')}</strong> {t('accountUi.passkey_how')}
                             </p>
 
                             {passkeyError && (
@@ -223,19 +225,19 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                             {passkeySuccess ? (
                                 <p className="status">
                                     <span className="mark-box mark-box-success"><Check /></span>
-                                    <span>Passkey created successfully!</span>
+                                    <span>{t('accountUi.passkey_created')}</span>
                                 </p>
                             ) : (
                                 <>
                                     <label className="field">
-                                        <span className="field-label">Device / Passkey Name (Optional)</span>
+                                        <span className="field-label">{t('accountUi.device_name')}</span>
                                         <span className="control">
                                             <input
                                                 type="text"
                                                 className="input"
                                                 value={passkeyName}
                                                 onChange={(e) => setPasskeyName(e.target.value)}
-                                                placeholder="e.g. MacBook Pro Touch ID, Windows PC, or YubiKey"
+                                                placeholder={t('accountUi.device_example')}
                                             />
                                         </span>
                                     </label>
@@ -246,7 +248,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                                         aria-busy={passkeyLoading}
                                         onClick={handleRegisterPasskey}
                                     >
-                                        {passkeyLoading ? 'Setting up Passkey...' : <><Fingerprint /> Create & Register Passkey</>}
+                                        {passkeyLoading ? t('accountUi.creating_passkey') : <><Fingerprint /> {t('accountUi.create_passkey')}</>}
                                     </button>
                                 </>
                             )}
@@ -263,9 +265,9 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                     >
                         <span className="ac-icon"><Smartphone /></span>
                         <div>
-                            <span className="h3">Authenticator App (TOTP 2FA)</span>
+                            <span className="h3">{t('accountUi.authenticator_app')}</span>
                             <span className="small">
-                                Use Google Authenticator, Microsoft Authenticator, Authy, or 1Password.
+                                {t('accountUi.authenticator_apps')}
                             </span>
                         </div>
                         {expandedBox === 'totp' ? <ChevronUp /> : <ChevronDown />}
@@ -276,12 +278,12 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                             {totpLoading ? (
                                 <p className="status">
                                     <span className="loading" />
-                                    <span className="muted">Generating 2FA Secret & QR Code...</span>
+                                    <span className="muted">{t('accountUi.generating_qr')}</span>
                                 </p>
                             ) : totpSuccess ? (
                                 <p className="status">
                                     <span className="mark-box mark-box-success"><Check /></span>
-                                    <span>Two-Factor Authentication enabled successfully!</span>
+                                    <span>{t('accountUi.otp_enabled')}</span>
                                 </p>
                             ) : (
                                 <>
@@ -292,8 +294,8 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                                             </div>
                                         )}
                                         <div>
-                                            <p className="ac-step">1. Scan QR Code with Authenticator App</p>
-                                            <p className="small">Or manually copy the setup key below:</p>
+                                            <p className="ac-step">{t('accountUi.scan_qr_step')}</p>
+                                            <p className="small">{t('accountUi.copy_setup_key')}</p>
                                             {totpSecret && (
                                                 <div className="ac-secret">
                                                     <code>{totpSecret}</code>
@@ -301,8 +303,8 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                                                         type="button"
                                                         className="ac-icon-btn"
                                                         onClick={handleCopySecret}
-                                                        title="Copy Secret"
-                                                        aria-label="Copy Secret"
+                                                        title={t('accountUi.copy_secret')}
+                                                        aria-label={t('accountUi.copy_secret')}
                                                     >
                                                         {copiedSecret ? <Check /> : <Copy />}
                                                     </button>
@@ -320,7 +322,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
 
                                     <form className="stack" onSubmit={handleVerifyTotp}>
                                         <label className="field">
-                                            <span className="field-label">2. Enter the 6-Digit Code from the App</span>
+                                            <span className="field-label">{t('accountUi.enter_otp_step')}</span>
                                             <span className="control">
                                                 <input
                                                     type="text"
@@ -345,14 +347,14 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                                             aria-busy={totpVerifying}
                                         >
                                             {totpVerifying ? (
-                                                'Verifying Code...'
+                                                t('accountUi.verifying_code')
                                             ) : totpError ? (
                                                 <>
-                                                    <AlertCircle /> Try Again
+                                                    <AlertCircle /> {t('accountUi.try_again')}
                                                 </>
                                             ) : (
                                                 <>
-                                                    <ShieldCheck /> Verify & Enable 2FA
+                                                    <ShieldCheck /> {t('accountUi.enable_otp')}
                                                 </>
                                             )}
                                         </button>
@@ -369,17 +371,17 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                     {canSkip ? (
                         <>
                             <button type="button" className="button button-ghost" onClick={onSkip}>
-                                Skip for now →
+                                {t('accountUi.skip')}
                             </button>
                             {hasSecureAuth && (
                                 <button type="button" className="button button-primary" onClick={onComplete}>
-                                    Continue →
+                                    {t('accountUi.continue')}
                                 </button>
                             )}
                         </>
                     ) : (
                         <button type="button" className="button button-primary button-block" onClick={onComplete}>
-                            Continue to Upload →
+                            {t('accountUi.continue_upload')}
                         </button>
                     )}
                 </div>

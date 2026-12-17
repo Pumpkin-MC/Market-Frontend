@@ -1,3 +1,4 @@
+import SEO from '../../components/SEO';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -57,7 +58,7 @@ const errorMessage = (err: any, fallback: string) =>
     err?.response?.data?.error || err?.response?.data?.message || fallback;
 
 const TeamPage = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const dynamicT = t as unknown as (key: string) => string;
     const { user, refreshUser } = useAuth();
     const navigate = useNavigate();
@@ -317,6 +318,7 @@ const TeamPage = () => {
 
     return (
         <div className="page page-wide st-page">
+            <SEO title={t('nav.team')} />
             <header className="st-head">
                 <div className="st-head-text">
                     <span className="sticker sticker-success">{t('studio.team.badge')}</span>
@@ -397,7 +399,7 @@ const TeamPage = () => {
                                     <tr key={member.user_id}>
                                         <td>
                                             <strong>@{member.username}</strong>
-                                            <span className="small"> {new Date(member.joined_at).toLocaleDateString()}</span>
+                                            <span className="small"> {new Date(member.joined_at).toLocaleDateString(i18n.language)}</span>
                                         </td>
                                         <td><span className="tag tag-fg">{roleLabel(member.role)}</span></td>
                                         <td>{scopeLabel(member.plugin_ids)}</td>

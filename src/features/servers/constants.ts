@@ -1,3 +1,4 @@
+import type { ParseKeys } from 'i18next';
 import type { LucideIcon } from 'lucide-react';
 import {
   Award,
@@ -37,9 +38,9 @@ export type ServerTagCategory = 'core' | 'gamemode' | 'gameplay' | 'community';
 
 export interface ServerTagDefinition {
   value: string;
-  label: string;
+  labelKey: Extract<ParseKeys, `serversUi.tag_${string}`>;
   category: ServerTagCategory;
-  description: string;
+  descriptionKey: Extract<ParseKeys, `serversUi.tagHint_${string}`>;
   icon: LucideIcon;
   featured?: boolean;
 }
@@ -48,255 +49,255 @@ export const MAX_SERVER_TAGS = 8;
 
 export const SERVER_TAG_CATEGORIES: {
   id: ServerTagCategory;
-  label: string;
+  labelKey: Extract<ParseKeys, `serversUi.tag_${string}`>;
 }[] = [
-  { id: 'core', label: 'Core Modes' },
-  { id: 'gamemode', label: 'Gamemodes' },
-  { id: 'gameplay', label: 'Gameplay & RPG' },
-  { id: 'community', label: 'Community & Tech' },
+  { id: 'core', labelKey: 'serversUi.tag_core' },
+  { id: 'gamemode', labelKey: 'serversUi.tag_gamemode' },
+  { id: 'gameplay', labelKey: 'serversUi.tag_gameplay' },
+  { id: 'community', labelKey: 'serversUi.tag_community' },
 ];
 
 export const SERVER_TAGS: ServerTagDefinition[] = [
   // Core Modes (8)
   {
     value: 'vanilla',
-    label: 'Vanilla',
+    labelKey: 'serversUi.tag_vanilla',
     category: 'core',
-    description: 'Pure unaltered Minecraft gameplay',
+    descriptionKey: 'serversUi.tagHint_vanilla',
     icon: Blocks,
     featured: true,
   },
   {
     value: 'semi-vanilla',
-    label: 'Semi-Vanilla',
+    labelKey: 'serversUi.tag_semi_vanilla',
     category: 'core',
-    description: 'Classic survival with light quality-of-life enhancements',
+    descriptionKey: 'serversUi.tagHint_semi_vanilla',
     icon: Pickaxe,
     featured: true,
   },
   {
     value: 'survival',
-    label: 'Survival',
+    labelKey: 'serversUi.tag_survival',
     category: 'core',
-    description: 'Gather, build, and survive together',
+    descriptionKey: 'serversUi.tagHint_survival',
     icon: Compass,
     featured: true,
   },
   {
     value: 'smp',
-    label: 'SMP',
+    labelKey: 'serversUi.tag_smp',
     category: 'core',
-    description: 'Community-driven Survival Multiplayer world',
+    descriptionKey: 'serversUi.tagHint_smp',
     icon: Tent,
     featured: true,
   },
   {
     value: 'hardcore',
-    label: 'Hardcore',
+    labelKey: 'serversUi.tag_hardcore',
     category: 'core',
-    description: 'High-stakes survival with death bans or permadeath',
+    descriptionKey: 'serversUi.tagHint_hardcore',
     icon: Skull,
   },
   {
     value: 'creative',
-    label: 'Creative',
+    labelKey: 'serversUi.tag_creative',
     category: 'core',
-    description: 'Freebuild plots, megabuilds, and world creation',
+    descriptionKey: 'serversUi.tagHint_creative',
     icon: Palette,
   },
   {
     value: 'adventure',
-    label: 'Adventure',
+    labelKey: 'serversUi.tag_adventure',
     category: 'core',
-    description: 'Curated worlds, dungeons, and exploration maps',
+    descriptionKey: 'serversUi.tagHint_adventure',
     icon: Mountain,
   },
   {
     value: 'anarchy',
-    label: 'Anarchy',
+    labelKey: 'serversUi.tag_anarchy',
     category: 'core',
-    description: 'No rules, unrestricted world with permanent history',
+    descriptionKey: 'serversUi.tagHint_anarchy',
     icon: Flame,
   },
 
   // Gamemodes (12)
   {
     value: 'skyblock',
-    label: 'Skyblock',
+    labelKey: 'serversUi.tag_skyblock',
     category: 'gamemode',
-    description: 'Expand from a floating island in the void',
+    descriptionKey: 'serversUi.tagHint_skyblock',
     icon: Cloud,
     featured: true,
   },
   {
     value: 'oneblock',
-    label: 'OneBlock',
+    labelKey: 'serversUi.tag_oneblock',
     category: 'gamemode',
-    description: 'Infinite progression starting from a single regenerating block',
+    descriptionKey: 'serversUi.tagHint_oneblock',
     icon: Boxes,
   },
   {
     value: 'factions',
-    label: 'Factions',
+    labelKey: 'serversUi.tag_factions',
     category: 'gamemode',
-    description: 'Team territory claiming, raiding, and base warfare',
+    descriptionKey: 'serversUi.tagHint_factions',
     icon: Castle,
   },
   {
     value: 'towny',
-    label: 'Towny',
+    labelKey: 'serversUi.tag_towny',
     category: 'gamemode',
-    description: 'Player-run towns, mayors, nations, and peaceful land claims',
+    descriptionKey: 'serversUi.tagHint_towny',
     icon: Crown,
   },
   {
     value: 'prison',
-    label: 'Prison',
+    labelKey: 'serversUi.tag_prison',
     category: 'gamemode',
-    description: 'Mine, rank up through tiers, and prestige',
+    descriptionKey: 'serversUi.tagHint_prison',
     icon: Award,
   },
   {
     value: 'minigames',
-    label: 'Minigames',
+    labelKey: 'serversUi.tag_minigames',
     category: 'gamemode',
-    description: 'Fast-paced arcade games and party modes',
+    descriptionKey: 'serversUi.tagHint_minigames',
     icon: Gamepad2,
     featured: true,
   },
   {
     value: 'bedwars',
-    label: 'BedWars',
+    labelKey: 'serversUi.tag_bedwars',
     category: 'gamemode',
-    description: 'Protect your bed and eliminate rival island teams',
+    descriptionKey: 'serversUi.tagHint_bedwars',
     icon: Bed,
   },
   {
     value: 'skywars',
-    label: 'SkyWars',
+    labelKey: 'serversUi.tag_skywars',
     category: 'gamemode',
-    description: 'Loot sky islands and battle to be last standing',
+    descriptionKey: 'serversUi.tagHint_skywars',
     icon: Trophy,
   },
   {
     value: 'parkour',
-    label: 'Parkour',
+    labelKey: 'serversUi.tag_parkour',
     category: 'gamemode',
-    description: 'Precision movement courses, speedruns, and leaderboards',
+    descriptionKey: 'serversUi.tagHint_parkour',
     icon: Footprints,
   },
   {
     value: 'lifesteal',
-    label: 'LifeSteal',
+    labelKey: 'serversUi.tag_lifesteal',
     category: 'gamemode',
-    description: 'Steal permanent hearts when defeating other players',
+    descriptionKey: 'serversUi.tagHint_lifesteal',
     icon: Heart,
     featured: true,
   },
   {
     value: 'boxpvp',
-    label: 'BoxPvP',
+    labelKey: 'serversUi.tag_boxpvp',
     category: 'gamemode',
-    description: 'Compact arena mining, gear progression, and constant combat',
+    descriptionKey: 'serversUi.tagHint_boxpvp',
     icon: Shield,
   },
   {
     value: 'uhc',
-    label: 'UHC',
+    labelKey: 'serversUi.tag_uhc',
     category: 'gamemode',
-    description: 'Ultra Hardcore competitive matches with no natural regen',
+    descriptionKey: 'serversUi.tagHint_uhc',
     icon: Swords,
   },
 
   // Gameplay & RPG (7)
   {
     value: 'pvp',
-    label: 'PvP',
+    labelKey: 'serversUi.tag_pvp',
     category: 'gameplay',
-    description: 'Competitive player-versus-player combat and duels',
+    descriptionKey: 'serversUi.tagHint_pvp',
     icon: Swords,
     featured: true,
   },
   {
     value: 'pve',
-    label: 'PvE',
+    labelKey: 'serversUi.tag_pve',
     category: 'gameplay',
-    description: 'Cooperative boss fights, mob arenas, and survival',
+    descriptionKey: 'serversUi.tagHint_pve',
     icon: Users,
   },
   {
     value: 'rpg',
-    label: 'RPG',
+    labelKey: 'serversUi.tag_rpg',
     category: 'gameplay',
-    description: 'Classes, skills, custom loot, and leveling progression',
+    descriptionKey: 'serversUi.tagHint_rpg',
     icon: Sparkles,
     featured: true,
   },
   {
     value: 'economy',
-    label: 'Economy',
+    labelKey: 'serversUi.tag_economy',
     category: 'gameplay',
-    description: 'Player shops, auction house, jobs, and trading',
+    descriptionKey: 'serversUi.tagHint_economy',
     icon: Coins,
     featured: true,
   },
   {
     value: 'quests',
-    label: 'Quests & Lore',
+    labelKey: 'serversUi.tag_quests',
     category: 'gameplay',
-    description: 'Storylines, NPCs, and custom worldbuilding',
+    descriptionKey: 'serversUi.tagHint_quests',
     icon: BookOpen,
   },
   {
     value: 'earth',
-    label: 'Earth',
+    labelKey: 'serversUi.tag_earth',
     category: 'gameplay',
-    description: 'Real-world Earth map with nations and geopolitics',
+    descriptionKey: 'serversUi.tagHint_earth',
     icon: Globe2,
   },
   {
     value: 'roleplay',
-    label: 'Roleplay',
+    labelKey: 'serversUi.tag_roleplay',
     category: 'gameplay',
-    description: 'In-character storytelling and immersive communities',
+    descriptionKey: 'serversUi.tagHint_roleplay',
     icon: Theater,
   },
 
   // Community & Tech (5)
   {
     value: 'whitelist',
-    label: 'Whitelisted',
+    labelKey: 'serversUi.tag_whitelist',
     category: 'community',
-    description: 'Application or invite-only vetted community',
+    descriptionKey: 'serversUi.tagHint_whitelist',
     icon: Lock,
   },
   {
     value: 'family-friendly',
-    label: 'Family Friendly',
+    labelKey: 'serversUi.tag_family_friendly',
     category: 'community',
-    description: 'Safe, moderated chat welcoming players of all ages',
+    descriptionKey: 'serversUi.tagHint_family_friendly',
     icon: HeartHandshake,
   },
   {
     value: 'events',
-    label: 'Events',
+    labelKey: 'serversUi.tag_events',
     category: 'community',
-    description: 'Scheduled tournaments, build battles, and community nights',
+    descriptionKey: 'serversUi.tagHint_events',
     icon: CalendarHeart,
   },
   {
     value: 'voice-chat',
-    label: 'Voice Chat',
+    labelKey: 'serversUi.tag_voice_chat',
     category: 'community',
-    description: 'Proximity voice chat enabled for immersive multiplayer',
+    descriptionKey: 'serversUi.tagHint_voice_chat',
     icon: Mic,
     featured: true,
   },
   {
     value: 'wasm-plugins',
-    label: 'WASM Plugins',
+    labelKey: 'serversUi.tag_wasm_plugins',
     category: 'community',
-    description: 'Powered by custom sandboxed WebAssembly plugins',
+    descriptionKey: 'serversUi.tagHint_wasm_plugins',
     icon: Cpu,
     featured: true,
   },
@@ -304,10 +305,6 @@ export const SERVER_TAGS: ServerTagDefinition[] = [
 
 export const SERVER_TAG_MAP: Record<string, ServerTagDefinition> = Object.fromEntries(
   SERVER_TAGS.map((t) => [t.value, t])
-);
-
-export const SERVER_TAG_LABELS: Record<string, string> = Object.fromEntries(
-  SERVER_TAGS.map((t) => [t.value, t.label])
 );
 
 export interface PublicDirectoryStats {

@@ -1,8 +1,11 @@
+import SEO from '../../components/SEO';
 import { useMemo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAnalytics } from './useAnalytics';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Settings, Plus, ExternalLink, Search, BarChart2, Package, CheckCircle, X, AlertTriangle, Check } from 'lucide-react';
+import { categoryLabel, categoryOptions } from '../../lib/categories';
+import { createPluginMatcher } from '../../lib/pluginListSearch';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
 import DeveloperOnboardingModal from './DeveloperOnboardingModal';
@@ -11,10 +14,8 @@ import { Select } from '../../components/Select';
 import '../../styles/studio.css';
 import { useDialog } from '../../hooks/useDialog';
 
-const PLUGIN_CATEGORIES = ['Admin Tools', 'Economy', 'Fun', 'World Management', 'Utilities', 'Chat', 'Other'];
-
 const PluginsPage = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user, refreshUser } = useAuth();
     const { timeSeries } = useAnalytics();
     const navigate = useNavigate();
@@ -129,7 +130,7 @@ const PluginsPage = () => {
             await fetchIncomingTransfers();
             window.location.reload();
         } catch (err: any) {
-            alert(err.response?.data?.error || 'Failed to accept transfer request.');
+            alert(err.response?.data?.error || t('studioUi.accept_transfer_failed'));
         } finally {
             setTransferLoadingId(null);
         }
@@ -142,7 +143,7 @@ const PluginsPage = () => {
             await api.post(`/user/transfers/${transferId}/reject`);
             setIncomingTransfers(prev => prev.filter(t => t.id !== transferId));
         } catch (err: any) {
-            alert(err.response?.data?.error || 'Failed to decline transfer request.');
+            alert(err.response?.data?.error || t('studio.team.transfer_decline_failed'));
         } finally {
             setTransferLoadingId(null);
         }
@@ -165,7 +166,7 @@ const PluginsPage = () => {
             setNewPluginName('');
             navigate(`/dashboard/manage-plugin/${res.data.id}`);
         } catch (err: any) {
-            setCreateError(err.response?.data?.error || err.response?.data?.message || 'Failed to create plugin draft.');
+            setCreateError(err.response?.data?.error || err.response?.data?.message || t('studioUi.create_draft_failed'));
         } finally {
             setCreatingPlugin(false);
         }
@@ -212,31 +213,27 @@ const PluginsPage = () => {
     }, [plugins]);
 
     const filteredPlugins = useMemo(() => {
+        const matchesSearch = createPluginMatcher(searchTerm, i18n.language, categoryLabel);
         return plugins.filter((p: any) => {
-            const term = searchTerm.trim().toLowerCase();
-            const matchesSearch = !term ||
-                (p.name && p.name.toLowerCase().includes(term)) ||
-                (p.category && p.category.toLowerCase().includes(term)) ||
-                String(p.id).includes(term);
-
             const type = (p.pluginType || 'free').toLowerCase();
             const matchesType = filterType === 'all' ||
                 (filterType === 'paid' && type === 'paid') ||
                 (filterType === 'free' && type === 'free') ||
                 (filterType === 'early_access' && p.isEarlyAccess);
 
-            return matchesSearch && matchesType;
+            return matchesSearch(p) && matchesType;
         });
-    }, [plugins, searchTerm, filterType]);
+    }, [plugins, searchTerm, filterType, i18n.language]);
 
+    const priceFormat = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' });
     const formatDate = (dateStr: string) => {
-        if (!dateStr || typeof dateStr !== 'string') return 'N/A';
+        if (!dateStr || typeof dateStr !== 'string') return '—';
         const normalized = dateStr.toLowerCase().trim();
-        if (normalized === 'none' || normalized === 'null' || normalized === 'undefined') return 'N/A';
+        if (normalized === 'none' || normalized === 'null' || normalized === 'undefined') return '—';
         
         const date = new Date(dateStr);
-        if (isNaN(date.getTime())) return 'N/A';
-        return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        if (isNaN(date.getTime())) return '—';
+        return date.toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' });
     };
 
     const createDialog = useDialog<HTMLDivElement>(isCreateModalOpen, () => setIsCreateModalOpen(false));
@@ -244,6 +241,7 @@ const PluginsPage = () => {
     if (!user?.is_developer && !(user?.plugin_count > 0) && teamInvites.length === 0 && memberships.length === 0) {
         return (
             <div className="page page-wide st-page st-plugins-onboard">
+                <SEO title={t('nav.plugins')} />
                 <DeveloperOnboardingModal
                     embedded={true}
                     onSuccess={() => refreshUser?.()}
@@ -261,6 +259,7 @@ const PluginsPage = () => {
 
     return (
         <div className="page page-wide st-page">
+            <SEO title={t('nav.plugins')} />
             <header className="st-head">
                 <div className="st-head-text">
                     <h1 className="display-2">{t('developer.dashboard.plugins')} <span className="mark num">{plugins.length}</span></h1>
@@ -283,7 +282,7 @@ const PluginsPage = () => {
                             <div className="notice-text stack st-plugins-transfer">
                                 <span className="row">
                                     <strong>{req.plugin_name}</strong>
-                                    {req.plugin_category && <span className="tag tag-fg">{req.plugin_category}</span>}
+                                    {req.plugin_category && <span className="tag tag-fg">{categoryLabel(req.plugin_category)}</span>}
                                 </span>
                                 <span className="small">{t('studio.plugins.transfer_from', { sender: req.sender_name })}</span>
                             </div>
@@ -437,7 +436,7 @@ const PluginsPage = () => {
                             {filteredPlugins.map((p: any) => {
                                 const pluginType = (p.pluginType || 'free').toLowerCase();
                                 const isPaid = pluginType === 'paid' || (p.priceCents && p.priceCents > 0);
-                                const priceFormatted = isPaid ? `€${((p.priceCents || 0) / 100).toFixed(2)}` : t('studio.plugins.filter_free');
+                                const priceFormatted = isPaid ? priceFormat.format((p.priceCents || 0) / 100) : t('studio.plugins.filter_free');
                                 const initial = (p.name || '?').charAt(0).toUpperCase();
                                 const isPublished = p.status === 'published';
                                 const isUnderReview = p.status === 'under_review';
@@ -477,7 +476,7 @@ const PluginsPage = () => {
                                                     </button>
                                                     <div className="row st-plugins-tags">
                                                         <span className="tag mono st-case">{p.version ? `v${p.version}` : `ID: ${p.id}`}</span>
-                                                        {p.category && <span className="tag tag-fg">{p.category}</span>}
+                                                        {p.category && <span className="tag tag-fg">{categoryLabel(p.category)}</span>}
                                                         {p.isEarlyAccess && <span className="tag tag-warning">{t('studio.plugins.filter_early_access')}</span>}
                                                     </div>
                                                     <div className="row st-plugins-quick">
@@ -517,12 +516,12 @@ const PluginsPage = () => {
                                             </div>
                                         </td>
 
-                                        <td className="end num" data-label={t('developer.dashboard.total_downloads')}>{p.downloads.toLocaleString()}</td>
+                                        <td className="end num" data-label={t('developer.dashboard.total_downloads')}>{p.downloads.toLocaleString(i18n.language)}</td>
 
                                         {hasPaidPlugins && (
                                             <td className={`end num ${p.earnings > 0 ? 'st-pos' : 'muted'}`} data-label={t('developer.dashboard.total_revenue')}>
                                                 {isPaid || p.earnings > 0 ? (
-                                                    p.earnings > 0 ? `+€${p.earnings.toFixed(2)}` : '€0.00'
+                                                    p.earnings > 0 ? `+${priceFormat.format(p.earnings)}` : priceFormat.format(0)
                                                 ) : (
                                                     '—'
                                                 )}
@@ -619,7 +618,7 @@ const PluginsPage = () => {
                                 <div className="field">
                                     <span className="field-label" id="newPluginCategory">{t('studio.plugins.category_label')}</span>
                                     <Select
-                                        options={PLUGIN_CATEGORIES}
+                                        options={categoryOptions()}
                                         value={newPluginCategory}
                                         onChange={setNewPluginCategory}
                                         aria-labelledby="newPluginCategory"

@@ -1,3 +1,4 @@
+import SEO from '../../components/SEO';
 import { useTranslation } from 'react-i18next';
 import LegalDoc from './LegalDoc';
 
@@ -20,6 +21,7 @@ const GuidelinesPage = () => {
             toc={toc}
             footer={<p>{t('guidelines.page.footer', 'We hope these guidelines help you build better plugins and a better PumpkinMarket. We’re excited to see what you create!')}</p>}
         >
+            <SEO title={t('nav.guidelines')} description={t('guidelines.page.lede')} />
             <section className="lg-intro">
                 <p>
                     {t('guidelines.page.intro', 'Plugins are a great way to extend the functionality of PumpkinMC servers. Our goal is to provide a safe experience for users and a great opportunity for every developer to succeed. We’ve developed these Review Guidelines to help you through the development process.')}

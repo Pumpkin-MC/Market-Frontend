@@ -1,3 +1,5 @@
+import SEO from '../../components/SEO';
+import { Trans, useTranslation } from 'react-i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/auth';
@@ -12,6 +14,7 @@ import { Check, AlertCircle } from 'lucide-react';
 import '../../styles/account.css';
 
 const VerifyEmailPage: React.FC = () => {
+    const { t } = useTranslation();
     const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
     const [error, setError] = useState<string | null>(null);
     const [searchParams] = useSearchParams();
@@ -33,7 +36,7 @@ const VerifyEmailPage: React.FC = () => {
     useEffect(() => {
         if (!token) {
             setStatus('error');
-            setError('No verification token found.');
+            setError(null);
             return;
         }
 
@@ -63,7 +66,7 @@ const VerifyEmailPage: React.FC = () => {
                     return;
                 }
                 setStatus('error');
-                setError(err.response?.data?.error || 'Verification failed. The link may be invalid or expired.');
+                setError(err.response?.data?.error || null);
             }
         };
 
@@ -72,12 +75,13 @@ const VerifyEmailPage: React.FC = () => {
 
     return (
         <div className="ac-auth">
+            <SEO title={t('sharedUi.verify_email')} />
             {status === 'verifying' && (
                 <div className="panel panel-fg ac-card" role="status">
                     <div className="ac-card-head">
                         <span className="loading" />
-                        <h1 className="h1">Verifying your email address...</h1>
-                        <p className="small">Please wait while we confirm your credentials.</p>
+                        <h1 className="h1">{t('accountUi.verifying_email')}</h1>
+                        <p className="small">{t('accountUi.checking_credentials')}</p>
                     </div>
                 </div>
             )}
@@ -86,12 +90,12 @@ const VerifyEmailPage: React.FC = () => {
                 <div className="ac-wide stack">
                     <div className="notice notice-success ac-alert" role="status">
                         <span className="mark-box mark-box-success"><Check /></span>
-                        <p className="notice-text"><strong>Email verified successfully! Welcome to PumpkinMC.</strong></p>
+                        <p className="notice-text"><strong>{t('accountUi.verified_email')}</strong></p>
                     </div>
 
                     <SecuritySetupCards
-                        title="Protect Your Account (Recommended)"
-                        description="Add an extra layer of security before you get started. Choose passkeys (biometrics) or an authenticator app. You can also do this later."
+                        title={t('accountUi.recommended_security')}
+                        description={t('accountUi.recommended_security_desc')}
                         canSkip={true}
                         onSkip={() => {
                             void completePostAuthNavigation(
@@ -115,14 +119,14 @@ const VerifyEmailPage: React.FC = () => {
                 <div className="panel panel-fg ac-card">
                     <div className="ac-card-head">
                         <span className="ac-badge ac-badge-danger"><AlertCircle /></span>
-                        <h1 className="h1">Verification <span className="mark ac-mark-danger">Failed</span></h1>
-                        <p className="small">{error}</p>
+                        <h1 className="h1"><Trans i18nKey="accountUi.verify_failed" components={{ accent: <span className="mark ac-mark-danger" /> }} /></h1>
+                        <p className="small">{error || (token ? t('accountUi.verification_error') : t('accountUi.missing_token'))}</p>
                     </div>
                     <button
                         className="button button-primary button-block"
                         onClick={() => navigate('/register')}
                     >
-                        Return to Registration
+                        {t('accountUi.back_to_registration')}
                     </button>
                 </div>
             )}

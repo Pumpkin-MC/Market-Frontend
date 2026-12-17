@@ -19,7 +19,7 @@ interface Coupon {
 type Props = { plugin: PluginData };
 
 const Coupons = ({ plugin }: Props) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [coupons, setCoupons] = useState<Coupon[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -64,7 +64,7 @@ const Coupons = ({ plugin }: Props) => {
             setMaxRedemptions('');
             setExpiresAt('');
         } catch (err: any) {
-            alert(err.response?.data || 'Failed to create coupon.');
+            alert(err.response?.data || t('studioUi.create_coupon_failed'));
         } finally {
             setSubmitting(false);
         }
@@ -77,7 +77,7 @@ const Coupons = ({ plugin }: Props) => {
             await api.delete(`/plugins/${plugin.id}/coupons/${couponId}`);
             setCoupons(prev => prev.filter(c => c.id !== couponId));
         } catch (err) {
-            alert('Failed to delete coupon.');
+            alert(t('studioUi.delete_coupon_failed'));
         }
     };
 
@@ -206,7 +206,7 @@ const Coupons = ({ plugin }: Props) => {
                                             </span>
                                             {c.expires_at && (
                                                 <span className={`row st-tight${isExpired ? ' st-neg' : ''}`}>
-                                                    <Clock size={12} /> {t('studio.coupons.expires_on', { date: new Date(c.expires_at).toLocaleDateString() })}
+                                                    <Clock size={12} /> {t('studio.coupons.expires_on', { date: new Date(c.expires_at).toLocaleDateString(i18n.language) })}
                                                 </span>
                                             )}
                                         </span>

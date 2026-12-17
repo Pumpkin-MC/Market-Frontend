@@ -1,5 +1,6 @@
 import i18n, { type BackendModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { loadTranslationCatalog } from './translationCatalog';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
 const SUPPORTED_LANGUAGES = [
@@ -21,7 +22,7 @@ const SUPPORTED_LANGUAGES = [
 type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 const localeLoaders: Record<SupportedLanguage, () => Promise<{ default: Record<string, unknown> }>> = {
-  en: () => import('../locales/en.json'),
+  en: () => import('./englishCatalog'),
   de: () => import('../locales/de.json'),
   fr: () => import('../locales/fr.json'),
   es: () => import('../locales/es.json'),
@@ -36,6 +37,19 @@ const localeLoaders: Record<SupportedLanguage, () => Promise<{ default: Record<s
   nl: () => import('../locales/nl.json'),
 };
 
+const ui = import.meta.glob<Record<string, unknown>>(
+  ['../locales/ui/*.json', '!../locales/ui/en.json'],
+  { import: 'default' },
+);
+const legal = import.meta.glob<Record<string, unknown>>('../locales/legal/*.json', { import: 'default' });
+
+async function loadLocale(language: string, namespace: string, loader: typeof localeLoaders.en) {
+  if (namespace === 'legal') {
+    return legal[`../locales/legal/${language}.json`]?.() ?? {};
+  }
+  return loadTranslationCatalog(language, loader, ui[`../locales/ui/${language}.json`]);
+}
+
 const lazyLocaleBackend: BackendModule = {
   type: 'backend',
   init() {
@@ -44,8 +58,8 @@ const lazyLocaleBackend: BackendModule = {
   read(language, _namespace, callback) {
     const baseLang = language.split('-')[0].toLowerCase() as SupportedLanguage;
     const loader = localeLoaders[baseLang] ?? localeLoaders.en;
-    loader()
-      .then((mod) => callback(null, mod.default))
+    loadLocale(baseLang, _namespace, loader)
+      .then(data => callback(null, data))
       .catch((err) => callback(err as Error, null));
   },
 };
