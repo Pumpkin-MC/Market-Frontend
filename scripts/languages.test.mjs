@@ -41,3 +41,17 @@ test('listings and commands prefer the requested region, then related Chinese te
   expect(pluginDescription('Plain text', 'zh-TW')).toBe('Plain text');
   expect(getLocalizedText({}, 'zh')).toBe('');
 });
+
+test('English listings and commands prefer the default region regardless of key order', () => {
+  const translations = { 'en-GB': 'British', 'en-US': 'American' };
+  for (const entries of [translations, { 'en-US': 'American', 'en-GB': 'British' }]) {
+    expect(pluginDescription(entries, 'en')).toBe('American');
+    expect(pluginDescription(entries, 'en-GB')).toBe('British');
+    expect(pluginDescription({ ...entries, en: 'Generic' }, 'en')).toBe('Generic');
+    expect(pluginDescription(entries, 'zh-HK')).toBe('American');
+  }
+  const other = { 'fr-FR': 'France', 'fr-CA': 'Canada' };
+  const reversed = { 'fr-CA': 'Canada', 'fr-FR': 'France' };
+  expect(getLocalizedText(other, 'fr')).toBe(getLocalizedText(reversed, 'fr'));
+  expect(getLocalizedText(other, 'zh')).toBe(getLocalizedText(reversed, 'zh'));
+});

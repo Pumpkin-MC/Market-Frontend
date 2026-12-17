@@ -35,7 +35,8 @@ export function turnstileLanguage(language: string): string {
   return language === 'zh-HK' ? 'zh-TW' : language;
 }
 
-const chineseFallbacks: Record<string, string[]> = {
+const regionalFallbacks: Record<string, string[]> = {
+  en: ['en-us', 'en-gb'],
   zh: ['zh-cn', 'zh-hans', 'zh-hans-cn', 'zh-sg', 'zh-tw', 'zh-hk', 'zh-hant'],
   'zh-TW': ['zh-hant-tw', 'zh-hant', 'zh-hk', 'zh-hant-hk', 'zh', 'zh-cn', 'zh-hans'],
   'zh-HK': ['zh-hant-hk', 'zh-hant', 'zh-tw', 'zh-hant-tw', 'zh', 'zh-cn', 'zh-hans'],
@@ -50,14 +51,15 @@ export function getLocalizedText(values: Record<string, string>, language: strin
   }
 
   const locale = resolveLanguage(language);
-  const candidates = [normalize(language), normalize(locale), ...(chineseFallbacks[locale] ?? [])];
+  const candidates = [normalize(language), normalize(locale), ...(regionalFallbacks[locale] ?? [])];
   for (const code of candidates) {
     const value = texts.get(code);
     if (value) return value;
   }
+  // Regional and last-resort fallbacks must not depend on JSON property order.
+  const codes = [...texts.keys()].sort();
   const base = locale.split('-')[0];
-  for (const [code, value] of texts) {
-    if (code.startsWith(`${base}-`)) return value;
-  }
-  return texts.get('en-us') ?? texts.get('en') ?? texts.get('en-gb') ?? texts.values().next().value ?? '';
+  const related = codes.find(code => code.startsWith(`${base}-`));
+  if (related) return texts.get(related)!;
+  return texts.get('en-us') ?? texts.get('en') ?? texts.get('en-gb') ?? texts.get(codes[0]) ?? '';
 }

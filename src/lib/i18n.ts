@@ -38,7 +38,7 @@ const lazyLocaleBackend: BackendModule = {
 };
 
 i18n.on('languageChanged', language => {
-  document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
+  if (typeof document !== 'undefined') document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
 });
 
 export const i18nReady = i18n

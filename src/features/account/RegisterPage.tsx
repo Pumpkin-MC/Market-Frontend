@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
 import { resolveLanguage, turnstileLanguage } from '../../lib/languages';
+import { getTurnstileToken } from '../../lib/turnstile';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
 import {
@@ -40,7 +41,6 @@ function getStrength(pw: string): { score: number; label: string; color: string 
 const RegisterPage = () => {
   const { t, i18n } = useTranslation();
   const [form, setForm] = useState({ username: '', email: '', password: '', website: '' });
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<any>(null);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -104,19 +104,7 @@ const RegisterPage = () => {
     setIsSubmitting(true);
     setError('');
 
-    let currentToken = captchaToken;
-    if (!currentToken && turnstileRef.current) {
-      try {
-        currentToken = await turnstileRef.current.getResponsePromise(2000);
-      } catch (err) {
-        try {
-          turnstileRef.current.reset();
-          currentToken = await turnstileRef.current.getResponsePromise(4000);
-        } catch (resetErr) {
-          console.error('Turnstile verification failed:', resetErr);
-        }
-      }
-    }
+    const currentToken = await getTurnstileToken(turnstileRef);
 
     if (!currentToken) {
       setError('Please complete the security check.');
@@ -262,9 +250,6 @@ const RegisterPage = () => {
             <Turnstile
               ref={turnstileRef}
               siteKey="0x4AAAAAAClcSibyhKfR0H6o"
-              onSuccess={(token) => setCaptchaToken(token)}
-              onExpire={() => setCaptchaToken(null)}
-              onError={() => setCaptchaToken(null)}
               options={{
                 theme: 'dark',
                 appearance: 'interaction-only',

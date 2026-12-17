@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, Check } from 'lucide-react';
 import { turnstileLanguage } from '../../lib/languages';
+import { getTurnstileToken } from '../../lib/turnstile';
 import api from '../../lib/api';
 import '../../styles/account.css';
 
@@ -15,7 +16,6 @@ const ForgotPasswordPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailValid, setEmailValid] = useState<boolean | null>(null);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<any>(null);
 
   const validateEmail = (email: string) =>
@@ -50,19 +50,7 @@ const ForgotPasswordPage = () => {
     setError('');
     setMessage('');
 
-    let currentToken = captchaToken;
-    if (!currentToken && turnstileRef.current) {
-      try {
-        currentToken = await turnstileRef.current.getResponsePromise(2000);
-      } catch (err) {
-        try {
-          turnstileRef.current.reset();
-          currentToken = await turnstileRef.current.getResponsePromise(4000);
-        } catch (resetErr) {
-          console.error('Turnstile verification failed:', resetErr);
-        }
-      }
-    }
+    const currentToken = await getTurnstileToken(turnstileRef);
 
     if (!currentToken) {
       setError('Please complete the security check.');
@@ -78,7 +66,6 @@ const ForgotPasswordPage = () => {
       if (turnstileRef.current) {
         try {
           turnstileRef.current.reset();
-          setCaptchaToken(null);
         } catch (_) {}
       }
     } finally {
@@ -139,9 +126,6 @@ const ForgotPasswordPage = () => {
             <Turnstile
               ref={turnstileRef}
               siteKey="0x4AAAAAAClcSibyhKfR0H6o"
-              onSuccess={(token) => setCaptchaToken(token)}
-              onExpire={() => setCaptchaToken(null)}
-              onError={() => setCaptchaToken(null)}
               options={{
                 theme: 'dark',
                 appearance: 'interaction-only',
