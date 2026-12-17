@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import api from '../../lib/api';
 import { getPluginUrl } from '../../lib/url';
+import { updatePluginSearch } from './pluginSearch';
 import '../../styles/store.css';
 
 export interface SearchSuggestionPlugin {
@@ -262,22 +263,25 @@ export const NavSearch: React.FC<NavSearchProps> = ({
     return items;
   }, [query, recentSearches, suggestions]);
 
+  const navigateToSearch = useCallback((q: string) => {
+    const current = new URLSearchParams(location.pathname === '/search' ? location.search : '');
+    navigate({ pathname: '/search', search: updatePluginSearch(current, { q }).toString() });
+  }, [location.pathname, location.search, navigate]);
+
   const executeSearch = useCallback(
     (searchTerm: string) => {
       const clean = searchTerm.trim();
       if (clean) {
         saveRecentSearch(clean);
         refreshRecentSearches();
-        navigate(`/search?q=${encodeURIComponent(clean)}`);
-      } else {
-        navigate('/search');
       }
+      navigateToSearch(clean);
       setIsOpen(false);
       setSelectedIndex(-1);
       inputRef.current?.blur();
       onNavigate?.();
     },
-    [navigate, onNavigate, refreshRecentSearches]
+    [navigateToSearch, onNavigate, refreshRecentSearches]
   );
 
   const handleSelectItem = useCallback(
@@ -342,7 +346,7 @@ export const NavSearch: React.FC<NavSearchProps> = ({
     setSelectedIndex(-1);
     inputRef.current?.focus();
     if (location.pathname === '/search') {
-      navigate('/search');
+      navigateToSearch('');
     }
   };
 
