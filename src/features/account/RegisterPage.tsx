@@ -5,6 +5,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
+import { resolveLanguage, turnstileLanguage } from '../../lib/languages';
+import { getTurnstileToken } from '../../lib/turnstile';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
 import {
@@ -41,7 +43,6 @@ const RegisterPage = () => {
   }
 
   const [form, setForm] = useState({ username: '', email: '', password: '', website: '' });
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileRef = useRef<any>(null);
   const [error, setError] = useState<FormError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -105,19 +106,7 @@ const RegisterPage = () => {
     setIsSubmitting(true);
     setError(null);
 
-    let currentToken = captchaToken;
-    if (!currentToken && turnstileRef.current) {
-      try {
-        currentToken = await turnstileRef.current.getResponsePromise(2000);
-      } catch (err) {
-        try {
-          turnstileRef.current.reset();
-          currentToken = await turnstileRef.current.getResponsePromise(4000);
-        } catch (resetErr) {
-          console.error('Turnstile verification failed:', resetErr);
-        }
-      }
-    }
+    const currentToken = await getTurnstileToken(turnstileRef);
 
     if (!currentToken) {
       setError({ key: 'accountUi.captcha_required' });
@@ -126,7 +115,7 @@ const RegisterPage = () => {
     }
 
     try {
-      const language = i18n.language ? i18n.language.split('-')[0] : 'en';
+      const language = resolveLanguage(i18n.language);
       await api.post('/auth/register', {
         ...form,
         captchaToken: currentToken,
@@ -264,10 +253,11 @@ const RegisterPage = () => {
             <Turnstile
               ref={turnstileRef}
               siteKey="0x4AAAAAAClcSibyhKfR0H6o"
-              onSuccess={(token) => setCaptchaToken(token)}
-              onExpire={() => setCaptchaToken(null)}
-              onError={() => setCaptchaToken(null)}
-              options={{ theme: 'dark', appearance: 'interaction-only' } as any}
+              options={{
+                theme: 'dark',
+                appearance: 'interaction-only',
+                language: turnstileLanguage(i18n.language),
+              }}
             />
           </div>
 

@@ -2,24 +2,9 @@ import i18n, { type BackendModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { loadTranslationCatalog } from './translationCatalog';
 import LanguageDetector from 'i18next-browser-languagedetector';
+import { LANGUAGE_OPTIONS, resolveLanguage } from './languages';
 
-const SUPPORTED_LANGUAGES = [
-  'en',
-  'de',
-  'fr',
-  'es',
-  'ru',
-  'zh',
-  'pt',
-  'pl',
-  'tr',
-  'ja',
-  'ko',
-  'it',
-  'nl',
-] as const;
-
-type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+type SupportedLanguage = (typeof LANGUAGE_OPTIONS)[number]['value'];
 
 const localeLoaders: Record<SupportedLanguage, () => Promise<{ default: Record<string, unknown> }>> = {
   en: () => import('./englishCatalog'),
@@ -28,6 +13,8 @@ const localeLoaders: Record<SupportedLanguage, () => Promise<{ default: Record<s
   es: () => import('../locales/es.json'),
   ru: () => import('../locales/ru.json'),
   zh: () => import('../locales/zh.json'),
+  'zh-TW': () => import('../locales/zh-TW.json'),
+  'zh-HK': () => import('../locales/zh-HK.json'),
   pt: () => import('../locales/pt.json'),
   pl: () => import('../locales/pl.json'),
   tr: () => import('../locales/tr.json'),
@@ -56,7 +43,7 @@ const lazyLocaleBackend: BackendModule = {
     // No runtime configuration required
   },
   read(language, _namespace, callback) {
-    const baseLang = language.split('-')[0].toLowerCase() as SupportedLanguage;
+    const baseLang = resolveLanguage(language) as SupportedLanguage;
     const loader = localeLoaders[baseLang] ?? localeLoaders.en;
     loadLocale(baseLang, _namespace, loader)
       .then(data => callback(null, data))
@@ -64,15 +51,18 @@ const lazyLocaleBackend: BackendModule = {
   },
 };
 
+i18n.on('languageChanged', language => {
+  if (typeof document !== 'undefined') document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
+});
+
 export const i18nReady = i18n
   .use(lazyLocaleBackend)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     fallbackLng: 'en',
-    supportedLngs: [...SUPPORTED_LANGUAGES],
-    nonExplicitSupportedLngs: true,
-    load: 'languageOnly',
+    supportedLngs: LANGUAGE_OPTIONS.map(({ value }) => value),
+    load: 'currentOnly',
     interpolation: {
       escapeValue: false, // React already escapes values
     },
@@ -83,6 +73,7 @@ export const i18nReady = i18n
       order: ['localStorage', 'navigator', 'htmlTag'],
       lookupLocalStorage: 'i18nextLng',
       caches: ['localStorage'],
+      convertDetectedLanguage: resolveLanguage,
     },
   });
 

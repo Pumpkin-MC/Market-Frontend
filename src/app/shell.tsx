@@ -5,6 +5,7 @@ import { LayoutDashboard, Menu, Plus, Server, Store, X } from 'lucide-react';
 import { Select } from '../components/Select';
 import { openCookiePreferencesModal } from '../lib/consent';
 import api from '../lib/api';
+import { LANGUAGE_OPTIONS, resolveLanguage } from '../lib/languages';
 import { getAccountsUrl, getMarketUrl, getServersUrl, useCrossSubdomainSso } from '../lib/domains';
 import { NavSearch } from '../features/store/NavSearch';
 import { useAuth } from './auth';
@@ -469,22 +470,6 @@ export const ServersLayout = () => {
   );
 };
 
-const LANGUAGES = [
-  { value: 'en', label: 'English' },
-  { value: 'de', label: 'Deutsch' },
-  { value: 'fr', label: 'Français' },
-  { value: 'es', label: 'Español' },
-  { value: 'it', label: 'Italiano' },
-  { value: 'nl', label: 'Nederlands' },
-  { value: 'pt', label: 'Português' },
-  { value: 'pl', label: 'Polski' },
-  { value: 'ru', label: 'Русский' },
-  { value: 'tr', label: 'Türkçe' },
-  { value: 'ja', label: '日本語' },
-  { value: 'ko', label: '한국어' },
-  { value: 'zh', label: '中文' },
-];
-
 const LanguageSelector = () => {
   const { t, i18n } = useTranslation();
   const { user, login } = useAuth();
@@ -503,11 +488,11 @@ const LanguageSelector = () => {
     }
   };
 
-  const currentLang = i18n.language ? i18n.language.split('-')[0] : 'en';
+  const currentLang = resolveLanguage(i18n.language);
 
   return (
     <Select
-      options={LANGUAGES}
+      options={LANGUAGE_OPTIONS}
       value={currentLang}
       onChange={handleLanguageChange}
       aria-label={t('sharedUi.languages')}

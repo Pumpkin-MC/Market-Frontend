@@ -9,6 +9,7 @@ import { useAuth } from '../../app/auth';
 import { getCountryOptions, regionName } from '../../lib/regions';
 import DeveloperOnboardingModal from '../studio/DeveloperOnboardingModal';
 import { IS_ACCOUNTS_SURFACE, getMarketUrl } from '../../lib/domains';
+import { LANGUAGE_OPTIONS, resolveLanguage } from '../../lib/languages';
 import { getPluginUrl } from '../../lib/url';
 import { openCookiePreferencesModal } from '../../lib/consent';
 import { startRegistration } from '@simplewebauthn/browser';
@@ -162,22 +163,6 @@ const PwInput: React.FC<PwInputProps> = ({ placeholder, value, onChange, show, o
   );
 };
 
-const LANGUAGE_OPTIONS = [
-  { value: 'en', label: 'English' },
-  { value: 'de', label: 'Deutsch (German)' },
-  { value: 'fr', label: 'Français (French)' },
-  { value: 'es', label: 'Español (Spanish)' },
-  { value: 'it', label: 'Italiano (Italian)' },
-  { value: 'nl', label: 'Nederlands (Dutch)' },
-  { value: 'pt', label: 'Português (Portuguese)' },
-  { value: 'pl', label: 'Polski (Polish)' },
-  { value: 'ru', label: 'Русский (Russian)' },
-  { value: 'tr', label: 'Türkçe (Turkish)' },
-  { value: 'ja', label: '日本語 (Japanese)' },
-  { value: 'ko', label: '한국어 (Korean)' },
-  { value: 'zh', label: '中文 (Chinese)' },
-];
-
 const EXPIRY_OPTIONS = [
   { value: '30', label: 'accountUi.days_30' },
   { value: '90', label: 'accountUi.days_90' },
@@ -247,7 +232,7 @@ const SettingsPage = () => {
         username: user.username || '',
         email: user.email || '',
         country: user.country || '',
-        language: user.preferred_language || prev.language || (i18n.language ? i18n.language.split('-')[0] : 'en'),
+        language: resolveLanguage(user.preferred_language || i18n.language),
       }));
       setIs2faEnabled(user.totp_enabled || false);
     }
@@ -871,11 +856,11 @@ const SettingsPage = () => {
         }
       }
 
-      if (formData.language && formData.language !== user?.preferred_language) {
+      if (formData.language && (!user?.preferred_language || formData.language !== resolveLanguage(user.preferred_language))) {
         try {
           const res = await api.post('/user/change-language', { newLanguage: formData.language });
           if (res.data.token) login(res.data.token);
-          i18n.changeLanguage(formData.language);
+          await i18n.changeLanguage(formData.language);
           updatedAny = true;
         } catch (err: any) {
           showToast(err.response?.data?.error || t('accountUi.language_failed'), 'error');
@@ -1256,7 +1241,7 @@ const SettingsPage = () => {
                     <Field label={t('accountUi.preferred_language')}>
                       <Select
                         options={LANGUAGE_OPTIONS}
-                        value={formData.language ? formData.language.split('-')[0] : 'en'}
+                        value={resolveLanguage(formData.language)}
                         onChange={v => setFormData({ ...formData, language: v })}
                       />
                     </Field>

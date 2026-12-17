@@ -2139,7 +2139,7 @@ textarea.input {
 }
 
 .language-select {
-  width: 170px;
+  width: min(100%, 190px);
 }
 
 .language-select .dropdown-trigger {
