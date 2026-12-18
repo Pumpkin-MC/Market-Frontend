@@ -9,7 +9,7 @@ import { useAuth } from '../../app/auth';
 import { getCountryOptions, regionName } from '../../lib/regions';
 import DeveloperOnboardingModal from '../studio/DeveloperOnboardingModal';
 import { IS_ACCOUNTS_SURFACE, getMarketUrl } from '../../lib/domains';
-import { LANGUAGE_OPTIONS, resolveLanguage } from '../../lib/languages';
+import { LANGUAGE_OPTIONS, languageTag, parseAccountLanguage, resolveLanguage } from '../../lib/languages';
 import { getPluginUrl } from '../../lib/url';
 import { openCookiePreferencesModal } from '../../lib/consent';
 import { startRegistration } from '@simplewebauthn/browser';
@@ -223,6 +223,8 @@ const SettingsPage = () => {
     marketingEmail: false,
   });
 
+  const savedLanguage = parseAccountLanguage(user?.preferred_language) ?? resolveLanguage(i18n.language);
+
   useEffect(() => { refreshUser?.(); }, []);
 
   useEffect(() => {
@@ -232,11 +234,11 @@ const SettingsPage = () => {
         username: user.username || '',
         email: user.email || '',
         country: user.country || '',
-        language: resolveLanguage(user.preferred_language || i18n.language),
+        language: savedLanguage,
       }));
       setIs2faEnabled(user.totp_enabled || false);
     }
-  }, [user, i18n.language]);
+  }, [user, savedLanguage]);
 
   const [isDevModalOpen, setIsDevModalOpen] = useState(false);
   const [devProfile, setDevProfile] = useState<any>(null);
@@ -856,11 +858,12 @@ const SettingsPage = () => {
         }
       }
 
-      if (formData.language && (!user?.preferred_language || formData.language !== resolveLanguage(user.preferred_language))) {
+      if (formData.language && formData.language !== savedLanguage) {
         try {
-          const res = await api.post('/user/change-language', { newLanguage: formData.language });
+          const newLanguage = resolveLanguage(formData.language);
+          const res = await api.post('/user/change-language', { newLanguage });
           if (res.data.token) login(res.data.token);
-          await i18n.changeLanguage(formData.language);
+          await i18n.changeLanguage(languageTag(newLanguage));
           updatedAny = true;
         } catch (err: any) {
           showToast(err.response?.data?.error || t('accountUi.language_failed'), 'error');

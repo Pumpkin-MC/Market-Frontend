@@ -66,6 +66,10 @@ function validateCatalog(folder) {
   const dir = path.join(localesDir, folder);
   const locales = {};
   for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+    if (!/^[a-z]{2}_[a-z]{2}\.json$/.test(file)) {
+      logError(`Expected a language_region filename for ${folder}${file}`);
+      continue;
+    }
     try {
       locales[path.basename(file, '.json')] = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8'));
     } catch (err) {
@@ -73,14 +77,14 @@ function validateCatalog(folder) {
     }
   }
 
-  if (!locales.en) {
-    logError(`Missing reference locale: ${folder}en.json`);
+  if (!locales.en_us) {
+    logError(`Missing reference locale: ${folder}en_us.json`);
     process.exit(1);
   }
 
-  const reference = flattenKeys(locales.en);
+  const reference = flattenKeys(locales.en_us);
   const keys = Object.keys(reference).filter(key => reference[key].type === 'string');
-  logSuccess(`Reference locale ${folder}en.json has ${keys.length} string keys.`);
+  logSuccess(`Reference locale ${folder}en_us.json has ${keys.length} string keys.`);
 
   for (const [lang, data] of Object.entries(locales)) {
     const flat = flattenKeys(data);
@@ -97,11 +101,11 @@ function validateCatalog(folder) {
     }
     for (const key of Object.keys(flat)) {
       if (flat[key].type === 'string' && reference[key]?.type !== 'string') {
-        logError(`[${file}] Extraneous translation key not in en.json: "${key}"`);
+        logError(`[${file}] Extraneous translation key not in en_us.json: "${key}"`);
       }
     }
   }
-  return locales.en;
+  return locales.en_us;
 }
 
 const base = validateCatalog('');
@@ -153,16 +157,16 @@ function scanDir(dir) {
             const pattern = new RegExp(regexSource);
             const matchingKeys = enLeafKeys.filter(k => pattern.test(k));
             if (matchingKeys.length === 0) {
-              logError(`${relPath}:${lineNum} - Dynamic translation key pattern "${key}" does not match any string key in en.json`);
+              logError(`${relPath}:${lineNum} - Dynamic translation key pattern "${key}" does not match any string key in en_us.json`);
             }
             continue;
           }
 
-          // Check if key exists in en.json
+          // Check if key exists in en_us.json
           const value = getNestedValue(en, key);
 
           if (value === undefined) {
-            logError(`${relPath}:${lineNum} - Translation key "${key}" does not exist in en.json`);
+            logError(`${relPath}:${lineNum} - Translation key "${key}" does not exist in en_us.json`);
           } else if (typeof value === 'object' && value !== null) {
             logError(
               `${relPath}:${lineNum} - Translation key "${key}" returned an object instead of string! Did you mean a nested key like "${key}.${Object.keys(value)[0]}"?`

@@ -2,11 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
-import { resolveLanguage } from '../lib/languages';
+import { languageTag, parseAccountLanguage } from '../lib/languages';
 
 const SESSION_CACHE_KEY = 'pmk_cached_user';
 const AUTH_SYNC_CHANNEL = 'pmk_auth_sync';
 const AUTH_SYNC_STORAGE_KEY = 'pmk_auth_sync_signal';
+
+function normalizeUserLanguage<T extends { preferred_language?: string }>(user: T) {
+  const code = parseAccountLanguage(user?.preferred_language);
+  return code && code !== user.preferred_language ? { ...user, preferred_language: code } : user;
+}
 
 // Helper to decode JWT payload safely
 const decodeToken = (token: string) => {
@@ -19,7 +24,7 @@ const decodeToken = (token: string) => {
         .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
         .join('')
     );
-    return JSON.parse(jsonPayload);
+    return normalizeUserLanguage(JSON.parse(jsonPayload));
   } catch (e) {
     console.error('Failed to decode token', e);
     return null;
@@ -32,7 +37,7 @@ const loadCachedUser = () => {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.exp === 'number' && parsed.exp * 1000 > Date.now()) {
-      return parsed;
+      return normalizeUserLanguage(parsed);
     }
     sessionStorage.removeItem(SESSION_CACHE_KEY);
   } catch {
@@ -83,10 +88,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   i18nRef.current = i18n;
 
   const applyPreferredLanguage = useCallback((preferredLanguage?: string | null) => {
-    if (!preferredLanguage) return;
-    const current = i18nRef.current.resolvedLanguage || i18nRef.current.language;
-    const target = resolveLanguage(preferredLanguage);
-    if (target && current !== target) {
+    const code = parseAccountLanguage(preferredLanguage);
+    if (!code) return;
+    const target = languageTag(code);
+    if (i18nRef.current.language !== target) {
       void i18nRef.current.changeLanguage(target);
     }
   }, []);
@@ -127,6 +132,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const cached = loadCachedUser();
         if (cached) {
           setUser(cached);
+          saveCachedUser(cached);
+          applyPreferredLanguage(cached.preferred_language);
         } else {
           setAuthError(true);
         }
@@ -136,7 +143,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.removeItem('token');
       setLoading(false);
     }
-  }, [applyTokenPayload]);
+  }, [applyTokenPayload, applyPreferredLanguage]);
 
   useEffect(() => {
     void initAuth();
