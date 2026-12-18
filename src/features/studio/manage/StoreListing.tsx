@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Check, CircleAlert, ImageIcon, Plus, Save, Search, X, ShieldCheck, Lock, Trash2 } from 'lucide-react';
 import { categoryOptions } from '../../../lib/categories';
+import { normalizeLocaleKey } from '../../../lib/languages';
+import { DEFAULT_LOCALE, listingLocaleKey, withDefaultDescription } from './listingLocales';
 import api from '../../../lib/api';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
@@ -33,13 +35,11 @@ const LOCALE_CODES = [
 
 function getLocaleName(names: Intl.DisplayNames, code: string) {
     try {
-        return names.of(code) ?? code;
+        return names.of(normalizeLocaleKey(code)) ?? code;
     } catch {
         return code;
     }
 }
-
-const DEFAULT_LOCALE = 'en-US';
 
 type PickerProps = {
     usedCodes: string[];
@@ -68,11 +68,13 @@ const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
         return LOCALE_CODES.map(code => ({ code, name: getLocaleName(names, code) }))
             .sort((a, b) => collator.compare(a.name, b.name));
     }, [i18n.language]);
-    const filtered = locales.filter(
-        l => !usedCodes.includes(l.code) &&
-             (l.name.toLowerCase().includes(search.toLowerCase()) ||
-              l.code.toLowerCase().includes(search.toLowerCase()))
-    );
+    const used = new Set(usedCodes.map(normalizeLocaleKey));
+    const query = search.trim().toLowerCase();
+    const codeQuery = normalizeLocaleKey(query);
+    const filtered = locales.filter(({ code, name }) => {
+        const key = normalizeLocaleKey(code);
+        return !used.has(key) && (name.toLowerCase().includes(query) || key.includes(codeQuery));
+    });
 
     return (
         <div ref={ref} className="st-listing-picker">
@@ -131,12 +133,10 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
             }
         }
 
-        if (!flat[DEFAULT_LOCALE]) {
-            flat[DEFAULT_LOCALE] = flat['en-GB'] ?? flat['en'] ?? '';
-        }
-        return flat;
+        return withDefaultDescription(flat);
     });
-    const [activeLocale, setActiveLocale] = useState(DEFAULT_LOCALE);
+    const defaultLocale = listingLocaleKey(descriptions, DEFAULT_LOCALE);
+    const [activeLocale, setActiveLocale] = useState(defaultLocale);
     const [category, setCategory] = useState(plugin.category || 'Utilities');
     const [sourceLink, setSourceLink] = useState(plugin.source_link || '');
     const [youtubeVideoUrl, setYoutubeVideoUrl] = useState(plugin.youtube_video_url || '');
@@ -153,13 +153,13 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
     };
 
     const removeLanguage = (code: string) => {
-        if (code === DEFAULT_LOCALE) return;
+        if (code === defaultLocale) return;
         setDescriptions(prev => {
             const next = { ...prev };
             delete next[code];
             return next;
         });
-        if (activeLocale === code) setActiveLocale(DEFAULT_LOCALE);
+        if (activeLocale === code) setActiveLocale(defaultLocale);
     };
 
     const languageNames = React.useMemo(() => new Intl.DisplayNames(i18n.language, { type: 'language' }), [i18n.language]);
@@ -504,9 +504,9 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                 <span key={code} className="st-listing-lang" data-active={activeLocale === code || undefined}>
                                     <button type="button" onClick={() => setActiveLocale(code)}>
                                         {getLocaleName(languageNames, code)}
-                                        {code === DEFAULT_LOCALE && <span className="st-listing-default">{t('studio.listing.default_badge')}</span>}
+                                        {code === defaultLocale && <span className="st-listing-default">{t('studio.listing.default_badge')}</span>}
                                     </button>
-                                    {code !== DEFAULT_LOCALE && (
+                                    {code !== defaultLocale && (
                                         <button
                                             type="button"
                                             className="st-listing-lang-x"
@@ -552,7 +552,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                             </span>
                             <span className="field-hint">
                                 {t('studio.listing.editing_locale')} <span className="mono label-fg">{activeLocale}</span>
-                                {activeLocale === DEFAULT_LOCALE && ` · ${t('studio.listing.default_locale_hint')}`}
+                                {activeLocale === defaultLocale && ` · ${t('studio.listing.default_locale_hint')}`}
                             </span>
                         </div>
                     </div>
@@ -576,8 +576,10 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                 <p className="small">{t('studio.listing.no_commands')}</p>
                             </div>
                         ) : (
-                            commands.map((cmd, idx) => (
-                                <div key={idx} className="st-listing-cmd">
+                            commands.map((cmd, idx) => {
+                                const commandLocale = listingLocaleKey(cmd.descriptions, activeLocale);
+                                const defaultCommandLocale = listingLocaleKey(cmd.descriptions, defaultLocale);
+                                return <div key={idx} className="st-listing-cmd">
                                     <div className="st-listing-cmd-grid">
                                         <label className="field">
                                             <span className="field-label">{t('studio.listing.command_label')} <em>*</em></span>
@@ -633,16 +635,16 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                             <input
                                                 className="input"
                                                 placeholder={t('studio.listing.cmd_desc_placeholder', { lang: getLocaleName(languageNames, activeLocale) })}
-                                                value={cmd.descriptions[activeLocale] ?? ''}
-                                                onChange={e => updateCommandDescription(idx, activeLocale, e.target.value)}
+                                                value={cmd.descriptions[commandLocale] ?? ''}
+                                                onChange={e => updateCommandDescription(idx, commandLocale, e.target.value)}
                                             />
                                         </span>
-                                        {activeLocale !== DEFAULT_LOCALE && !cmd.descriptions[activeLocale] && (
-                                            <span className="field-hint">{t('studio.listing.falls_back_to')} <em>{cmd.descriptions[DEFAULT_LOCALE] || t('studio.listing.english_default')}</em></span>
+                                        {activeLocale !== defaultLocale && !cmd.descriptions[commandLocale] && (
+                                            <span className="field-hint">{t('studio.listing.falls_back_to')} <em>{cmd.descriptions[defaultCommandLocale] || t('studio.listing.english_default')}</em></span>
                                         )}
                                     </label>
-                                </div>
-                            ))
+                                </div>;
+                            })
                         )}
                     </div>
                 </section>

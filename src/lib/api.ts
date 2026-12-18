@@ -1,4 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
+import i18n from 'i18next';
 
 const API_URL = '/api';
 
@@ -19,10 +20,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const lang = localStorage.getItem('i18nextLng') || (typeof navigator !== 'undefined' ? navigator.language : 'en');
-  if (lang) {
-    config.headers['Accept-Language'] = lang;
-  }
+  if (i18n.language) config.headers['Accept-Language'] = i18n.language;
   return config;
 });
 

@@ -37,14 +37,18 @@ src/
   lib/              API client, i18n, consent, helpers
   styles/           system.css is the design system; one stylesheet per feature
   types/            shared types
-  locales/          translations with en.json as the reference in each directory
+  locales/          translations with en_us.json as the reference in each directory
 ```
 
-The language picker and account settings share the options in
-`src/lib/languages.ts`. Simplified Chinese keeps the existing `zh` preference
-and uses `zh-CN` for the document language. Traditional Chinese uses `zh-TW`
-or `zh-HK` throughout. Plugin descriptions and commands prefer the author's
-matching regional translation before falling back to other available versions.
+The language picker, account API, browser cache and translation filenames use
+the full codes in `src/lib/languages.ts` (e.g. `en_us`, `zh_cn`, `zh_tw` and
+`zh_hk`). Existing preferences such as `en`, `zh`, `zh-TW` and `zh-HK` still
+work. i18next, Intl, the document language and HTTP headers use the matching
+BCP 47 tags (e.g. `zh-TW`).
+
+Plugin descriptions and commands keep the author's original locale keys.
+They accept both separators and prefer a matching regional translation
+before falling back to other available versions.
 
 The design system lives in `src/styles/system.css`.
 

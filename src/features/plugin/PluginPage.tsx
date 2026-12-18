@@ -132,14 +132,13 @@ const PluginCommands = ({ commands }: { commands?: PluginCommand[] }) => {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const activeLang = i18n.language || 'en';
   const visibleCommands = expanded ? commands : commands.slice(0, 4);
 
   return (
     <div className="stack">
       <ul className="pd-cmds">
         {visibleCommands.map((cmd: any, index: number) => {
-          const desc = pluginDescription(cmd.description, activeLang);
+          const desc = pluginDescription(cmd.description, i18n.language);
           const cmdCopyKey = `cmd-${cmd.id || index}`;
           const permCopyKey = `perm-${cmd.id || index}`;
           const formattedName = cmd.name?.startsWith('/') ? cmd.name : `/${cmd.name}`;

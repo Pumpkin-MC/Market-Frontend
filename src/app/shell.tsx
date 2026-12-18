@@ -5,7 +5,7 @@ import { LayoutDashboard, Menu, Plus, Server, Store, X } from 'lucide-react';
 import { Select } from '../components/Select';
 import { openCookiePreferencesModal } from '../lib/consent';
 import api from '../lib/api';
-import { LANGUAGE_OPTIONS, resolveLanguage } from '../lib/languages';
+import { LANGUAGE_OPTIONS, languageTag, resolveLanguage } from '../lib/languages';
 import { getAccountsUrl, getMarketUrl, getServersUrl, useCrossSubdomainSso } from '../lib/domains';
 import { NavSearch } from '../features/store/NavSearch';
 import { useAuth } from './auth';
@@ -475,10 +475,11 @@ const LanguageSelector = () => {
   const { user, login } = useAuth();
 
   const handleLanguageChange = async (newLang: string) => {
-    i18n.changeLanguage(newLang);
+    const newLanguage = resolveLanguage(newLang);
+    await i18n.changeLanguage(languageTag(newLanguage));
     if (user) {
       try {
-        const res = await api.post('/user/change-language', { newLanguage: newLang });
+        const res = await api.post('/user/change-language', { newLanguage });
         if (res.data.token) {
           login(res.data.token);
         }
