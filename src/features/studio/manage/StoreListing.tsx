@@ -4,7 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { Check, CircleAlert, ImageIcon, Plus, Save, Search, X, ShieldCheck, Lock, Trash2 } from 'lucide-react';
 import { categoryOptions } from '../../../lib/categories';
 import { normalizeLocaleKey } from '../../../lib/languages';
-import { DEFAULT_LOCALE, listingLocaleKey, withDefaultDescription } from './listingLocales';
+import {
+    DEFAULT_LOCALE, descriptionDrafts, listingLocaleKey, serializeDescriptions,
+    withDefaultDescription, type DescriptionDrafts,
+} from './listingLocales';
 import api from '../../../lib/api';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
@@ -116,25 +119,9 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
     const [saveSuccess, setSaveSuccess] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
     const [name, setName] = useState(plugin.name);
-    const [descriptions, setDescriptions] = useState<Record<string, string>>(() => {
-        let parsed: Record<string, unknown> = {};
-        if (typeof plugin.translated_descriptions === 'object' && plugin.translated_descriptions !== null) {
-            parsed = plugin.translated_descriptions as Record<string, unknown>;
-        } else if (typeof plugin.translated_descriptions === 'string') {
-            try { parsed = JSON.parse(plugin.translated_descriptions || '{}'); } catch { /* ignore */ }
-        }
-
-        const flat: Record<string, string> = {};
-        for (const [k, v] of Object.entries(parsed)) {
-            if (typeof v === 'string') {
-                flat[k] = v;
-            } else if (v && typeof v === 'object' && 'description' in v) {
-                flat[k] = String((v as Record<string, unknown>).description ?? '');
-            }
-        }
-
-        return withDefaultDescription(flat);
-    });
+    const [descriptions, setDescriptions] = useState(() =>
+        withDefaultDescription(descriptionDrafts(plugin.translated_descriptions))
+    );
     const defaultLocale = listingLocaleKey(descriptions, DEFAULT_LOCALE);
     const [activeLocale, setActiveLocale] = useState(defaultLocale);
     const [category, setCategory] = useState(plugin.category || 'Utilities');
@@ -148,7 +135,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
     const usedCodes = Object.keys(descriptions);
 
     const addLanguage = (code: string) => {
-        setDescriptions(prev => ({ ...prev, [code]: '' }));
+        setDescriptions(prev => ({ ...prev, [code]: { text: '' } }));
         setActiveLocale(code);
     };
 
@@ -175,37 +162,16 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
         name: string;
         aliases: string;
         permission: string;
-        descriptions: Record<string, string>;
+        descriptions: DescriptionDrafts;
     }>>(() => {
         if (!plugin.commands || !Array.isArray(plugin.commands)) return [];
-        return plugin.commands.map(cmd => {
-            let descMap: Record<string, string> = {};
-            if (typeof cmd.description === 'string') {
-                try {
-                    const parsed = JSON.parse(cmd.description);
-                    if (parsed && typeof parsed === 'object') {
-                        for (const [k, v] of Object.entries(parsed)) {
-                            descMap[k] = String(v ?? '');
-                        }
-                    } else {
-                        descMap[DEFAULT_LOCALE] = cmd.description;
-                    }
-                } catch {
-                    descMap[DEFAULT_LOCALE] = cmd.description;
-                }
-            } else if (cmd.description && typeof cmd.description === 'object') {
-                for (const [k, v] of Object.entries(cmd.description)) {
-                    descMap[k] = String(v ?? '');
-                }
-            }
-            return {
-                id: cmd.id,
-                name: (cmd.name || '').replace(/^\/+/, ''),
-                aliases: Array.isArray(cmd.aliases) ? cmd.aliases.join(', ') : '',
-                permission: cmd.permission || '',
-                descriptions: descMap,
-            };
-        });
+        return plugin.commands.map(cmd => ({
+            id: cmd.id,
+            name: (cmd.name || '').replace(/^\/+/, ''),
+            aliases: Array.isArray(cmd.aliases) ? cmd.aliases.join(', ') : '',
+            permission: cmd.permission || '',
+            descriptions: descriptionDrafts(cmd.description),
+        }));
     });
 
     const addCommand = () => {
@@ -215,7 +181,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                 name: '',
                 aliases: '',
                 permission: '',
-                descriptions: { [activeLocale]: '' },
+                descriptions: { [activeLocale]: { text: '' } },
             },
         ]);
     };
@@ -236,7 +202,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                 ...next[index],
                 descriptions: {
                     ...next[index].descriptions,
-                    [locale]: value,
+                    [locale]: { ...next[index].descriptions[locale], text: value },
                 },
             };
             return next;
@@ -290,7 +256,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     name: c.name.trim().replace(/^\/+/, ''),
                     aliases: aliases && aliases.length > 0 ? aliases : undefined,
                     permission: c.permission.trim() || undefined,
-                    description: c.descriptions,
+                    description: serializeDescriptions(c.descriptions),
                     display_order: idx,
                 };
             });
@@ -301,7 +267,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
             sourceLink: sourceLink || undefined,
             youtubeVideoUrl: youtubeVideoUrl || undefined,
             keywords: keywords || undefined,
-            translatedDescriptions: descriptions,
+            translatedDescriptions: serializeDescriptions(descriptions),
             isEarlyAccess,
             commands: validCommands,
         };
@@ -544,8 +510,10 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                 <textarea
                                     className="input"
                                     rows={8}
-                                    value={descriptions[activeLocale] ?? ''}
-                                    onChange={e => setDescriptions(prev => ({ ...prev, [activeLocale]: e.target.value }))}
+                                    value={descriptions[activeLocale]?.text ?? ''}
+                                    onChange={e => setDescriptions(prev => ({
+                                        ...prev, [activeLocale]: { ...prev[activeLocale], text: e.target.value },
+                                    }))}
                                     placeholder={t('studio.listing.desc_placeholder', { lang: getLocaleName(languageNames, activeLocale) })}
                                     aria-label={t('studio.listing.cmd_desc_label', { lang: getLocaleName(languageNames, activeLocale) })}
                                 />
@@ -635,12 +603,12 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                             <input
                                                 className="input"
                                                 placeholder={t('studio.listing.cmd_desc_placeholder', { lang: getLocaleName(languageNames, activeLocale) })}
-                                                value={cmd.descriptions[commandLocale] ?? ''}
+                                                value={cmd.descriptions[commandLocale]?.text ?? ''}
                                                 onChange={e => updateCommandDescription(idx, commandLocale, e.target.value)}
                                             />
                                         </span>
-                                        {activeLocale !== defaultLocale && !cmd.descriptions[commandLocale] && (
-                                            <span className="field-hint">{t('studio.listing.falls_back_to')} <em>{cmd.descriptions[defaultCommandLocale] || t('studio.listing.english_default')}</em></span>
+                                        {activeLocale !== defaultLocale && !cmd.descriptions[commandLocale]?.text && (
+                                            <span className="field-hint">{t('studio.listing.falls_back_to')} <em>{cmd.descriptions[defaultCommandLocale]?.text || t('studio.listing.english_default')}</em></span>
                                         )}
                                     </label>
                                 </div>;
