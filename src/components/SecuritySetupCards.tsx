@@ -46,10 +46,9 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
     const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
     const [showRecoveryModal, setShowRecoveryModal] = useState(false);
 
-    const [customPasskeyName, setPasskeyName] = useState<string | null>(null);
-    const passkeyName = customPasskeyName ?? getDevicePasskeyName();
+    const [passkeyName, setPasskeyName] = useState(() => getDevicePasskeyName());
     const [passkeyLoading, setPasskeyLoading] = useState(false);
-    const [passkeyError, setPasskeyError] = useState<'passkey_cancelled' | 'passkey_unsupported' | null>(null);
+    const [passkeyError, setPasskeyError] = useState<string | null>(null);
     const [passkeySuccess, setPasskeySuccess] = useState(false);
 
     const [totpLoading, setTotpLoading] = useState(false);
@@ -57,7 +56,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
     const [totpSecret, setTotpSecret] = useState<string | null>(null);
     const [totpCode, setTotpCode] = useState('');
     const [totpVerifying, setTotpVerifying] = useState(false);
-    const [totpError, setTotpError] = useState<'otp_setup_failed' | 'enter_otp' | 'incorrect_otp' | null>(null);
+    const [totpError, setTotpError] = useState<string | null>(null);
     const [totpSuccess, setTotpSuccess] = useState(false);
     const [copiedSecret, setCopiedSecret] = useState(false);
 
@@ -79,8 +78,8 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
             const res = await api.post('/user/2fa/setup');
             setTotpUri(res.data.uri);
             setTotpSecret(res.data.secret);
-        } catch {
-            setTotpError('otp_setup_failed');
+        } catch (err: any) {
+            setTotpError(err.response?.data?.error || t('accountUi.otp_setup_failed'));
         } finally {
             setTotpLoading(false);
         }
@@ -97,7 +96,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
         e.preventDefault();
         const clean = totpCode.trim();
         if (clean.length !== 6) {
-            setTotpError('enter_otp');
+            setTotpError(t('accountUi.enter_otp'));
             return;
         }
 
@@ -119,8 +118,8 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                     onComplete?.();
                 }, 1200);
             }
-        } catch {
-            setTotpError('incorrect_otp');
+        } catch (err: any) {
+            setTotpError(err.response?.data?.error || t('accountUi.incorrect_otp'));
         } finally {
             setTotpVerifying(false);
         }
@@ -158,7 +157,15 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
             }
         } catch (err: any) {
             console.error('Passkey registration error:', err);
-            setPasskeyError(err.name === 'NotAllowedError' ? 'passkey_cancelled' : 'passkey_unsupported');
+            if (err.name === 'NotAllowedError') {
+                setPasskeyError(t('accountUi.passkey_cancelled'));
+            } else {
+                setPasskeyError(
+                    err.response?.data?.error ||
+                    err.message ||
+                    t('accountUi.passkey_unsupported')
+                );
+            }
         } finally {
             setPasskeyLoading(false);
         }
@@ -211,7 +218,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                             {passkeyError && (
                                 <div className="notice notice-danger ac-alert" role="alert">
                                     <span className="mark-box mark-box-danger"><AlertCircle /></span>
-                                    <p className="notice-text">{t(`accountUi.${passkeyError}`)}</p>
+                                    <p className="notice-text">{passkeyError}</p>
                                 </div>
                             )}
 
@@ -309,7 +316,7 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                                     {totpError && (
                                         <div className="notice notice-danger ac-alert" role="alert">
                                             <span className="mark-box mark-box-danger"><AlertCircle /></span>
-                                            <p className="notice-text">{t(`accountUi.${totpError}`)}</p>
+                                            <p className="notice-text">{totpError}</p>
                                         </div>
                                     )}
 

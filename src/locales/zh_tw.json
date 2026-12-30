@@ -52,166 +52,9 @@
       "pending_detail": "上傳外掛程式檔案後即可偵測權限。",
       "not_applicable": "不適用",
       "not_applicable_detail": "Wasm 核心模組不會宣告元件權限，系統會根據匯入項目判斷其存取能力。",
-      "unknown": "未知"
-    },
-    "security": {
-      "capabilities": "安全與功能",
-      "inspector": "WASM 功能與權限檢查",
-      "inspector_description": "系統在有執行步數上限的 WebAssembly 沙箱中，透過外掛程式匯出的 WIT 介面 <entrypoint/> 自動擷取資訊，並結合二進位檔案的檢查碼及伺服器指令權限節點，產生這份報告。",
-      "sandbox": "沙箱與記憶體",
-      "enforced": "強制啟用",
-      "sandbox_description": "外掛程式在隔離的 Wasmtime 線性記憶體沙箱中執行。除非外掛程式在 <permissions/> 中明確要求權限，否則預設無法存取主機資源。",
-      "signature": "Ed25519 簽章",
-      "network": "網路存取",
-      "filesystem": "檔案系統存取",
-      "system_commands": "系統與指令",
-      "binary_abi": "二進位格式與 ABI",
-      "verified": "已驗證",
-      "pending_build": "等待建置",
-      "signature_description": "下載時，PumpkinMarket 會使用 W3C wasm_signature（Ed25519）和 pumpkin.metadata 為檔案加上數位簽章。",
-      "signature_pending": "尚未上傳 WASM 二進位檔案。上傳後，系統會自動為檔案加上簽章。",
-      "requested": "已申請",
-      "no_network": "不使用網路",
-      "network_requested": "已在 PluginMetadata.permissions 中要求 network.* 或 http.outbound 權限。可透過 blocked_permissions 限制存取。",
-      "network_not_requested": "未申請 network.dns、network.tcp、network.udp 或 http.outbound 權限。",
-      "data_folder": "僅限資料目錄",
-      "isolated": "已隔離",
-      "filesystem_requested": "已要求 fs.read.data / fs.write.data 權限，只能存取 plugins/data/<name>/ 目錄內的檔案。",
-      "filesystem_not_requested": "未要求 fs.read.data 或 fs.write.data 權限，也未預先開啟任何主機目錄。",
-      "host_info": "主機環境與資訊",
-      "host_requested": "已在 PluginMetadata.permissions 中要求 sys.env 或 sys.info 權限，以取得主機資訊。",
-      "host_not_requested": "未要求讀取主機環境變數（sys.env）或系統遙測資訊（sys.info）的權限。",
-      "component": "元件（WIT）",
-      "core_wasm": "WASM 核心模組",
-      "commands_one": "{{count}} 條指令",
-      "commands": "{{count}} 條指令",
-      "registers_commands": "註冊了 {{commands}} 條遊戲內指令，涉及 {{permissions}} 個玩家權限節點。無法存取 sys.env。",
-      "wasm_module": "WebAssembly 模組",
-      "wasm_component": "WebAssembly 元件",
-      "targeting_api": "{{format}}，目標版本為 Pumpkin API v{{version}}。",
-      "binary_format": "{{format}}。",
-      "depends_on": "依賴 {{count}} 個外掛程式。",
-      "depends_on_one": "依賴 {{count}} 個外掛程式。",
-      "no_dependencies": "不依賴其他外掛程式。",
-      "block_permissions": "以下是這個外掛程式宣告的權限。伺服器管理員可在 <setting/> 中停用任何一項權限。",
-      "risk_high": "高風險",
-      "risk_medium": "中風險",
-      "risk_low": "低風險",
-      "copy_permission_id": "複製權限識別碼",
-      "dependencies": "相依套件",
-      "authors": "作者",
-      "command_permissions": "遊戲內指令權限節點（{{count}}）",
-      "grant_permissions": "在 Pumpkin 伺服器設定中授予下列權限節點，即可控制哪些玩家能使用這個外掛程式的斜線指令。",
-      "provenance": "WASM 二進位檔案來源與 WIT 介面",
-      "checksum": "二進位檔案的 SHA-256 檢查碼",
-      "copy_hash": "複製 SHA-256",
-      "imports": "匯入的主機介面（WIT / WASI）",
-      "exports": "外掛程式匯出的入口點",
-      "safety_summary": "WASM 安全與權限概覽",
-      "safety": "安全與權限",
-      "wasm_sandbox": "WASM 沙箱",
-      "isolated_memory": "隔離的線性記憶體",
-      "requests_network": "申請網路存取權限",
-      "no_outbound": "無法對外連線",
-      "scoped_storage": "僅使用指定範圍內的檔案儲存",
-      "no_raw_access": "無法直接存取檔案系統",
-      "dependency_count_one": "{{count}} 個相依套件",
-      "dependency_count": "{{count}} 個相依套件",
-      "inspect_capabilities": "查看功能與雜湊值"
-    },
-    "host_permissions": {
-      "network_dns": {
-        "label": "DNS 解析",
-        "description": "使用主機的 DNS 解析器將網域名稱轉換為 IP 位址。"
-      },
-      "network_tcp": {
-        "label": "完整 TCP 通訊端存取權",
-        "description": "連線至遠端 TCP 服務，並繫結本機連接埠以接聽傳入的 TCP 連線。"
-      },
-      "network_tcp_connect": {
-        "label": "TCP 輸出連線",
-        "description": "主動向遠端主機建立 TCP 連線。"
-      },
-      "network_tcp_bind": {
-        "label": "繫結 TCP 連接埠",
-        "description": "繫結主機上的連接埠，接聽傳入的 TCP 連線。"
-      },
-      "network_udp": {
-        "label": "完整 UDP 通訊端存取權",
-        "description": "傳送及接收 UDP 資料包，並繫結本機 UDP 通訊端。"
-      },
-      "network_udp_connect": {
-        "label": "已連線的 UDP 通訊端",
-        "description": "使用已連線的 UDP 通訊端，與指定的遠端端點收發資料包。"
-      },
-      "network_udp_bind": {
-        "label": "繫結 UDP 連接埠",
-        "description": "繫結本機 UDP 連接埠以接收傳入的資料包。"
-      },
-      "network_udp_outgoingdatagram": {
-        "label": "傳送 UDP 資料包",
-        "description": "使用未連線的 UDP 通訊端傳送資料包。僅有此權限無法接收回覆。"
-      },
-      "network_loopback": {
-        "label": "僅限本機回送位址",
-        "description": "將通訊端操作限制在本機回送位址 localhost（127.0.0.1 / ::1）。"
-      },
-      "network_outbound": {
-        "label": "TCP 和 UDP 輸出連線",
-        "description": "連線至外部 TCP 和 UDP 伺服器，無須繫結接聽用的連接埠。"
-      },
-      "http_outbound": {
-        "label": "HTTP 和 HTTPS 輸出要求",
-        "description": "透過 WASI HTTP 向遠端伺服器傳送 HTTP 和 HTTPS 要求。"
-      },
-      "fs_read_data": {
-        "label": "讀取外掛程式資料",
-        "description": "讀取外掛程式獨立資料目錄 plugins/data/<name>/ 中的檔案。"
-      },
-      "fs_write_data": {
-        "label": "讀寫外掛程式資料",
-        "description": "讀取、建立及修改外掛程式獨立資料目錄 plugins/data/<name>/ 中的檔案。"
-      },
-      "sys_env": {
-        "label": "主機的所有環境變數",
-        "description": "讀取伺服器處理程序的所有環境變數。"
-      },
-      "sys_info": {
-        "label": "主機系統資訊",
-        "description": "讀取主機的 CPU、記憶體和作業系統資訊。"
-      },
-      "sys_info_cpu": {
-        "label": "主機 CPU 資訊",
-        "description": "讀取主機的處理器型號與核心數。"
-      },
-      "sys_info_ram": {
-        "label": "主機記憶體資訊",
-        "description": "讀取主機的記憶體總量與可用記憶體容量。"
-      },
-      "sys_info_os": {
-        "label": "主機作業系統資訊",
-        "description": "讀取主機的作業系統名稱與核心版本。"
-      },
-      "server_shutdown": {
-        "label": "關閉伺服器",
-        "description": "此外掛程式要求關閉 Minecraft 伺服器的權限。"
-      },
-      "env_variable": {
-        "label": "環境變數（{{name}}）",
-        "description": "讀取伺服器處理程序中名為 {{name}} 的環境變數。"
-      },
-      "other_network": {
-        "label": "網路權限（{{id}}）",
-        "description": "存取主機的網路通訊協定堆疊。"
-      },
-      "other_filesystem": {
-        "label": "檔案系統權限（{{id}}）",
-        "description": "存取外掛程式在檔案系統中的儲存空間。"
-      },
-      "custom": {
-        "label": "自訂權限（{{id}}）",
-        "description": "此外掛程式在 PluginMetadata 中宣告了這項自訂執行階段權限。"
-      }
+      "unknown": "未知",
+      "shutdown": "關閉伺服器",
+      "shutdown_detail": "此外掛程式要求關閉 Minecraft 伺服器的權限。"
     },
     "buy_now": "立即購買",
     "pre_order": "立即預購",
@@ -529,14 +372,14 @@
       },
       "1_1_4": {
         "title": "騷擾行為",
-        "desc": "旨在協助人肉搜尋、跟蹤或針對伺服器玩家進行定向騷擾的功能。"
+        "desc": "旨在協助人肉搜尋（Doxxing）、跟蹤或針對伺服器玩家進行定向騷擾的功能。"
       },
       "1_2_1": {
-        "title": "惡意軟體",
+        "title": "惡意軟體（Malware）",
         "desc": "外掛程式不得包含任何惡意程式碼，包括病毒、後門、隱藏的「OP」命令或任何在服主不知情的情況下執行操作的程式碼。"
       },
       "1_2_2": {
-        "title": "網路釣魚",
+        "title": "網路釣魚（Phishing）",
         "desc": "外掛程式不得試圖從伺服器主機竊取使用者憑證、權杖（如 Discord 權杖）或任何敏感設定檔案。"
       },
       "1_2_3": {
@@ -548,7 +391,7 @@
         "desc": "如果您的外掛程式向外部伺服器傳送資料（例如用於統計分析或授權驗證），必須在描述中明確披露。"
       },
       "1_3_2": {
-        "title": "退出選項",
+        "title": "退出選項（Opt-out）",
         "desc": "所有遙測或外部資料上報功能都必須提供可停用的設定選項。"
       },
       "1_3_3": {
@@ -592,7 +435,7 @@
         "desc": "外掛程式不得透過市場以外購買的外部「金鑰」或「啟用碼」來解鎖功能。"
       },
       "3_2_1": {
-        "title": "虛假宣傳",
+        "title": "虛假宣傳（Bait and Switch）",
         "desc": "外掛程式不得在通過審核後更改其主要用途，或將核心功能隱藏在未事先說明的付費牆之後。"
       },
       "3_2_2": {
@@ -600,15 +443,15 @@
         "desc": "被發現刷好評或操縱評分的開發者將被永久封禁。"
       },
       "3_2_3": {
-        "title": "欺詐行為",
-        "desc": "任何被認定為欺詐或「空殼軟體」的外掛程式將導致立即永久封禁，並可能向所有受影響使用者退款。"
+        "title": "欺詐行為（Scamming）",
+        "desc": "任何被認定為欺詐或「空殼軟體（Vaporware）」的外掛程式將導致立即永久封禁，並可能向所有受影響使用者退款。"
       },
       "4_1_1": {
         "title": "原創性",
         "desc": "功能少於現有成熟外掛程式的簡單克隆或模板級重複作品將被拒絕。"
       },
       "4_1_2": {
-        "title": "垃圾刷屏",
+        "title": "垃圾刷屏（Spam）",
         "desc": "請勿上傳多個高度雷同的外掛程式或批次生成的 AI 作品。請將功能整合到一個高質量、可設定的外掛程式中。"
       },
       "4_2_1": {
@@ -646,7 +489,7 @@
       "before_submit_4": "確認您的外掛程式遵循所有安全最佳實踐。",
       "safety_lead": "當使用者從 PumpkinMarket 下載外掛程式時，他們需要確信該外掛程式是安全的。您的外掛程式不得包含自我複製程式碼、後門或任何可能損害伺服器及其資料的功能。",
       "group_1_1_lead": "外掛程式不得包含冒犯性、缺乏敏感性、令人不安、蓄意令人反感或格調極低的內容。此類內容的示例包括：",
-      "group_1_2_lead": "PumpkinMarket 致力於在平台層面防止「惡意破壞」和惡意利用行為。",
+      "group_1_2_lead": "PumpkinMarket 致力於在平台層面防止「惡意破壞（Griefing）」和惡意利用行為。",
       "group_1_3_lead": "資料隱私權是一項基本權利。外掛程式在資料收集方面必須保持透明。",
       "performance_lead": "使用者期望外掛程式可靠且高效。未最佳化的外掛程式可能導致伺服器當機或產生嚴重卡頓，從而帶來糟糕的使用者體驗。",
       "group_2_1_lead": "PumpkinMarket 將拒絕尚未完成的外掛程式。我們不接受「佔位符」外掛程式或無法正常工作的版本。",
@@ -666,7 +509,6 @@
     "rescan_wasm_tooltip": "透過沙箱化的 WIT get-metadata 提取器重新執行所有現有外掛程式的 .wasm 二進位檔案",
     "refresh_console": "重新整理控制台",
     "rescan_notice": "已重新掃描 {{scanned}} 個外掛程式檔案，更新了 {{updated}} 份偵測報告。",
-    "rescan_failed": "無法重新掃描外掛程式的 WASM 中繼資料",
     "loading": "正在載入管理控制台…",
     "mfa_warning": "工作人員帳號需要啟用雙重身分驗證 (2FA) 或通行金鑰 才能存取審核與管理介面。",
     "enable_mfa": "啟用 2FA / 通行金鑰",

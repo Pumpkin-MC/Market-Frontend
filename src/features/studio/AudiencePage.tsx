@@ -147,10 +147,7 @@ const AudiencePage = () => {
                   <tbody>
                     {mapData.slice(0, 10).map((row, idx) => (
                       <tr key={idx}>
-                        <td>
-                          <strong>{regionName(row, i18n.language)}</strong>{' '}
-                          {/^[a-z]{2}$/i.test(row.country) && <span className="muted mono">({row.country})</span>}
-                        </td>
+                        <td><strong>{regionName(row, i18n.language)}</strong> <span className="muted mono">({row.country})</span></td>
                         <td className="end"><strong className="pumpkin">{formatAudienceCount(row.servers, i18n.language)}</strong></td>
                         <td className="end">{formatAudienceCount(row.players, i18n.language)}</td>
                         <td className="end muted">{formatAudienceCount(row.visitors, i18n.language)}</td>

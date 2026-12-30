@@ -14,7 +14,7 @@ const SsoCallbackPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const exchangedRef = useRef(false);
-  const [error, setError] = useState<'missing_sso_code' | 'sso_incomplete' | 'sso_link_expired' | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const rawNext = searchParams.get('next') || '/';
   const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
@@ -25,7 +25,7 @@ const SsoCallbackPage = () => {
 
     const code = searchParams.get('code');
     if (!code) {
-      setError('missing_sso_code');
+      setError(t('accountUi.missing_sso_code'));
       return;
     }
 
@@ -36,15 +36,18 @@ const SsoCallbackPage = () => {
           login(res.data.token);
           navigate(safeNext, { replace: true });
         } else {
-          setError('sso_incomplete');
+          setError(t('accountUi.sso_incomplete'));
         }
-      } catch {
-        setError('sso_link_expired');
+      } catch (err: any) {
+        setError(
+          err.response?.data?.error ||
+            t('accountUi.sso_link_expired')
+        );
       }
     };
 
     exchange();
-  }, [login, navigate, safeNext, searchParams]);
+  }, [login, navigate, safeNext, searchParams, t]);
 
   if (error) {
     return (
@@ -58,7 +61,7 @@ const SsoCallbackPage = () => {
             <h1 className="h1">
               <Trans i18nKey="accountUi.login_expired" components={{ accent: <span className="mark ac-mark-danger" /> }} />
             </h1>
-            <p className="small">{t(`accountUi.${error}`)}</p>
+            <p className="small">{error}</p>
           </div>
           <a
             href={getSsoAuthorizeUrl(safeNext)}

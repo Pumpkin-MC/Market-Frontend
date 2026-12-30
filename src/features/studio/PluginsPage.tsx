@@ -7,7 +7,6 @@ import { Settings, Plus, ExternalLink, Search, BarChart2, Package, CheckCircle, 
 import { categoryLabel, categoryOptions } from '../../lib/categories';
 import { createPluginMatcher } from '../../lib/pluginListSearch';
 import api from '../../lib/api';
-import { studioError, useStudioMessage } from './useStudioMessage';
 import { useAuth } from '../../app/auth';
 import DeveloperOnboardingModal from './DeveloperOnboardingModal';
 import { getPluginUrl } from '../../lib/url';
@@ -38,7 +37,7 @@ const PluginsPage = () => {
     const [newPluginCategory, setNewPluginCategory] = useState('Utilities');
     const [newPluginType, setNewPluginType] = useState<'free' | 'paid'>('free');
     const [creatingPlugin, setCreatingPlugin] = useState(false);
-    const [createError, setCreateError] = useStudioMessage(t);
+    const [createError, setCreateError] = useState<string | null>(null);
 
     useEffect(() => {
         if (searchParams.get('create') === 'true') {
@@ -73,8 +72,8 @@ const PluginsPage = () => {
                 return;
             }
             setStudioTransfers(prev => prev.filter(i => i.id !== transferId));
-        } catch {
-            alert(action === 'accept' ? t('studioUi.accept_transfer_failed') : t('studio.team.transfer_decline_failed'));
+        } catch (err: any) {
+            alert(err.response?.data?.error || t('studio.team.transfer_decline_failed'));
         } finally {
             setStudioTransferLoadingId(null);
         }
@@ -108,8 +107,8 @@ const PluginsPage = () => {
                 return;
             }
             setTeamInvites(prev => prev.filter(i => i.id !== inviteId));
-        } catch {
-            alert(t('studio.team.invite_action_failed'));
+        } catch (err: any) {
+            alert(err.response?.data?.error || t('studio.team.invite_action_failed'));
         } finally {
             setTeamInviteLoadingId(null);
         }
@@ -130,8 +129,8 @@ const PluginsPage = () => {
             await api.post(`/user/transfers/${transferId}/accept`);
             await fetchIncomingTransfers();
             window.location.reload();
-        } catch {
-            alert(t('studioUi.accept_transfer_failed'));
+        } catch (err: any) {
+            alert(err.response?.data?.error || t('studioUi.accept_transfer_failed'));
         } finally {
             setTransferLoadingId(null);
         }
@@ -143,8 +142,8 @@ const PluginsPage = () => {
         try {
             await api.post(`/user/transfers/${transferId}/reject`);
             setIncomingTransfers(prev => prev.filter(t => t.id !== transferId));
-        } catch {
-            alert(t('studio.team.transfer_decline_failed'));
+        } catch (err: any) {
+            alert(err.response?.data?.error || t('studio.team.transfer_decline_failed'));
         } finally {
             setTransferLoadingId(null);
         }
@@ -166,8 +165,8 @@ const PluginsPage = () => {
             setIsCreateModalOpen(false);
             setNewPluginName('');
             navigate(`/dashboard/manage-plugin/${res.data.id}`);
-        } catch (err) {
-            setCreateError(studioError(err, 'studioUi.create_draft_failed'));
+        } catch (err: any) {
+            setCreateError(err.response?.data?.error || err.response?.data?.message || t('studioUi.create_draft_failed'));
         } finally {
             setCreatingPlugin(false);
         }
@@ -443,12 +442,12 @@ const PluginsPage = () => {
                                 const isUnderReview = p.status === 'under_review';
                                 const isRejected = p.status === 'rejected';
                                 const statusLabel = isPublished
-                                    ? t('developer.dashboard.status_published')
+                                    ? t('developer.dashboard.status_published', 'Published')
                                     : isUnderReview
-                                    ? t('developer.dashboard.status_under_review')
+                                    ? t('developer.dashboard.status_under_review', 'Pending Review')
                                     : isRejected
-                                    ? t('guidelines.changes_requested')
-                                    : t('developer.dashboard.status_draft');
+                                    ? t('guidelines.changes_requested', 'Changes Requested')
+                                    : t('developer.dashboard.status_draft', 'Offline (Draft)');
 
                                 return (
                                     <tr key={p.id}>
@@ -476,7 +475,7 @@ const PluginsPage = () => {
                                                         {p.name}
                                                     </button>
                                                     <div className="row st-plugins-tags">
-                                                        <span className="tag mono st-case">{p.version ? `v${p.version}` : t('studioUi.plugin_id', { id: p.id })}</span>
+                                                        <span className="tag mono st-case">{p.version ? `v${p.version}` : `ID: ${p.id}`}</span>
                                                         {p.category && <span className="tag tag-fg">{categoryLabel(p.category)}</span>}
                                                         {p.isEarlyAccess && <span className="tag tag-warning">{t('studio.plugins.filter_early_access')}</span>}
                                                     </div>
@@ -567,15 +566,15 @@ const PluginsPage = () => {
                         <form onSubmit={handleCreateDraft}>
                             <div className="sheet-head">
                                 <div className="stack st-sheet-title">
-                                    <h2 className="h1" id="createPluginTitle">{t('developer.dashboard.create_plugin_title')}</h2>
+                                    <h2 className="h1" id="createPluginTitle">{t('developer.dashboard.create_plugin_title', 'Create New Plugin')}</h2>
                                 </div>
-                                <button type="button" className="button button-ghost button-icon" onClick={() => setIsCreateModalOpen(false)} aria-label={t('common.close')}>
+                                <button type="button" className="button button-ghost button-icon" onClick={() => setIsCreateModalOpen(false)} aria-label={t('common.close', 'Close')}>
                                     <X />
                                 </button>
                             </div>
 
                             <div className="sheet-body">
-                                <p className="small">{t('developer.dashboard.create_plugin_desc')}</p>
+                                <p className="small">{t('developer.dashboard.create_plugin_desc', 'Set up your plugin draft. You can configure your store listing, upload builds, and test offline before publishing.')}</p>
 
                                 {createError && (
                                     <span className="field-error"><AlertTriangle size={14} />{createError}</span>
@@ -647,7 +646,7 @@ const PluginsPage = () => {
                                     className="button button-ghost"
                                     onClick={() => setIsCreateModalOpen(false)}
                                 >
-                                    {t('common.cancel')}
+                                    {t('common.cancel', 'Cancel')}
                                 </button>
                                 <button
                                     type="submit"
@@ -655,7 +654,7 @@ const PluginsPage = () => {
                                     disabled={!newPluginName.trim() || creatingPlugin}
                                     aria-busy={creatingPlugin}
                                 >
-                                    {creatingPlugin ? t('studio.plugins.creating_draft') : t('developer.dashboard.btn_create_draft')}
+                                    {creatingPlugin ? t('studio.plugins.creating_draft') : t('developer.dashboard.btn_create_draft', 'Create Draft & Manage →')}
                                 </button>
                             </div>
                         </form>

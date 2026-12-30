@@ -81,19 +81,19 @@ const ServerDetailPage = () => {
 
   const [detail, setDetail] = useState<PublicServerDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<'java' | 'bedrock' | null>(null);
   const [upvoting, setUpvoting] = useState(false);
 
   const loadServer = useCallback(async () => {
     if (!id) return;
     setLoading(true);
-    setLoadFailed(false);
+    setError(null);
     try {
       const res = await api.get<PublicServerDetailResponse>(`/servers/${encodeURIComponent(id)}`);
       setDetail(res.data);
-    } catch {
-      setLoadFailed(true);
+    } catch (err: any) {
+      setError(err?.response?.data?.error || '');
     } finally {
       setLoading(false);
     }
@@ -137,8 +137,8 @@ const ServerDetailPage = () => {
             }
           : prev
       );
-    } catch {
-      alert(t('serversUi.upvoteFailed'));
+    } catch (err: any) {
+      alert(err?.response?.data?.error || t('serversUi.upvoteFailed'));
     } finally {
       setUpvoting(false);
     }
@@ -155,7 +155,7 @@ const ServerDetailPage = () => {
     );
   }
 
-  if (loadFailed || !detail) {
+  if (error !== null || !detail) {
     return (
       <section className="band">
         <div className="page">
@@ -163,7 +163,7 @@ const ServerDetailPage = () => {
             <div className="blank">
               <Server size={36} className="muted" />
               <p className="h2">{t('serversUi.notFound')}</p>
-              <p className="small">{loadFailed ? t('serversUi.notListed') : t('serversUi.removed')}</p>
+              <p className="small">{error === null ? t('serversUi.removed') : error || t('serversUi.notListed')}</p>
               <Link to={backPath} className="button button-primary">
                 <ArrowLeft size={15} /> {t('serversUi.back')}
               </Link>

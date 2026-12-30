@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Check, CircleAlert, Rocket, X } from 'lucide-react';
 import api from '../../../lib/api';
-import { studioError, useStudioMessage } from '../useStudioMessage';
 import { useTranslation } from 'react-i18next';
 import '../../../styles/studio.css';
 import { useDialog } from '../../../hooks/useDialog';
@@ -44,8 +43,8 @@ export const PublishReadinessModal: React.FC<Props> = ({
     const [readiness, setReadiness] = useState<PublishReadiness | null>(null);
     const [loading, setLoading] = useState(true);
     const [publishing, setPublishing] = useState(false);
-    const [error, setError] = useStudioMessage(t);
-    const [publishStatus, setPublishStatus] = useState<'published' | 'under_review' | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [successMsg, setSuccessMsg] = useState<string | null>(null);
     const dialog = useDialog<HTMLDivElement>(isOpen, onClose);
 
     useEffect(() => {
@@ -56,13 +55,12 @@ export const PublishReadinessModal: React.FC<Props> = ({
 
     const fetchReadiness = async () => {
         setLoading(true);
-        setPublishStatus(null);
         setError(null);
         try {
             const res = await api.get<PublishReadiness>(`/plugins/${pluginId}/readiness`);
             setReadiness(res.data);
-        } catch (err) {
-            setError(studioError(err, 'studioUi.readiness_failed'));
+        } catch (err: any) {
+            setError(err.response?.data?.error || t('studioUi.readiness_failed'));
         } finally {
             setLoading(false);
         }
@@ -73,13 +71,13 @@ export const PublishReadinessModal: React.FC<Props> = ({
         setError(null);
         try {
             const res = await api.post(`/plugins/${pluginId}/publish`);
-            setPublishStatus(res.data?.status === 'published' ? 'published' : 'under_review');
+            setSuccessMsg(res.data?.message || t('studioUi.submitted'));
             onPublished();
             setTimeout(() => {
                 onClose();
             }, 1800);
-        } catch (err) {
-            setError(studioError(err, 'studioUi.submit_failed'));
+        } catch (err: any) {
+            setError(err.response?.data?.error || err.response?.data?.message || err.response?.data || t('studioUi.submit_failed'));
         } finally {
             setPublishing(false);
         }
@@ -103,10 +101,10 @@ export const PublishReadinessModal: React.FC<Props> = ({
                 <div className="sheet-head">
                     <div className="stack st-ready-head">
                         <span className="sticker sticker-sm">{t('studio.readiness.badge_publish')}</span>
-                        <h3 className="h1" id="st-ready-title">{t('developer.dashboard.publish_checklist_title')}</h3>
-                        <p className="small">{t('developer.dashboard.publish_checklist_desc')}</p>
+                        <h3 className="h1" id="st-ready-title">{t('developer.dashboard.publish_checklist_title', 'Publish to Marketplace')}</h3>
+                        <p className="small">{t('developer.dashboard.publish_checklist_desc', 'Review requirements before releasing your plugin to the Pumpkin Market.')}</p>
                     </div>
-                    <button className="button button-ghost button-icon" onClick={onClose} aria-label={t('common.close')}><X /></button>
+                    <button className="button button-ghost button-icon" onClick={onClose} aria-label={t('common.close', 'Close')}><X /></button>
                 </div>
 
                 <div className="sheet-body">
@@ -117,14 +115,10 @@ export const PublishReadinessModal: React.FC<Props> = ({
                         </div>
                     )}
 
-                    {publishStatus && (
+                    {successMsg && (
                         <div className="notice notice-success">
-                            <span className="sticker sticker-sm sticker-success">
-                                {publishStatus === 'published' ? t('studio.readiness.badge_live') : t('developer.dashboard.status_under_review')}
-                            </span>
-                            <p className="notice-text">
-                                <strong>{publishStatus === 'published' ? t('studio.manage.notice_live') : t('studioUi.submitted')}</strong>
-                            </p>
+                            <span className="sticker sticker-sm sticker-success">{t('studio.readiness.badge_live')}</span>
+                            <p className="notice-text"><strong>{successMsg}</strong></p>
                         </div>
                     )}
 
@@ -136,7 +130,7 @@ export const PublishReadinessModal: React.FC<Props> = ({
                                 <div className="notice notice-success">
                                     <span className="sticker sticker-sm sticker-success">{t('studio.readiness.badge_ready')}</span>
                                     <p className="notice-text">
-                                        <strong>{t('developer.dashboard.publish_ready_banner')}</strong>{' '}
+                                        <strong>{t('developer.dashboard.publish_ready_banner', 'All requirements are met! Ready to submit for review.')}</strong>{' '}
                                         {t('studio.readiness.ready_desc')}
                                     </p>
                                 </div>
@@ -144,7 +138,7 @@ export const PublishReadinessModal: React.FC<Props> = ({
                                 <div className="notice notice-warning">
                                     <span className="sticker sticker-sm sticker-warning">{t('studio.readiness.badge_missing')}</span>
                                     <p className="notice-text">
-                                        <strong>{t('developer.dashboard.publish_missing_banner')}</strong>{' '}
+                                        <strong>{t('developer.dashboard.publish_missing_banner', 'Please complete the missing requirements before publishing.')}</strong>{' '}
                                         {t('studio.readiness.missing_count', { count: readiness.missingRequirements.length })}
                                     </p>
                                 </div>
@@ -171,10 +165,10 @@ export const PublishReadinessModal: React.FC<Props> = ({
                 </div>
 
                 <div className="sheet-foot">
-                    <button className="button button-ghost" onClick={onClose}>{t('common.close')}</button>
+                    <button className="button button-ghost" onClick={onClose}>{t('common.close', 'Close')}</button>
                     <button
                         className="button button-primary"
-                        disabled={!readiness?.canPublish || publishing || Boolean(publishStatus)}
+                        disabled={!readiness?.canPublish || publishing || Boolean(successMsg)}
                         aria-busy={publishing}
                         onClick={handlePublish}
                     >

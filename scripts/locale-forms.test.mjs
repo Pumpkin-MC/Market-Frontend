@@ -1,50 +1,26 @@
 import { expect, test } from 'bun:test';
 import { createInstance } from 'i18next';
 import { formErrorText } from '../src/features/account/formError.ts';
-import { validateAndSanitizeImage, validateWasmFile } from '../src/lib/fileValidation.ts';
-import { regionName } from '../src/lib/regions.ts';
 import { formatAudienceCount, readAudienceRows } from '../src/features/studio/useAnalytics.ts';
 import { createPluginMatcher } from '../src/lib/pluginListSearch.ts';
-import en from '../src/locales/ui/en_us.json';
-import zh from '../src/locales/ui/zh_cn.json';
 
-test('form errors follow language changes without exposing English API messages', async () => {
+test('an existing form error follows the active language and preserves server messages', async () => {
   const i18n = createInstance();
   await i18n.init({
     lng: 'en-US',
     resources: {
-      'en-US': { translation: en },
-      'zh-CN': { translation: zh },
+      'en-US': { translation: { accountUi: { invalid_email: 'Invalid email' } } },
+      'zh-CN': { translation: { accountUi: { invalid_email: '邮箱无效' } } },
     },
   });
   const local = { key: 'accountUi.invalid_email' };
-  const server = { key: 'accountUi.registration_failed', detail: 'Username or email already exists' };
-  expect(formErrorText(local, i18n.t)).toBe(en.accountUi.invalid_email);
-  expect(formErrorText(server, i18n.t)).toBe(en.accountUi.registration_taken);
+  const server = { ...local, detail: 'Rejected by server' };
+  expect(formErrorText(local, i18n.t)).toBe('Invalid email');
+  expect(formErrorText(server, i18n.t)).toBe(server.detail);
   await i18n.changeLanguage('zh-CN');
-  expect(formErrorText(local, i18n.t)).toBe(zh.accountUi.invalid_email);
-  expect(formErrorText(server, i18n.t)).toBe(zh.accountUi.registration_taken);
-  expect(formErrorText({ ...server, detail: 'Rejected by server' }, i18n.t)).toBe(zh.accountUi.registration_failed);
-  expect(formErrorText({ ...server, detail: {} }, i18n.t)).toBe(zh.accountUi.registration_failed);
-});
-
-test('existing upload errors follow the language without revalidating files', async () => {
-  const i18n = createInstance();
-  await i18n.init({ lng: 'en-US', resources: { 'en-US': { translation: en }, 'zh-CN': { translation: zh } } });
-  const image = await validateAndSanitizeImage(new File(['invalid'], 'avatar.png'));
-  const wasm = await validateWasmFile(new File(['invalid!'], 'plugin.wasm'));
-  expect(image.error(i18n.t)).toContain('avatar.png');
-  expect(wasm.error(i18n.t)).toBe(en.validationUi.header);
-  await i18n.changeLanguage('zh-CN');
-  expect(image.error(i18n.t)).toBe(zh.validationUi.image_type.replace('{{name}}', 'avatar.png'));
-  expect(wasm.error(i18n.t)).toBe(zh.validationUi.header);
-});
-
-test('server and audience regions localize English names and unknown telemetry', () => {
-  expect(regionName({ country: 'DE', countryName: 'Germany' }, 'de-DE')).toBe('Deutschland');
-  const unknown = regionName({ country: 'Unknown' }, 'ja-JP');
-  expect(unknown).toMatch(/[ぁ-んァ-ヶ一-龠]/);
-  expect(regionName({ countryName: 'Global / Unknown' }, 'ja-JP')).toBe(unknown);
+  expect(formErrorText(local, i18n.t)).toBe('邮箱无效');
+  expect(formErrorText(server, i18n.t)).toBe(server.detail);
+  expect(formErrorText({ ...local, detail: {} }, i18n.t)).toBe('邮箱无效');
 });
 
 test('Turkish plugin search matches English identifiers and localized names and categories', () => {

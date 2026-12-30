@@ -52,166 +52,9 @@
       "pending_detail": "Uprawnienia będzie można sprawdzić po przesłaniu pliku wtyczki.",
       "not_applicable": "Nie dotyczy",
       "not_applicable_detail": "Podstawowe moduły Wasm nie deklarują uprawnień komponentów. Zakres dostępu jest określany na podstawie importów.",
-      "unknown": "Brak danych"
-    },
-    "security": {
-      "capabilities": "Bezpieczeństwo i możliwości",
-      "inspector": "Inspektor możliwości i uprawnień Wasm",
-      "inspector_description": "Dane pobrano automatycznie z funkcji <entrypoint/>, którą wtyczka eksportuje przez WIT. Funkcję uruchomiono w piaskownicy WebAssembly z limitem wykonania instrukcji. Dołączono sumy kontrolne pliku i uprawnienia do poleceń serwera.",
-      "sandbox": "Piaskownica i pamięć",
-      "enforced": "Izolacja wymuszona",
-      "sandbox_description": "Wtyczka działa w piaskownicy Wasmtime z odizolowaną pamięcią liniową. Dostęp do zasobów hosta jest domyślnie zablokowany. Wtyczka musi jawnie o niego poprosić w <permissions/>.",
-      "signature": "Podpis Ed25519",
-      "network": "Dostęp do sieci",
-      "filesystem": "Dostęp do systemu plików",
-      "system_commands": "System i polecenia",
-      "binary_abi": "Format pliku i ABI",
-      "verified": "Zweryfikowany",
-      "pending_build": "Oczekuje na kompilację",
-      "signature_description": "Podczas pobierania PumpkinMarket podpisuje plik cyfrowo przy użyciu standardu W3C wasm_signature (Ed25519) i sekcji pumpkin.metadata.",
-      "signature_pending": "Nie przesłano jeszcze pliku Wasm. Po przesłaniu plik zostanie automatycznie podpisany.",
-      "requested": "Wtyczka prosi o dostęp",
-      "no_network": "Bez dostępu do sieci",
-      "network_requested": "Wtyczka prosi w PluginMetadata.permissions o uprawnienia network.* lub http.outbound. Można je ograniczyć w ustawieniu blocked_permissions.",
-      "network_not_requested": "Wtyczka nie prosi o żadne z uprawnień network.dns, network.tcp, network.udp ani http.outbound.",
-      "data_folder": "Tylko katalog danych",
-      "isolated": "Izolacja",
-      "filesystem_requested": "Wtyczka prosi o uprawnienia fs.read.data lub fs.write.data wyłącznie do katalogu plugins/data/<name>/.",
-      "filesystem_not_requested": "Wtyczka nie prosi o uprawnienia fs.read.data ani fs.write.data. Przy uruchomieniu nie są otwierane żadne katalogi hosta.",
-      "host_info": "Środowisko i dane hosta",
-      "host_requested": "Wtyczka prosi w PluginMetadata.permissions o dostęp do zmiennych środowiskowych hosta (sys.env) lub informacji o systemie (sys.info).",
-      "host_not_requested": "Wtyczka nie prosi o dostęp do zmiennych środowiskowych hosta (sys.env) ani informacji o systemie (sys.info).",
-      "component": "Komponent (WIT)",
-      "core_wasm": "Podstawowy moduł Wasm",
-      "commands_one": "Polecenia ({{count}})",
-      "commands": "Polecenia ({{count}})",
-      "registers_commands": "Polecenia zarejestrowane w grze ({{commands}}) i powiązane uprawnienia graczy ({{permissions}}). Brak dostępu do sys.env.",
-      "wasm_module": "Moduł WebAssembly",
-      "wasm_component": "Komponent WebAssembly",
-      "targeting_api": "{{format}} dla interfejsu Pumpkin API w wersji {{version}}.",
-      "binary_format": "{{format}}.",
-      "depends_on": "Liczba wymaganych wtyczek wynosi {{count}}.",
-      "depends_on_one": "Wymaga {{count}} innej wtyczki.",
-      "no_dependencies": "Nie wymaga innych wtyczek.",
-      "block_permissions": "Wtyczka deklaruje poniższe uprawnienia. Administratorzy serwera mogą zablokować dowolne z nich w ustawieniu <setting/>.",
-      "risk_high": "Wysokie ryzyko",
-      "risk_medium": "Średnie ryzyko",
-      "risk_low": "Niskie ryzyko",
-      "copy_permission_id": "Kopiuj identyfikator uprawnienia",
-      "dependencies": "Zależności",
-      "authors": "Autorzy",
-      "command_permissions": "Uprawnienia do poleceń w grze ({{count}})",
-      "grant_permissions": "Nadaj poniższe uprawnienia w konfiguracji serwera Pumpkin, aby określić, którzy gracze mogą używać poleceń wtyczki zaczynających się od ukośnika.",
-      "provenance": "Pochodzenie pliku Wasm i interfejsy WIT",
-      "checksum": "Suma kontrolna SHA-256 pliku",
-      "copy_hash": "Kopiuj sumę SHA-256",
-      "imports": "Importowane interfejsy hosta (WIT / WASI)",
-      "exports": "Punkty wejścia eksportowane przez wtyczkę",
-      "safety_summary": "Podsumowanie bezpieczeństwa i uprawnień Wasm",
-      "safety": "Bezpieczeństwo i uprawnienia",
-      "wasm_sandbox": "Piaskownica Wasm",
-      "isolated_memory": "Odizolowana pamięć liniowa",
-      "requests_network": "Prosi o dostęp do sieci",
-      "no_outbound": "Brak połączeń wychodzących",
-      "scoped_storage": "Dostęp tylko do katalogu danych",
-      "no_raw_access": "Brak bezpośredniego dostępu do systemu plików",
-      "dependency_count_one": "Zależności ({{count}})",
-      "dependency_count": "Zależności ({{count}})",
-      "inspect_capabilities": "Sprawdź możliwości i sumy kontrolne"
-    },
-    "host_permissions": {
-      "network_dns": {
-        "label": "Rozwiązywanie nazw DNS",
-        "description": "Pozwala zamieniać nazwy domen na adresy IP za pomocą mechanizmu rozwiązywania nazw DNS hosta."
-      },
-      "network_tcp": {
-        "label": "Pełny dostęp do gniazd TCP",
-        "description": "Pozwala nawiązywać wychodzące połączenia TCP i otwierać lokalne porty do nasłuchiwania połączeń TCP."
-      },
-      "network_tcp_connect": {
-        "label": "Wychodzące połączenia TCP",
-        "description": "Pozwala nawiązywać połączenia TCP ze zdalnymi hostami."
-      },
-      "network_tcp_bind": {
-        "label": "Nasłuchiwanie na portach TCP",
-        "description": "Pozwala powiązać gniazdo z portem hosta i nasłuchiwać przychodzących połączeń TCP."
-      },
-      "network_udp": {
-        "label": "Pełny dostęp do gniazd UDP",
-        "description": "Pozwala wysyłać i odbierać datagramy UDP oraz wiązać gniazda UDP z lokalnymi portami."
-      },
-      "network_udp_connect": {
-        "label": "Połączone gniazda UDP",
-        "description": "Pozwala wysyłać i odbierać datagramy za pośrednictwem połączonych gniazd UDP."
-      },
-      "network_udp_bind": {
-        "label": "Wiązanie z portami UDP",
-        "description": "Pozwala powiązać gniazdo z lokalnym portem UDP w celu odbierania datagramów."
-      },
-      "network_udp_outgoingdatagram": {
-        "label": "Wysyłanie datagramów UDP",
-        "description": "Pozwala wysyłać datagramy przez niepołączone gniazdo UDP, ale samo w sobie nie uprawnia do odbierania odpowiedzi."
-      },
-      "network_loopback": {
-        "label": "Tylko pętla zwrotna",
-        "description": "Ogranicza operacje na gniazdach do adresów localhost (127.0.0.1 / ::1)."
-      },
-      "network_outbound": {
-        "label": "Wychodzące połączenia TCP i UDP",
-        "description": "Pozwala łączyć się z zewnętrznymi serwerami TCP i UDP bez otwierania portów nasłuchujących."
-      },
-      "http_outbound": {
-        "label": "Wychodzące żądania HTTP i HTTPS",
-        "description": "Pozwala wysyłać żądania HTTP i HTTPS przez interfejs WASI HTTP."
-      },
-      "fs_read_data": {
-        "label": "Odczyt danych wtyczki",
-        "description": "Pozwala odczytywać pliki w odizolowanym katalogu wtyczki (plugins/data/<name>/)."
-      },
-      "fs_write_data": {
-        "label": "Odczyt i zapis danych wtyczki",
-        "description": "Pozwala odczytywać, tworzyć i modyfikować pliki w odizolowanym katalogu wtyczki (plugins/data/<name>/)."
-      },
-      "sys_env": {
-        "label": "Wszystkie zmienne środowiskowe hosta",
-        "description": "Pozwala odczytywać wszystkie zmienne środowiskowe procesu serwera."
-      },
-      "sys_info": {
-        "label": "Informacje o systemie hosta",
-        "description": "Pozwala odczytywać informacje o procesorze, pamięci RAM i systemie operacyjnym hosta."
-      },
-      "sys_info_cpu": {
-        "label": "Informacje o procesorze hosta",
-        "description": "Pozwala sprawdzić model procesora hosta i liczbę jego rdzeni."
-      },
-      "sys_info_ram": {
-        "label": "Informacje o pamięci RAM hosta",
-        "description": "Pozwala sprawdzić całkowitą i dostępną ilość pamięci RAM hosta."
-      },
-      "sys_info_os": {
-        "label": "System operacyjny hosta",
-        "description": "Pozwala odczytać nazwę systemu operacyjnego hosta i wersję jego jądra."
-      },
-      "server_shutdown": {
-        "label": "Wyłączenie serwera",
-        "description": "Pozwala rozpocząć wyłączanie serwera Minecraft."
-      },
-      "env_variable": {
-        "label": "Zmienna środowiskowa ({{name}})",
-        "description": "Pozwala odczytać zmienną środowiskową {{name}} procesu serwera."
-      },
-      "other_network": {
-        "label": "Uprawnienie sieciowe ({{id}})",
-        "description": "Pozwala uzyskać dostęp do stosu sieciowego hosta."
-      },
-      "other_filesystem": {
-        "label": "Uprawnienie do systemu plików ({{id}})",
-        "description": "Pozwala uzyskać dostęp do obszaru systemu plików przeznaczonego na dane wtyczki."
-      },
-      "custom": {
-        "label": "Niestandardowe uprawnienie ({{id}})",
-        "description": "Wtyczka deklaruje w PluginMetadata to niestandardowe uprawnienie używane podczas działania."
-      }
+      "unknown": "Brak danych",
+      "shutdown": "Wyłączenie serwera",
+      "shutdown_detail": "Pozwala rozpocząć wyłączanie serwera Minecraft."
     },
     "buy_now": "Kup Teraz",
     "pre_order": "Przedsprzedaż",
@@ -532,7 +375,7 @@
         "desc": "Funkcje zaprojektowane w celu ułatwiania doxxingu, stalkingu lub celowego nękania graczy na serwerze."
       },
       "1_2_1": {
-        "title": "Złośliwe oprogramowanie",
+        "title": "Złośliwe oprogramowanie (Malware)",
         "desc": "Wtyczki nie mogą zawierać złośliwego kodu, w tym wirusów, backdoorów, ukrytych komend „OP” ani kodu działającego bez wiedzy właściciela serwera."
       },
       "1_2_2": {
@@ -548,7 +391,7 @@
         "desc": "Jeśli wtyczka wysyła dane do zewnętrznego serwera (np. w celach analitycznych lub licencyjnych), należy to wyraźnie ujawnić w opisie."
       },
       "1_3_2": {
-        "title": "Możliwość rezygnacji",
+        "title": "Możliwość rezygnacji (Opt-out)",
         "desc": "Wszelka telemetria lub zewnętrzne raportowanie musi posiadać opcję wyłączenia w konfiguracji."
       },
       "1_3_3": {
@@ -592,7 +435,7 @@
         "desc": "Wtyczki nie mogą odblokowywać funkcji za pomocą zewnętrznych „kluczy” lub „kodów” kupowanych poza rynkiem."
       },
       "3_2_1": {
-        "title": "Nieuczciwa zmiana funkcji",
+        "title": "Nieuczciwa zmiana funkcji (Bait and Switch)",
         "desc": "Wtyczki nie mogą zmieniać swojego głównego przeznaczenia po zatwierdzeniu ani ukrywać kluczowych funkcji za nieoczekiwanymi opłatami."
       },
       "3_2_2": {
@@ -600,7 +443,7 @@
         "desc": "Twórcy przyłapani na sztucznym zawyżaniu własnych ocen lub recenzji zostaną trwale zablokowani."
       },
       "3_2_3": {
-        "title": "Oszustwa",
+        "title": "Oszustwa (Scamming)",
         "desc": "Każda wtyczka będąca oszustwem lub „vaporware” skutkuje natychmiastową trwałą blokadą i możliwym zwrotem środków poszkodowanym użytkownikom."
       },
       "4_1_1": {
@@ -666,7 +509,6 @@
     "rescan_wasm_tooltip": "Uruchom ponownie wszystkie istniejące pliki binarne .wasm przez izolowany ekstraktor metadanych WIT get-metadata",
     "refresh_console": "Odśwież konsolę",
     "rescan_notice": "Ponownie przeskanowano {{scanned}} plików wtyczek. Liczba zaktualizowanych raportów: {{updated}}.",
-    "rescan_failed": "Nie udało się ponownie przeskanować metadanych Wasm wtyczek.",
     "loading": "Ładowanie konsoli zespołu…",
     "mfa_warning": "Konta członków zespołu wymagają uwierzytelniania dwuskładnikowego (2FA) lub klucza Passkey, aby uzyskać dostęp do funkcji moderacji i administracji.",
     "enable_mfa": "Włącz 2FA / Passkey",
@@ -692,7 +534,7 @@
       "users_security": "Użytkownicy i bezpieczeństwo",
       "active_count": "{{count}} aktywnych",
       "verified_devs_count": "{{count}} zweryfikowanych twórców",
-      "mfa_users_count": "2FA lub klucz dostępu ({{count}})",
+      "mfa_users_count": "{{count}} 2FA/Passkey",
       "platform_analytics": "Statystyki platformy",
       "uploaded_30d": "+{{count}} (30 d.)",
       "updated_7d": "{{count}} zaktualizowanych (7 d.)",
@@ -786,7 +628,7 @@
       "when": "Kiedy",
       "no_build": "Brak pliku",
       "verified": "Zweryfikowany",
-      "mfa_ok": "Włączono 2FA lub klucz dostępu",
+      "mfa_ok": "2FA/Passkey OK",
       "no_mfa": "Brak 2FA",
       "stripe_ready": "Stripe gotowy",
       "no_stripe": "Brak Stripe",
@@ -794,7 +636,7 @@
       "uploaded_on": "Przesłano {{date}}",
       "note_prefix": "Notatka: {{note}}",
       "plugins_count": "{{count}} plugin(ów)",
-      "dev_badge": "Twórca"
+      "dev_badge": "Dev"
     },
     "status": {
       "deleted": "Usunięty",
@@ -932,7 +774,7 @@
         "published_total_plugins": "Opublikowane / Wszystkie pluginy",
         "stripe_ready": "Gotowość Stripe",
         "totp_enabled": "2FA włączone",
-        "passkey_enabled": "Włączono klucz dostępu",
+        "passkey_enabled": "Passkey włączony",
         "created": "Utworzono",
         "status": "Status",
         "id_public_id": "ID / Publiczne ID",
@@ -1011,36 +853,36 @@
       "suspended_title": "Ten plugin został zawieszony przez moderację i jest ukryty w publicznym sklepie."
     },
     "notifications": {
-      "title": "Powiadomienie twórców o aktualizacji API",
-      "admin_only": "Tylko dla administratorów",
-      "subtitle": "Powiadom właścicieli opublikowanych pluginów, które korzystają ze starszej lub nierozpoznanej wersji Pumpkin API. Możesz też uwzględnić administratorów i twórców z zespołu studia. Wiadomości są wysyłane według stałego szablonu na serwerze. Odbiorcy już powiadomieni w ramach tego samego klucza kampanii są pomijani.",
-      "campaign_key": "Klucz kampanii (zapobiega ponownej wysyłce)",
-      "pumpkin_version": "Wersja Pumpkin",
-      "required_api": "Wymagana wersja API",
-      "migration_url": "Adres poradnika migracji (opcjonalnie, https://)",
-      "include_team": "Uwzględnij członków studia z rolą administratora lub twórcy",
-      "btn_dry_run": "1. Wyświetl odbiorców bez wysyłania",
-      "running_preview": "Sprawdzanie odbiorców…",
-      "test_email": "Adres e-mail do wysyłki próbnej",
-      "btn_test": "2. Wyślij wiadomość próbną",
-      "sending_test": "Wysyłanie…",
-      "test_sent_notice": "Wiadomość próbną wysłano na adres {{email}}. Przed uruchomieniem kampanii sprawdź skrzynkę odbiorczą.",
-      "nothing_to_send": "Wszyscy twórcy objęci tą kampanią otrzymali już powiadomienie dla tego klucza.",
-      "queued_notice": "Kampanię „{{campaign}}” dodano do kolejki zadań w tle. Liczba twórców objętych wysyłką wynosi {{count}}.",
-      "err_dry_run": "Nie udało się wyświetlić odbiorców",
-      "err_test": "Nie udało się wysłać wiadomości próbnej",
-      "err_send": "Nie udało się uruchomić kampanii e-mail",
-      "preview_title": "Podgląd przed wysyłką",
-      "affected_plugins": "Pluginy objęte zmianą",
-      "pending_recipients": "Odbiorcy oczekujący na powiadomienie",
-      "already_sent": "Już powiadomieni",
-      "col_developer": "Twórca",
-      "col_email": "E-mail",
-      "col_plugins": "Pluginy objęte zmianą",
-      "no_pending": "Brak oczekujących odbiorców spełniających kryteria filtra.",
-      "confirm_checkbox": "Potwierdzam sprawdzenie podglądu i chcę wysłać wiadomości do wybranych twórców ({{count}}).",
-      "btn_send": "3. Wyślij do twórców ({{count}})",
-      "sending_campaign": "Dodawanie kampanii do kolejki…"
+      "title": "Developer API-Update Notice",
+      "admin_only": "Admin Only",
+      "subtitle": "Notify owners (and optional studio admin/developer members) of published plugins targeting an older or undetected Pumpkin API version. Uses a locked server-side email template and skips already-notified recipients for the same campaign key.",
+      "campaign_key": "Campaign Key (Idempotency)",
+      "pumpkin_version": "Pumpkin Version",
+      "required_api": "Required API Version",
+      "migration_url": "Migration Guide URL (optional, https://)",
+      "include_team": "Include studio team members with admin or developer roles",
+      "btn_dry_run": "1. Preview Recipients (Dry Run)",
+      "running_preview": "Checking recipients...",
+      "test_email": "Test preview email",
+      "btn_test": "2. Send Test Email",
+      "sending_test": "Sending...",
+      "test_sent_notice": "Preview email sent to {{email}}. Check your inbox before dispatching the campaign.",
+      "nothing_to_send": "All affected developers have already been notified for this campaign key.",
+      "queued_notice": "Campaign \"{{campaign}}\" queued in the background for {{count}} developer(s).",
+      "err_dry_run": "Failed to run recipient preview",
+      "err_test": "Failed to send test email",
+      "err_send": "Failed to launch email campaign",
+      "preview_title": "Dry-Run Preview",
+      "affected_plugins": "Affected Plugins",
+      "pending_recipients": "Pending Recipients",
+      "already_sent": "Already Notified",
+      "col_developer": "Developer",
+      "col_email": "Email",
+      "col_plugins": "Affected Plugins",
+      "no_pending": "No pending recipients match this filter.",
+      "confirm_checkbox": "I have reviewed the preview and want to send emails to {{count}} developer(s).",
+      "btn_send": "3. Send to {{count}} Developer(s)",
+      "sending_campaign": "Queueing campaign..."
     }
   },
   "studio": {
@@ -1523,47 +1365,47 @@
       "no_plugins": "Ten autor nie opublikował jeszcze żadnych pluginów."
     },
     "crashes": {
-      "title": "Analiza awarii i stabilność",
-      "subtitle": "Monitoruj pułapki Wasmtime, paniki w kodzie gościa i stabilność wersji zgłaszane przez osadzone metadane WASM wtyczki {{name}}.",
-      "loading": "Wczytywanie telemetrii awarii…",
-      "kpi_crash_free": "Serwery bez awarii",
-      "kpi_crash_free_hint": "{{healthy}} z {{total}} aktywnych serwerów",
-      "kpi_open_issues": "Otwarte problemy",
-      "kpi_open_issues_hint": "Rozwiązane: {{resolved}} • Zignorowane: {{ignored}}",
-      "kpi_total_events": "Zdarzenia awarii",
-      "kpi_total_events_hint": "Pułapki bez powtórzeń w tym okresie",
-      "kpi_affected_servers": "Serwery dotknięte problemem",
-      "kpi_affected_servers_hint": "Unikalne instancje serwerów Ed25519",
-      "filter_all_versions": "Wszystkie wersje",
-      "status_all": "Wszystkie",
-      "status_open": "Otwarte",
-      "status_resolved": "Rozwiązane",
-      "status_ignored": "Zignorowane",
-      "chart_title": "Częstotliwość awarii",
-      "chart_events": "Zdarzenia awarii",
-      "issues_title": "Pogrupowane sygnatury awarii",
-      "empty_title": "Nie odnotowano awarii",
-      "empty_desc": "Żadne pułapki Wasmtime ani paniki w kodzie gościa nie pasują do filtrów. Raporty o awariach są automatycznie przypisywane dzięki osadzonej we wtyczce sekcji pumpkin.metadata.",
-      "verified_badge": "Podpisany plik binarny",
-      "events_count": "Zdarzenia: {{count}}",
-      "servers_count": "Serwery: {{count}}",
-      "last_seen": "Ostatnio: {{date}}",
-      "first_seen": "Po raz pierwszy: {{date}}",
-      "resolved_in": "Rozwiązano w wersji {{version}}",
-      "hook_label": "Zaczep / polecenie",
-      "location_label": "Miejsce w kodzie źródłowym",
-      "fingerprint_label": "Odcisk problemu",
-      "stacktrace_title": "Ślad stosu WASM",
-      "no_stacktrace": "Nie zarejestrowano ramek stosu z rozpoznanymi symbolami dla tej pułapki.",
-      "env_breakdown": "Środowiska wykonawcze dotknięte problemem",
-      "btn_resolve": "Oznacz jako rozwiązane",
-      "btn_ignore": "Ignoruj",
-      "btn_reopen": "Otwórz ponownie",
-      "btn_copy_trace": "Kopiuj ślad stosu",
-      "copied": "Skopiowano",
-      "confirm_delete": "Usunąć tę grupę awarii i jej historię zdarzeń?",
-      "how_it_works_title": "Przypisywanie awarii WASM bez konfiguracji",
-      "how_it_works_desc": "Każdy plik .wasm pobrany z PumpkinMarket automatycznie zawiera niestandardową sekcję pumpkin.metadata podpisaną za pomocą Ed25519. Gdy wtyczka w Wasmtime zgłasza pułapkę lub panikę, host Pumpkin odczytuje te osadzone metadane, aby przypisać awarię do konkretnego wydania wtyczki i odfiltrować kopie zmodyfikowane lub unieważnione."
+      "title": "Crashlytics & Stability",
+      "subtitle": "Monitor Wasmtime traps, guest panics, and version stability reported via injected WASM metadata for {{name}}.",
+      "loading": "Loading crash telemetry…",
+      "kpi_crash_free": "Crash-Free Servers",
+      "kpi_crash_free_hint": "{{healthy}} of {{total}} active server(s)",
+      "kpi_open_issues": "Open Issues",
+      "kpi_open_issues_hint": "{{resolved}} resolved • {{ignored}} ignored",
+      "kpi_total_events": "Crash Events",
+      "kpi_total_events_hint": "Deduplicated traps in period",
+      "kpi_affected_servers": "Affected Servers",
+      "kpi_affected_servers_hint": "Unique Ed25519 server instances",
+      "filter_all_versions": "All Versions",
+      "status_all": "All",
+      "status_open": "Open",
+      "status_resolved": "Resolved",
+      "status_ignored": "Ignored",
+      "chart_title": "Crash Event Velocity",
+      "chart_events": "Crash Events",
+      "issues_title": "Grouped Crash Signatures",
+      "empty_title": "Zero crashes recorded",
+      "empty_desc": "No Wasmtime traps or guest panics match the selected filters. Crash reports are automatically linked via your plugin's injected pumpkin.metadata section.",
+      "verified_badge": "Signed Binary",
+      "events_count": "{{count}} events",
+      "servers_count": "{{count}} server(s)",
+      "last_seen": "Last seen {{date}}",
+      "first_seen": "First seen {{date}}",
+      "resolved_in": "Resolved in v{{version}}",
+      "hook_label": "Hook / Command",
+      "location_label": "Source Location",
+      "fingerprint_label": "Issue Fingerprint",
+      "stacktrace_title": "WASM Stack Trace",
+      "no_stacktrace": "No symbolicated stack frames captured for this trap.",
+      "env_breakdown": "Affected Runtime Environments",
+      "btn_resolve": "Mark Resolved",
+      "btn_ignore": "Ignore",
+      "btn_reopen": "Reopen",
+      "btn_copy_trace": "Copy Trace",
+      "copied": "Copied",
+      "confirm_delete": "Delete this crash group and its event history?",
+      "how_it_works_title": "Zero-Config WASM Crash Attribution",
+      "how_it_works_desc": "Every .wasm binary downloaded from PumpkinMarket automatically includes an Ed25519-signed pumpkin.metadata custom section. When a plugin traps or panics inside Wasmtime, the Pumpkin host extracts this embedded metadata to attribute the crash to the exact plugin release while filtering out tampered or revoked copies."
     },
     "team": {
       "badge": "Zespół",

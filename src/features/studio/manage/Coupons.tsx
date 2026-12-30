@@ -63,8 +63,8 @@ const Coupons = ({ plugin }: Props) => {
             setDiscountPercent(20);
             setMaxRedemptions('');
             setExpiresAt('');
-        } catch {
-            alert(t('studioUi.create_coupon_failed'));
+        } catch (err: any) {
+            alert(err.response?.data || t('studioUi.create_coupon_failed'));
         } finally {
             setSubmitting(false);
         }

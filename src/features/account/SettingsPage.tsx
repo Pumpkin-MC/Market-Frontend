@@ -1,5 +1,3 @@
-import type { ParseKeys } from 'i18next';
-import { isAxiosError } from 'axios';
 import SEO from '../../components/SEO';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -9,7 +7,6 @@ import api from '../../lib/api';
 import { categoryLabel } from '../../lib/categories';
 import { useAuth } from '../../app/auth';
 import { getCountryOptions, regionName } from '../../lib/regions';
-import { developerNameError } from '../studio/useStudioMessage';
 import DeveloperOnboardingModal from '../studio/DeveloperOnboardingModal';
 import { IS_ACCOUNTS_SURFACE, getMarketUrl } from '../../lib/domains';
 import { LANGUAGE_OPTIONS, languageTag, parseAccountLanguage, resolveLanguage } from '../../lib/languages';
@@ -29,7 +26,7 @@ import {
   Cloud, Pencil, X, Camera, Upload, Server
 } from 'lucide-react';
 import { getDevicePasskeyName } from '../../lib/deviceInfo';
-import { validateAndSanitizeImage, type ValidationError } from '../../lib/fileValidation';
+import { validateAndSanitizeImage } from '../../lib/fileValidation';
 import { Select } from '../../components/Select';
 import '../../styles/account.css';
 
@@ -181,8 +178,6 @@ const SectionHead: React.FC<{ lead: React.ReactNode; rest: string; sub?: string;
   </header>
 );
 
-export type SettingsMessage = ParseKeys | ValidationError;
-
 const SettingsPage = () => {
   const { user, login, logout, refreshUser } = useAuth();
   const { t, i18n } = useTranslation();
@@ -209,7 +204,7 @@ const SettingsPage = () => {
   });
   const [show2faPw, setShow2faPw]           = useState(false);
 
-  const [toast, setToast] = useState<{ message: SettingsMessage; type: 'success' | 'error' } | null>(null);
+  const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [isStripeLoading, setIsStripeLoading] = useState(false);
   const [saving, setSaving] = useState<Record<string, boolean>>({});
 
@@ -229,23 +224,28 @@ const SettingsPage = () => {
   });
 
   const savedLanguage = parseAccountLanguage(user?.preferred_language) ?? resolveLanguage(i18n.language);
-  const { id, username, email, country, totp_enabled: totpEnabled } = user ?? {};
 
   useEffect(() => { refreshUser?.(); }, []);
 
   useEffect(() => {
-    if (id != null) {
-      setFormData(prev => ({ ...prev, username: username || '', email: email || '', country: country || '' }));
-      setIs2faEnabled(totpEnabled || false);
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        username: user.username || '',
+        email: user.email || '',
+        country: user.country || '',
+        language: savedLanguage,
+      }));
+      setIs2faEnabled(user.totp_enabled || false);
     }
-  }, [id, username, email, country, totpEnabled]);
+  }, [user, savedLanguage]);
 
   const [isDevModalOpen, setIsDevModalOpen] = useState(false);
   const [devProfile, setDevProfile] = useState<any>(null);
   const [devProfileForm, setDevProfileForm] = useState({
     displayName: '', legalName: '', streetAddress: '', city: '', postalCode: '', vatId: '', publishingIntent: '', supportEmail: '', websiteUrl: '', githubUrl: '',
   });
-  const [devNameError, setDevNameError] = useState<ParseKeys | null>(null);
+  const [devNameError, setDevNameError] = useState<string | null>(null);
   const [devNameChecking, setDevNameChecking] = useState(false);
   const [devNameAvailable, setDevNameAvailable] = useState<boolean | null>(null);
 
@@ -259,14 +259,14 @@ const SettingsPage = () => {
     }
 
     if (trimmed.length < 2) {
-      setDevNameError('accountUi.dev_name_short');
+      setDevNameError(t('accountUi.dev_name_short'));
       setDevNameChecking(false);
       setDevNameAvailable(false);
       return;
     }
 
     if (trimmed.length > 50) {
-      setDevNameError('accountUi.dev_name_long');
+      setDevNameError(t('accountUi.dev_name_long'));
       setDevNameChecking(false);
       setDevNameAvailable(false);
       return;
@@ -280,7 +280,7 @@ const SettingsPage = () => {
           setDevNameError(null);
           setDevNameAvailable(true);
         } else {
-          setDevNameError(developerNameError(res.data.message));
+          setDevNameError(t('developer.onboarding.name_taken_error', 'This developer name is already taken. Please choose another name.'));
           setDevNameAvailable(false);
         }
       } catch {
@@ -292,7 +292,7 @@ const SettingsPage = () => {
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [devProfileForm.displayName, devProfile]);
+  }, [devProfileForm.displayName, devProfile, t]);
 
   useEffect(() => {
     if (activeTab === 'developer' && user?.is_developer) {
@@ -321,16 +321,16 @@ const SettingsPage = () => {
   const handleUpdateDevProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (devNameError || devNameChecking) {
-      showToast(devNameError ?? 'studio.settings.checking_availability', 'error');
+      showToast(devNameError || t('studio.settings.checking_availability'), 'error');
       return;
     }
     await withSaving('devProfile', async () => {
       try {
         const res = await api.put('/user/developer/profile', devProfileForm);
         setDevProfile(res.data.profile);
-        showToast('accountUi.dev_updated');
-      } catch {
-        showToast('accountUi.dev_update_failed', 'error');
+        showToast(t('accountUi.dev_updated'));
+      } catch (err: any) {
+        showToast(err.response?.data?.error || t('accountUi.dev_update_failed'), 'error');
       }
     });
   };
@@ -357,7 +357,7 @@ const SettingsPage = () => {
   const [generatedCodes, setGeneratedCodes] = useState<string[]>([]);
   const [showCodesModal, setShowCodesModal] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
-  const [verify2faError, setVerify2faError] = useState(false);
+  const [verify2faError, setVerify2faError] = useState('');
   const [verify2faLoading, setVerify2faLoading] = useState(false);
 
   interface ApiKey {
@@ -557,7 +557,6 @@ const SettingsPage = () => {
 
   const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
   const [apiKeysLoading, setApiKeysLoading] = useState(false);
-  const [apiKeysError, setApiKeysError] = useState<ParseKeys | null>(null);
   const [newKeyName, setNewKeyName] = useState('');
   const [newKeyExpiresIn, setNewKeyExpiresIn] = useState(90);
   const [selectedScopes, setSelectedScopes] = useState<ApiKeyScope[]>([API_KEY_SCOPES.PLUGINS_DOWNLOAD]);
@@ -593,12 +592,11 @@ const SettingsPage = () => {
 
   const fetchApiKeys = async () => {
     setApiKeysLoading(true);
-    setApiKeysError(null);
     try {
       const res = await api.get('/user/api-keys');
       setApiKeys(res.data);
     } catch (err) {
-      setApiKeysError(isAxiosError(err) && err.response?.status === 403 ? 'accountUi.web_session' : 'common.error');
+      console.error('Failed to load API keys:', err);
     } finally {
       setApiKeysLoading(false);
     }
@@ -608,7 +606,7 @@ const SettingsPage = () => {
     e.preventDefault();
     if (!newKeyName.trim()) return;
     if (selectedScopes.length === 0) {
-      showToast('accountUi.select_scope', 'error');
+      showToast(t('accountUi.select_scope'), 'error');
       return;
     }
     setCreatingKey(true);
@@ -623,9 +621,9 @@ const SettingsPage = () => {
       setNewKeyExpiresIn(90);
       setSelectedScopes([API_KEY_SCOPES.PLUGINS_DOWNLOAD]);
       await fetchApiKeys();
-      showToast('accountUi.key_created');
-    } catch {
-      showToast('accountUi.key_create_failed', 'error');
+      showToast(t('accountUi.key_created'));
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.key_create_failed'), 'error');
     } finally {
       setCreatingKey(false);
     }
@@ -637,9 +635,9 @@ const SettingsPage = () => {
     try {
       await api.delete(`/user/api-keys/${id}`);
       setApiKeys(prev => prev.filter(k => k.id !== id));
-      showToast('accountUi.key_revoked');
-    } catch {
-      showToast('accountUi.key_revoke_failed', 'error');
+      showToast(t('accountUi.key_revoked'));
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.key_revoke_failed'), 'error');
     } finally {
       setRevokingKeyId(null);
     }
@@ -684,9 +682,9 @@ const SettingsPage = () => {
       setRegenPassword('');
       setShowCodesModal(true);
       fetchRecoveryStatus();
-      showToast('accountUi.codes_generated');
-    } catch {
-      showToast('accountUi.codes_failed', 'error');
+      showToast(t('accountUi.codes_generated'));
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.codes_failed'), 'error');
     } finally {
       setRegenLoading(false);
     }
@@ -716,14 +714,14 @@ const SettingsPage = () => {
         credential,
       });
       if (finishRes.data.token) login(finishRes.data.token);
-      showToast('accountUi.passkey_registered');
+      showToast(t('accountUi.passkey_registered'));
       setNewPasskeyName('');
       setShowAddPasskeyModal(false);
       fetchPasskeys();
       refreshUser?.();
     } catch (err: any) {
       if (err.name !== 'NotAllowedError') {
-        showToast('accountUi.passkey_register_failed', 'error');
+        showToast(err.response?.data?.error || err.message || t('accountUi.passkey_register_failed'), 'error');
       }
     } finally {
       setPasskeyRegistering(false);
@@ -741,11 +739,11 @@ const SettingsPage = () => {
     setPasskeyRenaming(true);
     try {
       await api.patch(`/user/passkeys/${id}`, { name: trimmed });
-      showToast('accountUi.passkey_renamed');
+      showToast(t('accountUi.passkey_renamed'));
       setEditingPasskeyId(null);
       fetchPasskeys();
-    } catch {
-      showToast('accountUi.passkey_rename_failed', 'error');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.passkey_rename_failed'), 'error');
     } finally {
       setPasskeyRenaming(false);
     }
@@ -756,11 +754,11 @@ const SettingsPage = () => {
     try {
       const res = await api.delete(`/user/passkeys/${id}`);
       if (res.data.token) login(res.data.token);
-      showToast('accountUi.passkey_removed');
+      showToast(t('accountUi.passkey_removed'));
       fetchPasskeys();
       refreshUser?.();
-    } catch {
-      showToast('accountUi.passkey_remove_failed', 'error');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.passkey_remove_failed'), 'error');
     }
   };
 
@@ -781,9 +779,9 @@ const SettingsPage = () => {
     try {
       await api.delete(`/user/sessions/${sessionId}`);
       setSessions(prev => prev.filter(s => s.id !== sessionId));
-      showToast('accountUi.session_revoked');
-    } catch {
-      showToast('accountUi.session_revoke_failed', 'error');
+      showToast(t('accountUi.session_revoked'));
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.session_revoke_failed'), 'error');
     } finally {
       setRevokingSessionId(null);
     }
@@ -795,9 +793,9 @@ const SettingsPage = () => {
     try {
       await api.post('/user/sessions/revoke-others');
       setSessions(prev => prev.filter(s => s.is_current));
-      showToast('accountUi.logout_success');
-    } catch {
-      showToast('accountUi.logout_failed', 'error');
+      showToast(t('accountUi.logout_success'));
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.logout_failed'), 'error');
     } finally {
       setRevokingAllSessions(false);
     }
@@ -813,8 +811,8 @@ const SettingsPage = () => {
       .finally(() => setLibraryLoading(false));
   }, [activeTab]);
 
-  const showToast = React.useCallback((message: SettingsMessage, type: 'success' | 'error' = 'success') => {
-    setToast({ message, type });
+  const showToast = React.useCallback((text: string, type: 'success' | 'error' = 'success') => {
+    setToast({ text, type });
     setTimeout(() => setToast(null), 4000);
   }, []);
 
@@ -833,8 +831,8 @@ const SettingsPage = () => {
           const res = await api.post('/user/change-username', { newUsername: formData.username });
           if (res.data.token) login(res.data.token);
           updatedAny = true;
-        } catch {
-          showToast('accountUi.username_failed', 'error');
+        } catch (err: any) {
+          showToast(err.response?.data?.error || t('accountUi.username_failed'), 'error');
           return;
         }
       }
@@ -843,8 +841,8 @@ const SettingsPage = () => {
         try {
           await api.post('/user/change-email', { newEmail: formData.email });
           updatedAny = true;
-        } catch {
-          showToast('accountUi.email_failed', 'error');
+        } catch (err: any) {
+          showToast(err.response?.data?.error || t('accountUi.email_failed'), 'error');
           return;
         }
       }
@@ -854,8 +852,8 @@ const SettingsPage = () => {
           const res = await api.post('/user/change-country', { newCountry: formData.country });
           if (res.data.token) login(res.data.token);
           updatedAny = true;
-        } catch {
-          showToast('accountUi.country_failed', 'error');
+        } catch (err: any) {
+          showToast(err.response?.data?.error || t('accountUi.country_failed'), 'error');
           return;
         }
       }
@@ -866,19 +864,18 @@ const SettingsPage = () => {
           const res = await api.post('/user/change-language', { newLanguage });
           if (res.data.token) login(res.data.token);
           await i18n.changeLanguage(languageTag(newLanguage));
-          setFormData(prev => ({ ...prev, language: '' }));
           updatedAny = true;
-        } catch {
-          showToast('accountUi.language_failed', 'error');
+        } catch (err: any) {
+          showToast(err.response?.data?.error || t('accountUi.language_failed'), 'error');
           return;
         }
       }
 
       if (updatedAny) {
-        showToast('accountUi.account_saved');
+        showToast(i18n.t('accountUi.account_saved'));
         refreshUser?.();
       } else {
-        showToast('accountUi.no_changes');
+        showToast(t('accountUi.no_changes'));
       }
     });
   };
@@ -890,8 +887,8 @@ const SettingsPage = () => {
     try {
       const res = await api.post('/stripe/onboard');
       if (res.data.url) window.location.href = res.data.url;
-    } catch {
-      showToast('accountUi.payout_setup_failed', 'error');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.payout_setup_failed'), 'error');
       setIsStripeLoading(false);
     }
   };
@@ -901,8 +898,8 @@ const SettingsPage = () => {
     try {
       const res = await api.get('/stripe/dashboard');
       if (res.data.url) window.location.href = res.data.url;
-    } catch {
-      showToast('accountUi.payout_open_failed', 'error');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.payout_open_failed'), 'error');
       setIsStripeLoading(false);
     }
   };
@@ -926,7 +923,7 @@ const SettingsPage = () => {
         quality: 0.88,
       });
       if (!validation.valid || !validation.file) {
-        showToast(validation.error ?? 'accountUi.invalid_image', 'error');
+        showToast(validation.error || t('accountUi.invalid_image'), 'error');
         return;
       }
 
@@ -944,9 +941,12 @@ const SettingsPage = () => {
         setDevProfile(res.data.profile);
       }
       refreshUser?.();
-      showToast('accountUi.avatar_updated');
-    } catch {
-      showToast('accountUi.avatar_upload_failed', 'error');
+      showToast(t('accountUi.avatar_updated'));
+    } catch (err: any) {
+      const msg = typeof err.response?.data === 'string'
+        ? err.response.data
+        : err.response?.data?.error || t('accountUi.avatar_upload_failed');
+      showToast(msg, 'error');
     } finally {
       setAvatarBusy(false);
     }
@@ -966,9 +966,12 @@ const SettingsPage = () => {
         setDevProfile({ ...devProfile, avatar_url: null, avatar_path: null });
       }
       refreshUser?.();
-      showToast('accountUi.avatar_removed');
-    } catch {
-      showToast('accountUi.avatar_remove_failed', 'error');
+      showToast(t('accountUi.avatar_removed'));
+    } catch (err: any) {
+      const msg = typeof err.response?.data === 'string'
+        ? err.response.data
+        : err.response?.data?.error || t('accountUi.avatar_remove_failed');
+      showToast(msg, 'error');
     } finally {
       setAvatarBusy(false);
     }
@@ -985,9 +988,9 @@ const SettingsPage = () => {
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      showToast('accountUi.export_downloaded');
-    } catch {
-      showToast('accountUi.export_error', 'error');
+      showToast(t('accountUi.export_downloaded'));
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.export_error'), 'error');
     } finally {
       setIsExporting(false);
     }
@@ -999,8 +1002,8 @@ const SettingsPage = () => {
       await api.delete('/user');
       logout();
       navigate('/login');
-    } catch {
-      showToast('accountUi.delete_error', 'error');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.delete_error'), 'error');
     }
   };
 
@@ -1009,7 +1012,7 @@ const SettingsPage = () => {
       const res = await api.post('/user/2fa/setup');
       setSetup2faData(res.data);
     } catch (err: any) {
-      showToast('accountUi.otp_setup_failed', 'error');
+      showToast(err.response?.data?.error || t('accountUi.otp_setup_failed'), 'error');
       if (err.response?.status === 400 && err.response?.data?.error === '2FA is already enabled') {
         setIs2faEnabled(true);
         refreshUser?.();
@@ -1019,7 +1022,7 @@ const SettingsPage = () => {
 
   const confirm2faSetup = async (e: React.FormEvent) => {
     e.preventDefault();
-    setVerify2faError(false);
+    setVerify2faError('');
     setVerify2faLoading(true);
     try {
       const res = await api.post('/user/2fa/verify', { code: verify2faCode });
@@ -1027,11 +1030,11 @@ const SettingsPage = () => {
       setIs2faEnabled(true);
       setSetup2faData(null);
       setVerify2faCode('');
-      setVerify2faError(false);
-      showToast('accountUi.otp_enabled');
+      setVerify2faError('');
+      showToast(t('accountUi.otp_enabled'));
       refreshUser?.();
-    } catch {
-      setVerify2faError(true);
+    } catch (err: any) {
+      setVerify2faError(err.response?.data?.error || t('accountUi.invalid_otp'));
     } finally {
       setVerify2faLoading(false);
     }
@@ -1044,10 +1047,10 @@ const SettingsPage = () => {
       if (res.data.token) login(res.data.token);
       setIs2faEnabled(false);
       setFormData({ ...formData, disable2faPassword: '' });
-      showToast('accountUi.otp_disabled');
+      showToast(t('accountUi.otp_disabled'));
       refreshUser?.();
-    } catch {
-      showToast('accountUi.otp_disable_failed', 'error');
+    } catch (err: any) {
+      showToast(err.response?.data?.error || t('accountUi.otp_disable_failed'), 'error');
     }
   };
 
@@ -1071,7 +1074,7 @@ const SettingsPage = () => {
           <span className="mark-box">
             {toast.type === 'success' ? <Check /> : <AlertCircle />}
           </span>
-          {typeof toast.message === 'function' ? toast.message(t) : t(toast.message)}
+          {toast.text}
         </div>
       )}
 
@@ -1241,7 +1244,7 @@ const SettingsPage = () => {
                     <Field label={t('accountUi.preferred_language')}>
                       <Select
                         options={LANGUAGE_OPTIONS}
-                        value={formData.language || savedLanguage}
+                        value={resolveLanguage(formData.language)}
                         onChange={v => setFormData({ ...formData, language: v })}
                       />
                     </Field>
@@ -1494,7 +1497,7 @@ const SettingsPage = () => {
                           maxLength={8}
                           value={verify2faCode}
                           onChange={e => {
-                            setVerify2faError(false);
+                            setVerify2faError('');
                             setVerify2faCode(e.target.value.replace(/\D/g, '').slice(0, 6));
                           }}
                           autoComplete="one-time-code"
@@ -1516,7 +1519,7 @@ const SettingsPage = () => {
                           t('accountUi.verifying_code')
                         ) : verify2faError ? (
                           <>
-                            <AlertCircle /> {t('accountUi.invalid_otp')} — {t('accountUi.try_again')}
+                            <AlertCircle /> {verify2faError} — {t('accountUi.try_again')}
                           </>
                         ) : (
                           t('accountUi.verify_enable')
@@ -1840,8 +1843,6 @@ const SettingsPage = () => {
               >
                 {apiKeysLoading ? (
                   <p className="small">{t('accountUi.loading_keys')}</p>
-                ) : apiKeysError ? (
-                  <p className="small" role="alert">{t(apiKeysError)}</p>
                 ) : apiKeys.length === 0 ? (
                   <div className="blank">
                     <span className="ac-icon"><Key /></span>
@@ -2008,7 +2009,7 @@ const SettingsPage = () => {
                             <span className="field-hint">{t('studio.settings.checking_availability', 'Checking availability…')}</span>
                           )}
                           {devNameError && (
-                            <span className="field-error"><AlertCircle size={14} />{t(devNameError)}</span>
+                            <span className="field-error"><AlertCircle size={14} />{devNameError}</span>
                           )}
                           {devNameAvailable && !devNameChecking && !devNameError && (
                             <span className="field-hint ac-hint-ok">{t('studio.settings.name_available', 'Developer name is available')}</span>
@@ -2241,7 +2242,7 @@ const SettingsPage = () => {
                 <div className="row">
                   <button
                     className="button button-primary"
-                    onClick={() => showToast('accountUi.notifications_saved')}
+                    onClick={() => showToast(t('accountUi.notifications_saved'))}
                   >
                     {t('cookie.save')}
                   </button>
@@ -2472,7 +2473,7 @@ const SettingsPage = () => {
         isOpen={showChangePasswordModal}
         onClose={() => setShowChangePasswordModal(false)}
         onSuccess={() => {
-          showToast('accountUi.password_changed', 'success');
+          showToast(t('accountUi.password_changed'), 'success');
           fetchSessions();
         }}
       />

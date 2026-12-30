@@ -10,6 +10,7 @@ import { useAuth } from '../../app/auth';
 const ConfirmEmailChangePage = () => {
     const { t } = useTranslation();
     const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
+    const [error, setError] = useState<string | null>(null);
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -19,6 +20,7 @@ const ConfirmEmailChangePage = () => {
     useEffect(() => {
         if (!token) {
             setStatus('error');
+            setError(null);
             return;
         }
 
@@ -42,8 +44,9 @@ const ConfirmEmailChangePage = () => {
                 redirectTimer = setTimeout(() => {
                     navigate('/settings');
                 }, 3000);
-            } catch {
+            } catch (err: any) {
                 setStatus('error');
+                setError(err.response?.data?.error || null);
             }
         };
 
@@ -77,7 +80,7 @@ const ConfirmEmailChangePage = () => {
                     <div className="ac-card-head">
                         <span className="ac-badge ac-badge-danger"><AlertCircle /></span>
                         <h1 className="h1"><Trans i18nKey="accountUi.update_failed" components={{ accent: <span className="mark ac-mark-danger" /> }} /></h1>
-                        <p className="body">{token ? t('accountUi.verification_error') : t('accountUi.missing_token')}</p>
+                        <p className="body">{error || (token ? t('accountUi.verification_error') : t('accountUi.missing_token'))}</p>
                         <p className="small">{t('accountUi.update_email_again')}</p>
                     </div>
                 )}

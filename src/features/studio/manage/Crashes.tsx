@@ -76,7 +76,7 @@ type Props = {
 
 const Crashes: React.FC<Props> = ({ plugin }) => {
     const { t, i18n } = useTranslation();
-    const { formatDate, formatValue, formatLabel, formatVersion } = useChartFormatters();
+    const { formatDate, formatValue } = useChartFormatters();
     const [data, setData] = useState<PluginCrashOverview | null>(null);
     const [loading, setLoading] = useState(true);
     const [range, setRange] = useState<string>('30d');
@@ -304,7 +304,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                             <option value="all">{t('studio.crashes.filter_all_versions')}</option>
                             {data?.availableVersions.map(ver => (
                                 <option key={ver} value={ver}>
-                                    {formatVersion(ver)}
+                                    v{ver.replace(/^v/, '')}
                                 </option>
                             ))}
                         </select>
@@ -348,7 +348,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                                             {issue.trapCode}
                                         </span>
                                         <span className="tag tag-pumpkin mono">
-                                            {formatVersion(issue.pluginVersion)}
+                                            v{issue.pluginVersion.replace(/^v/, '')}
                                         </span>
                                         {issue.apiVersion && (
                                             <span className="tag mono">API v{issue.apiVersion}</span>
@@ -469,17 +469,17 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                                                         <div className="row st-an-tight">
                                                             {issue.serverVersionDistribution.map((sw, i) => (
                                                                 <span key={i} className="tag tag-fg">
-                                                                    {formatLabel(sw.label)}: {sw.count.toLocaleString(i18n.language)} ({sw.percentage}%)
+                                                                    {sw.label}: {sw.count.toLocaleString(i18n.language)} ({sw.percentage}%)
                                                                 </span>
                                                             ))}
                                                             {issue.osDistribution.map((os, i) => (
                                                                 <span key={i} className="tag">
-                                                                    {formatLabel(os.label)}: {os.count.toLocaleString(i18n.language)} ({os.percentage}%)
+                                                                    {os.label}: {os.count.toLocaleString(i18n.language)} ({os.percentage}%)
                                                                 </span>
                                                             ))}
                                                             {issue.latestMinecraftVersion && (
                                                                 <span className="tag tag-pumpkin">
-                                                                    MC {formatLabel(issue.latestMinecraftVersion)}
+                                                                    MC {issue.latestMinecraftVersion}
                                                                 </span>
                                                             )}
                                                         </div>

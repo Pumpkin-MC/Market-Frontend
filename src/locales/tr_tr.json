@@ -52,166 +52,9 @@
       "pending_detail": "Eklenti dosyası yüklendikten sonra izinler kontrol edilebilir.",
       "not_applicable": "Geçerli değil",
       "not_applicable_detail": "Çekirdek Wasm modülleri bileşen izinlerini bildirmez. Erişim kapsamı, içe aktarılan öğelere göre belirlenir.",
-      "unknown": "Bilinmiyor"
-    },
-    "security": {
-      "capabilities": "Güvenlik ve yetenekler",
-      "inspector": "Wasm yetenek ve izin denetimi",
-      "inspector_description": "Veriler, eklentinin WIT üzerinden dışa aktardığı <entrypoint/> işlevi çalıştırılarak otomatik olarak alındı. İşlev, işlem sayısı sınırlı bir WebAssembly korumalı alanında çalıştırıldı. Rapora dosyanın sağlama toplamları ve sunucu komutlarının izin düğümleri de eklendi.",
-      "sandbox": "Korumalı alan ve bellek",
-      "enforced": "Yalıtım zorunlu",
-      "sandbox_description": "Eklenti, Wasmtime korumalı alanında yalıtılmış doğrusal bellekle çalışır. Ana sistem kaynaklarına erişim varsayılan olarak engellenir. Eklenti, erişim iznini <permissions/> alanında açıkça istemelidir.",
-      "signature": "Ed25519 imzası",
-      "network": "Ağ erişimi",
-      "filesystem": "Dosya sistemi erişimi",
-      "system_commands": "Sistem ve komutlar",
-      "binary_abi": "Dosya biçimi ve ABI",
-      "verified": "Doğrulandı",
-      "pending_build": "Derleme bekleniyor",
-      "signature_description": "PumpkinMarket, indirme sırasında W3C wasm_signature (Ed25519) standardını ve pumpkin.metadata bölümünü kullanarak dosyayı dijital olarak imzalar.",
-      "signature_pending": "Henüz bir Wasm dosyası yüklenmedi. Dosya yüklendiğinde otomatik olarak imzalanır.",
-      "requested": "İstendi",
-      "no_network": "Ağ erişimi yok",
-      "network_requested": "Eklenti, PluginMetadata.permissions alanında network.* veya http.outbound izni istiyor. Bu izinleri blocked_permissions ayarıyla kısıtlayabilirsiniz.",
-      "network_not_requested": "Eklenti network.dns, network.tcp, network.udp veya http.outbound izni istemiyor.",
-      "data_folder": "Yalnızca veri klasörü",
-      "isolated": "Yalıtılmış",
-      "filesystem_requested": "Eklenti, yalnızca plugins/data/<name>/ klasörü için fs.read.data veya fs.write.data izni istiyor.",
-      "filesystem_not_requested": "Eklenti fs.read.data veya fs.write.data izni istemiyor. Ana sistemdeki hiçbir dizin önceden açılmıyor.",
-      "host_info": "Ana sistem ortamı ve bilgileri",
-      "host_requested": "Eklenti, PluginMetadata.permissions alanında ana sistemin ortam değişkenlerine (sys.env) veya sistem bilgilerine (sys.info) erişim istiyor.",
-      "host_not_requested": "Eklenti, ana sistemin ortam değişkenlerine (sys.env) veya sistem bilgilerine (sys.info) erişim istemiyor.",
-      "component": "Bileşen (WIT)",
-      "core_wasm": "Çekirdek Wasm modülü",
-      "commands_one": "{{count}} komut",
-      "commands": "{{count}} komut",
-      "registers_commands": "Eklenti {{commands}} oyun içi komut ve bunlar için {{permissions}} oyuncu izin düğümü kaydediyor. sys.env erişimi yok.",
-      "wasm_module": "WebAssembly modülü",
-      "wasm_component": "WebAssembly bileşeni",
-      "targeting_api": "Pumpkin API v{{version}} için geliştirilen {{format}}.",
-      "binary_format": "{{format}}.",
-      "depends_on": "{{count}} eklentiye bağımlı.",
-      "depends_on_one": "{{count}} eklentiye bağımlı.",
-      "no_dependencies": "Başka bir eklentiye bağımlı değil.",
-      "block_permissions": "Eklentinin bildirdiği izinler aşağıda listelenmiştir. Sunucu yöneticileri bu izinlerden istediklerini <setting/> ayarıyla engelleyebilir.",
-      "risk_high": "Yüksek risk",
-      "risk_medium": "Orta risk",
-      "risk_low": "Düşük risk",
-      "copy_permission_id": "İzin kimliğini kopyala",
-      "dependencies": "Bağımlılıklar",
-      "authors": "Yazarlar",
-      "command_permissions": "Oyun içi komut izin düğümleri ({{count}})",
-      "grant_permissions": "Eklentinin eğik çizgiyle başlayan komutlarını hangi oyuncuların kullanabileceğini belirlemek için Pumpkin sunucunuzun ayarlarında oyunculara aşağıdaki izinleri verin.",
-      "provenance": "Wasm dosyasının kaynağı ve WIT arayüzleri",
-      "checksum": "Dosyanın SHA-256 sağlama toplamı",
-      "copy_hash": "SHA-256 değerini kopyala",
-      "imports": "İçe aktarılan ana sistem arayüzleri (WIT / WASI)",
-      "exports": "Eklentinin dışa aktardığı giriş noktaları",
-      "safety_summary": "Wasm güvenlik ve izin özeti",
-      "safety": "Güvenlik ve izinler",
-      "wasm_sandbox": "Wasm korumalı alanı",
-      "isolated_memory": "Yalıtılmış doğrusal bellek",
-      "requests_network": "Ağ erişimi istiyor",
-      "no_outbound": "Giden ağ bağlantısı yok",
-      "scoped_storage": "Yalnızca veri klasörüne erişiyor",
-      "no_raw_access": "Dosya sistemine doğrudan erişim yok",
-      "dependency_count_one": "{{count}} bağımlılık",
-      "dependency_count": "{{count}} bağımlılık",
-      "inspect_capabilities": "Yetenekleri ve özet değerlerini incele"
-    },
-    "host_permissions": {
-      "network_dns": {
-        "label": "DNS çözümlemesi",
-        "description": "Ana sistemin DNS çözümleyicisini kullanarak alan adlarını IP adreslerine dönüştürebilir."
-      },
-      "network_tcp": {
-        "label": "Tam TCP soketi erişimi",
-        "description": "Dışarıya TCP bağlantıları kurabilir ve gelen bağlantıları dinlemek için TCP soketlerini yerel bağlantı noktalarına bağlayabilir."
-      },
-      "network_tcp_connect": {
-        "label": "Giden TCP bağlantıları",
-        "description": "TCP soketleri üzerinden uzak uç noktalara bağlantı kurabilir."
-      },
-      "network_tcp_bind": {
-        "label": "TCP bağlantı noktası bağlama",
-        "description": "Bir TCP soketini ana sistemdeki bir bağlantı noktasına bağlayarak gelen bağlantıları dinleyebilir."
-      },
-      "network_udp": {
-        "label": "Tam UDP soketi erişimi",
-        "description": "UDP datagramları gönderip alabilir ve UDP soketlerini yerel bağlantı noktalarına bağlayabilir."
-      },
-      "network_udp_connect": {
-        "label": "Bağlı UDP soketleri",
-        "description": "Bağlı UDP soketleri üzerinden datagram gönderip alabilir."
-      },
-      "network_udp_bind": {
-        "label": "UDP bağlantı noktası bağlama",
-        "description": "Bir soketi yerel bir UDP bağlantı noktasına bağlayarak gelen datagramları alabilir."
-      },
-      "network_udp_outgoingdatagram": {
-        "label": "UDP datagramı gönderme",
-        "description": "Bağlı olmayan bir soket üzerinden UDP paketleri gönderebilir ancak tek başına bu izinle yanıt alamaz."
-      },
-      "network_loopback": {
-        "label": "Yalnızca yerel geri döngü",
-        "description": "Soket işlemlerini localhost (127.0.0.1 / ::1) ile sınırlar."
-      },
-      "network_outbound": {
-        "label": "Giden ağ bağlantıları (TCP ve UDP)",
-        "description": "Dinleme için bağlantı noktası açmadan harici TCP ve UDP sunucularına bağlanabilir."
-      },
-      "http_outbound": {
-        "label": "Giden HTTP ve HTTPS istekleri",
-        "description": "WASI HTTP üzerinden dışarıya HTTP ve HTTPS istekleri gönderebilir."
-      },
-      "fs_read_data": {
-        "label": "Eklenti veri klasörü (okuma)",
-        "description": "Eklentiye ayrılmış plugins/data/<name>/ dizinindeki dosyaları okuyabilir."
-      },
-      "fs_write_data": {
-        "label": "Eklenti veri klasörü (okuma ve yazma)",
-        "description": "Eklentiye ayrılmış plugins/data/<name>/ dizininde dosya okuyabilir, oluşturabilir ve değiştirebilir."
-      },
-      "sys_env": {
-        "label": "Ana sistemin tüm ortam değişkenleri",
-        "description": "Ana sistemde çalışan sunucu işleminin tüm ortam değişkenlerini okuyabilir."
-      },
-      "sys_info": {
-        "label": "Ana sistem bilgileri",
-        "description": "Ana sistemin işlemcisi, belleği ve işletim sistemi hakkında bilgi edinebilir."
-      },
-      "sys_info_cpu": {
-        "label": "Ana sistemin işlemci bilgileri",
-        "description": "Ana sistemdeki işlemcinin modelini ve çekirdek sayısını okuyabilir."
-      },
-      "sys_info_ram": {
-        "label": "Ana sistemin bellek bilgileri",
-        "description": "Ana sistemdeki toplam ve kullanılabilir bellek miktarını okuyabilir."
-      },
-      "sys_info_os": {
-        "label": "Ana sistemin işletim sistemi bilgileri",
-        "description": "Ana sistemdeki işletim sisteminin adını ve çekirdek sürümünü okuyabilir."
-      },
-      "server_shutdown": {
-        "label": "Sunucuyu kapatma",
-        "description": "Minecraft sunucusunun kapanma işlemini başlatabilir."
-      },
-      "env_variable": {
-        "label": "Ortam değişkeni ({{name}})",
-        "description": "Ana sistemde çalışan sunucu işleminin {{name}} adlı ortam değişkenini okuyabilir."
-      },
-      "other_network": {
-        "label": "Ağ izni ({{id}})",
-        "description": "Ana sistemin ağ yığınına erişebilir."
-      },
-      "other_filesystem": {
-        "label": "Dosya sistemi izni ({{id}})",
-        "description": "Eklentinin dosya depolama alanına erişebilir."
-      },
-      "custom": {
-        "label": "Özel izin ({{id}})",
-        "description": "Eklenti bu özel çalışma zamanı iznini PluginMetadata içinde bildirir."
-      }
+      "unknown": "Bilinmiyor",
+      "shutdown": "Sunucuyu kapatma",
+      "shutdown_detail": "Minecraft sunucusunun kapanma işlemini başlatabilir."
     },
     "buy_now": "Hemen Satın Al",
     "pre_order": "Ön Sipariş Ver",
@@ -529,14 +372,14 @@
       },
       "1_1_4": {
         "title": "Taciz",
-        "desc": "Sunucu oyuncularına yönelik ifşa, takip veya hedefli tacizi kolaylaştırmak için tasarlanmış özellikler."
+        "desc": "Sunucu oyuncularına yönelik ifşa (doxxing), takip veya hedefli tacizi kolaylaştırmak için tasarlanmış özellikler."
       },
       "1_2_1": {
-        "title": "Kötü Amaçlı Yazılım",
+        "title": "Kötü Amaçlı Yazılım (Malware)",
         "desc": "Eklentiler virüs, arka kapı, gizli \"OP\" komutları veya sunucu sahibinin bilgisi dışında işlem yapan kötü amaçlı kodlar içeremez."
       },
       "1_2_2": {
-        "title": "Kimlik Avı",
+        "title": "Kimlik Avı (Phishing)",
         "desc": "Eklentiler kullanıcı kimlik bilgilerini, belirteçleri (Discord tokenleri gibi) veya sunucu üzerindeki hassas yapılandırma dosyalarını çalmaya çalışamaz."
       },
       "1_2_3": {
@@ -548,7 +391,7 @@
         "desc": "Eklentiniz harici bir sunucuya veri gönderiyorsa (ör. analiz veya lisanslama için), bunu açıklamada açıkça belirtmelisiniz."
       },
       "1_3_2": {
-        "title": "Devre Dışı Bırakma",
+        "title": "Devre Dışı Bırakma (Opt-out)",
         "desc": "Tüm telemetri veya harici raporlama özellikleri, yapılandırma üzerinden devre dışı bırakılabilmelidir."
       },
       "1_3_3": {
@@ -577,11 +420,11 @@
       },
       "2_3_1": {
         "title": "CPU Kullanımı",
-        "desc": "Ana sunucu iş parçacığını kilitlemekten kaçının. Mümkün olduğunca asenkron görevler kullanın."
+        "desc": "Ana sunucu iş parçacığını (main thread) kilitlemekten kaçının. Mümkün olduğunca asenkron görevler kullanın."
       },
       "2_3_2": {
         "title": "Bellek Sızıntıları",
-        "desc": "WASM derlemenizin uzun çalışma sürelerinde bellek sızıntısına yol açmadığından emin olun."
+        "desc": "WASM derlemenizin uzun çalışma sürelerinde bellek sızıntısına (memory leak) yol açmadığından emin olun."
       },
       "3_1_1": {
         "title": "Entegre Ödemeler",
@@ -592,7 +435,7 @@
         "desc": "Eklentiler, mağaza dışından satın alınan harici \"anahtarlar\" veya \"kodlar\" aracılığıyla özellik kilidi açamaz."
       },
       "3_2_1": {
-        "title": "Yanıltıcı Değişiklik",
+        "title": "Yanıltıcı Değişiklik (Bait and Switch)",
         "desc": "Eklentiler onaylandıktan sonra ana amacını değiştiremez veya temel özellikleri beklenmedik ödeme duvarlarının arkasına gizleyemez."
       },
       "3_2_2": {
@@ -600,7 +443,7 @@
         "desc": "Kendi puanlarını veya yorumlarını yapay olarak şişirdiği tespit edilen geliştiriciler kalıcı olarak yasaklanır."
       },
       "3_2_3": {
-        "title": "Dolandırıcılık",
+        "title": "Dolandırıcılık (Scamming)",
         "desc": "Dolandırıcılık veya \"vaporware\" olduğu tespit edilen herhangi bir eklenti, derhal kalıcı yasaklama ve etkilenen kullanıcılara olası geri ödeme ile sonuçlanır."
       },
       "4_1_1": {
@@ -644,12 +487,12 @@
       "before_submit_2": "Çökmelere ve sunucu performansı üzerindeki etkilerine karşı test yapın.",
       "before_submit_3": "Tüm bağlantıların, simgelerin ve meta verilerin doğru ve nihai olduğundan emin olun.",
       "before_submit_4": "Eklentinizin tüm güvenlik en iyi uygulamalarına uyduğunu doğrulayın.",
-      "safety_lead": "Kullanıcılar PumpkinMarket'ten bir eklenti indirdiklerinde, bunun güvenli olduğundan emin olabilmelidir. Eklentiniz kendi kendini kopyalayan kodlar, arka kapılar veya bir sunucuya ya da verilerine zarar verebilecek herhangi bir özellik içermemelidir.",
+      "safety_lead": "Kullanıcılar PumpkinMarket'ten bir eklenti indirdiklerinde, bunun güvenli olduğundan emin olabilmelidir. Eklentiniz kendi kendini kopyalayan kodlar, arka kapılar (backdoor) veya bir sunucuya ya da verilerine zarar verebilecek herhangi bir özellik içermemelidir.",
       "group_1_1_lead": "Eklentiler saldırgan, duyarsız, rahatsız edici, tiksindirmeyi amaçlayan veya son derece yakışıksız içerikler barındırmamalıdır. Bu tür içerik örnekleri şunlardır:",
       "group_1_2_lead": "PumpkinMarket, platform düzeyinde \"griefing\" ve kötü amaçlı istismarın önlenmesine kendini adamıştır.",
       "group_1_3_lead": "Veri gizliliği temel bir haktır. Eklentiler veri toplama konusunda şeffaf olmalıdır.",
-      "performance_lead": "Kullanıcılar eklentilerin güvenilir ve verimli olmasını bekler. Optimize edilmemiş eklentiler sunucuları çökertebilir veya ciddi gecikmelere neden olarak kötü bir kullanıcı deneyimine yol açabilir.",
-      "group_2_1_lead": "PumpkinMarket henüz tamamlanmamış eklentileri reddedecektir. \"Yer tutucu\" eklentileri veya çalışmayan sürümleri kabul etmiyoruz.",
+      "performance_lead": "Kullanıcılar eklentilerin güvenilir ve verimli olmasını bekler. Optimize edilmemiş eklentiler sunucuları çökertebilir veya ciddi gecikmelere (lag) neden olarak kötü bir kullanıcı deneyimine yol açabilir.",
+      "group_2_1_lead": "PumpkinMarket henüz tamamlanmamış eklentileri reddedecektir. \"Yer tutucu\" (placeholder) eklentileri veya çalışmayan sürümleri kabul etmiyoruz.",
       "group_2_2_lead": "Eklentiniz hakkında sağladığınız bilgiler doğru ve dürüst olmalıdır.",
       "group_2_3_lead": "PumpkinMC sunucuları yüksek eşzamanlılık ortamlarında çalışır. Performans kritik öneme sahiptir.",
       "business_lead": "PumpkinMarket üzerindeki gelir modelleri şeffaf olmalı ve kullanıcıya net bir değer sunmalıdır.",
@@ -666,7 +509,6 @@
     "rescan_wasm_tooltip": "Mevcut tüm eklenti .wasm dosyalarını korumalı WIT get-metadata çıkarıcısından yeniden geçir",
     "refresh_console": "Konsolu Yenile",
     "rescan_notice": "{{scanned}} eklenti dosyası yeniden tarandı ve {{updated}} inceleme raporu güncellendi.",
-    "rescan_failed": "Eklentilerin Wasm meta verileri yeniden taranamadı.",
     "loading": "Yetkili konsolu yükleniyor…",
     "mfa_warning": "Yetkili hesaplarının moderasyon ve yönetici uç noktalarına erişebilmesi için İki Faktörlü Kimlik Doğrulama (2FA) veya bir Passkey gereklidir.",
     "enable_mfa": "2FA / Passkey Etkinleştir",
@@ -692,7 +534,7 @@
       "users_security": "Kullanıcılar ve Güvenlik",
       "active_count": "{{count}} Aktif",
       "verified_devs_count": "{{count}} Doğrulanmış Geliştirici",
-      "mfa_users_count": "2FA veya geçiş anahtarı kullananlar ({{count}})",
+      "mfa_users_count": "{{count}} 2FA/Passkey",
       "platform_analytics": "Platform İstatistikleri",
       "uploaded_30d": "+{{count}} (30g)",
       "updated_7d": "{{count}} Güncellenen (7g)",
@@ -786,7 +628,7 @@
       "when": "Zaman",
       "no_build": "Derleme yok",
       "verified": "Doğrulanmış",
-      "mfa_ok": "2FA veya geçiş anahtarı etkin",
+      "mfa_ok": "2FA/Passkey Tamam",
       "no_mfa": "2FA Yok",
       "stripe_ready": "Stripe Hazır",
       "no_stripe": "Stripe Yok",
@@ -932,7 +774,7 @@
         "published_total_plugins": "Yayınlanan / Toplam Eklenti",
         "stripe_ready": "Stripe Hazır",
         "totp_enabled": "2FA Etkin",
-        "passkey_enabled": "Geçiş anahtarı etkin",
+        "passkey_enabled": "Passkey Etkin",
         "created": "Oluşturulma",
         "status": "Durum",
         "id_public_id": "ID / Genel ID",
@@ -1011,36 +853,36 @@
       "suspended_title": "Bu eklenti moderasyon tarafından askıya alınmıştır ve genel mağazada gizlidir."
     },
     "notifications": {
-      "title": "Geliştiricilere API güncelleme bildirimi",
-      "admin_only": "Yalnızca yöneticiler",
-      "subtitle": "Eski bir Pumpkin API sürümünü hedefleyen veya API sürümü tespit edilemeyen yayınlanmış eklentilerin sahiplerine bildirim gönderin. İsterseniz stüdyo yöneticilerini ve geliştiricilerini de ekleyin. Sunucudaki sabit e-posta şablonu kullanılır ve aynı kampanya anahtarıyla daha önce bildirim alanlar atlanır.",
-      "campaign_key": "Kampanya anahtarı (yinelenen gönderimleri önler)",
-      "pumpkin_version": "Pumpkin sürümü",
-      "required_api": "Gerekli API sürümü",
-      "migration_url": "Geçiş kılavuzu bağlantısı (isteğe bağlı, https://)",
-      "include_team": "Yönetici veya geliştirici rolündeki stüdyo üyelerini dahil et",
-      "btn_dry_run": "1. Göndermeden alıcıları önizle",
-      "running_preview": "Alıcılar kontrol ediliyor…",
-      "test_email": "Deneme e-postası adresi",
-      "btn_test": "2. Deneme e-postası gönder",
-      "sending_test": "Gönderiliyor…",
-      "test_sent_notice": "Deneme e-postası {{email}} adresine gönderildi. Kampanyayı başlatmadan önce gelen kutunuzu kontrol edin.",
-      "nothing_to_send": "İlgili tüm geliştiriciler bu kampanya anahtarıyla zaten bilgilendirildi.",
-      "queued_notice": "“{{campaign}}” kampanyası {{count}} geliştiriciye gönderilmek üzere arka planda sıraya alındı.",
-      "err_dry_run": "Alıcı listesi önizlenemedi",
-      "err_test": "Deneme e-postası gönderilemedi",
-      "err_send": "E-posta kampanyası başlatılamadı",
-      "preview_title": "Gönderim önizlemesi",
-      "affected_plugins": "Etkilenen eklentiler",
-      "pending_recipients": "Bildirim bekleyen alıcılar",
-      "already_sent": "Daha önce bildirilenler",
-      "col_developer": "Geliştirici",
-      "col_email": "E-posta",
-      "col_plugins": "Etkilenen eklentiler",
-      "no_pending": "Bu filtreye uyan ve bildirim bekleyen alıcı yok.",
-      "confirm_checkbox": "Önizlemeyi kontrol ettim ve {{count}} geliştiriciye e-posta göndermek istiyorum.",
-      "btn_send": "3. {{count}} geliştiriciye gönder",
-      "sending_campaign": "Kampanya sıraya alınıyor…"
+      "title": "Developer API-Update Notice",
+      "admin_only": "Admin Only",
+      "subtitle": "Notify owners (and optional studio admin/developer members) of published plugins targeting an older or undetected Pumpkin API version. Uses a locked server-side email template and skips already-notified recipients for the same campaign key.",
+      "campaign_key": "Campaign Key (Idempotency)",
+      "pumpkin_version": "Pumpkin Version",
+      "required_api": "Required API Version",
+      "migration_url": "Migration Guide URL (optional, https://)",
+      "include_team": "Include studio team members with admin or developer roles",
+      "btn_dry_run": "1. Preview Recipients (Dry Run)",
+      "running_preview": "Checking recipients...",
+      "test_email": "Test preview email",
+      "btn_test": "2. Send Test Email",
+      "sending_test": "Sending...",
+      "test_sent_notice": "Preview email sent to {{email}}. Check your inbox before dispatching the campaign.",
+      "nothing_to_send": "All affected developers have already been notified for this campaign key.",
+      "queued_notice": "Campaign \"{{campaign}}\" queued in the background for {{count}} developer(s).",
+      "err_dry_run": "Failed to run recipient preview",
+      "err_test": "Failed to send test email",
+      "err_send": "Failed to launch email campaign",
+      "preview_title": "Dry-Run Preview",
+      "affected_plugins": "Affected Plugins",
+      "pending_recipients": "Pending Recipients",
+      "already_sent": "Already Notified",
+      "col_developer": "Developer",
+      "col_email": "Email",
+      "col_plugins": "Affected Plugins",
+      "no_pending": "No pending recipients match this filter.",
+      "confirm_checkbox": "I have reviewed the preview and want to send emails to {{count}} developer(s).",
+      "btn_send": "3. Send to {{count}} Developer(s)",
+      "sending_campaign": "Queueing campaign..."
     }
   },
   "studio": {
@@ -1128,9 +970,9 @@
       "meta_display": "Görünen Ad:",
       "meta_email": "E-posta:",
       "security_verified_title": "Güvenlik Doğrulandı:",
-      "security_verified_desc": "Hesabınızda iki faktörlü kimlik doğrulama veya geçiş anahtarı etkin.",
+      "security_verified_desc": "Hesabınızda 2FA / Passkey koruması aktif.",
       "security_req_title": "Geliştirici Güvenlik Gereksinimi",
-      "security_req_desc": "Eklenti yayımlamak için bir geçiş anahtarı veya iki faktörlü kimlik doğrulama uygulaması ayarlayın.",
+      "security_req_desc": "Eklenti yayınlamak için tamamlamadan önce Passkey veya 2FA kimlik doğrulayıcı kurun.",
       "terms_prefix": "Şunları kabul ediyorum:",
       "terms_dda": "Geliştirici Dağıtım Sözleşmesi",
       "terms_tos": "Hizmet Koşulları",
@@ -1198,8 +1040,8 @@
       "check_pricing_ok": "Geçerli fiyatlandırma yapılandırması",
       "check_pricing_missing": "Ücretli eklenti için 0'dan büyük bir fiyat ve bağlı bir ödeme hesabı gereklidir",
       "check_security_title": "Hesap Güvenliği",
-      "check_security_ok": "2FA veya geçiş anahtarı doğrulandı",
-      "check_security_missing": "Kullanıcı ayarlarında 2FA veya geçiş anahtarı gereklidir",
+      "check_security_ok": "2FA veya Passkey doğrulandı",
+      "check_security_missing": "Kullanıcı ayarlarında 2FA veya Passkey gereklidir",
       "fix_listing": "Sayfada Düzelt",
       "fix_icon": "Simge Yükle",
       "fix_binary": "İkili Dosya Yükle",
@@ -1523,47 +1365,47 @@
       "no_plugins": "Bu yazar henüz herhangi bir eklenti yayınlamadı."
     },
     "crashes": {
-      "title": "Çökme analizi ve kararlılık",
-      "subtitle": "{{name}} için eklenen WASM meta verileriyle bildirilen Wasmtime yürütme hatalarını, konuk modül paniklerini ve sürüm kararlılığını izleyin.",
-      "loading": "Çökme telemetrisi yükleniyor…",
-      "kpi_crash_free": "Çökme yaşamayan sunucular",
-      "kpi_crash_free_hint": "{{total}} etkin sunucunun {{healthy}} tanesi",
-      "kpi_open_issues": "Açık sorunlar",
-      "kpi_open_issues_hint": "{{resolved}} çözüldü • {{ignored}} yok sayıldı",
-      "kpi_total_events": "Çökme olayları",
-      "kpi_total_events_hint": "Dönemdeki yinelenmeyen yürütme hataları",
-      "kpi_affected_servers": "Etkilenen sunucular",
-      "kpi_affected_servers_hint": "Benzersiz Ed25519 sunucu örnekleri",
-      "filter_all_versions": "Tüm sürümler",
-      "status_all": "Tümü",
-      "status_open": "Açık",
-      "status_resolved": "Çözüldü",
-      "status_ignored": "Yok sayıldı",
-      "chart_title": "Çökme sıklığı",
-      "chart_events": "Çökme olayları",
-      "issues_title": "Gruplanmış çökme imzaları",
-      "empty_title": "Kayıtlı çökme yok",
-      "empty_desc": "Seçilen filtrelerle eşleşen Wasmtime yürütme hatası veya konuk modül paniği yok. Çökme raporları eklentiye eklenen pumpkin.metadata bölümü aracılığıyla otomatik ilişkilendirilir.",
-      "verified_badge": "İmzalı ikili dosya",
-      "events_count": "{{count}} olay",
-      "servers_count": "{{count}} sunucu",
-      "last_seen": "Son görülme: {{date}}",
-      "first_seen": "İlk görülme: {{date}}",
-      "resolved_in": "Çözüldüğü sürüm: v{{version}}",
-      "hook_label": "Kanca / Komut",
-      "location_label": "Kaynak konumu",
-      "fingerprint_label": "Sorun parmak izi",
-      "stacktrace_title": "WASM yığın izi",
-      "no_stacktrace": "Bu hata için sembolleri çözümlenmiş yığın çerçevesi yakalanmadı.",
-      "env_breakdown": "Etkilenen çalışma ortamları",
-      "btn_resolve": "Çözüldü olarak işaretle",
-      "btn_ignore": "Yok say",
-      "btn_reopen": "Yeniden aç",
-      "btn_copy_trace": "İzi kopyala",
-      "copied": "Kopyalandı",
-      "confirm_delete": "Bu çökme grubu ve olay geçmişi silinsin mi?",
-      "how_it_works_title": "Yapılandırmasız WASM çökme kaynağı tespiti",
-      "how_it_works_desc": "PumpkinMarket’ten indirilen her .wasm ikili dosyası otomatik olarak Ed25519 imzalı özel bir pumpkin.metadata bölümü içerir. Wasmtime içinde bir eklentide yürütme hatası veya panik oluştuğunda Pumpkin ana makinesi bu gömülü meta verileri çıkararak çökmenin tam olarak hangi eklenti sürümüne ait olduğunu belirler ve değiştirilmiş veya iptal edilmiş kopyaları eler."
+      "title": "Crashlytics & Stability",
+      "subtitle": "Monitor Wasmtime traps, guest panics, and version stability reported via injected WASM metadata for {{name}}.",
+      "loading": "Loading crash telemetry…",
+      "kpi_crash_free": "Crash-Free Servers",
+      "kpi_crash_free_hint": "{{healthy}} of {{total}} active server(s)",
+      "kpi_open_issues": "Open Issues",
+      "kpi_open_issues_hint": "{{resolved}} resolved • {{ignored}} ignored",
+      "kpi_total_events": "Crash Events",
+      "kpi_total_events_hint": "Deduplicated traps in period",
+      "kpi_affected_servers": "Affected Servers",
+      "kpi_affected_servers_hint": "Unique Ed25519 server instances",
+      "filter_all_versions": "All Versions",
+      "status_all": "All",
+      "status_open": "Open",
+      "status_resolved": "Resolved",
+      "status_ignored": "Ignored",
+      "chart_title": "Crash Event Velocity",
+      "chart_events": "Crash Events",
+      "issues_title": "Grouped Crash Signatures",
+      "empty_title": "Zero crashes recorded",
+      "empty_desc": "No Wasmtime traps or guest panics match the selected filters. Crash reports are automatically linked via your plugin's injected pumpkin.metadata section.",
+      "verified_badge": "Signed Binary",
+      "events_count": "{{count}} events",
+      "servers_count": "{{count}} server(s)",
+      "last_seen": "Last seen {{date}}",
+      "first_seen": "First seen {{date}}",
+      "resolved_in": "Resolved in v{{version}}",
+      "hook_label": "Hook / Command",
+      "location_label": "Source Location",
+      "fingerprint_label": "Issue Fingerprint",
+      "stacktrace_title": "WASM Stack Trace",
+      "no_stacktrace": "No symbolicated stack frames captured for this trap.",
+      "env_breakdown": "Affected Runtime Environments",
+      "btn_resolve": "Mark Resolved",
+      "btn_ignore": "Ignore",
+      "btn_reopen": "Reopen",
+      "btn_copy_trace": "Copy Trace",
+      "copied": "Copied",
+      "confirm_delete": "Delete this crash group and its event history?",
+      "how_it_works_title": "Zero-Config WASM Crash Attribution",
+      "how_it_works_desc": "Every .wasm binary downloaded from PumpkinMarket automatically includes an Ed25519-signed pumpkin.metadata custom section. When a plugin traps or panics inside Wasmtime, the Pumpkin host extracts this embedded metadata to attribute the crash to the exact plugin release while filtering out tampered or revoked copies."
     },
     "team": {
       "badge": "Ekip",

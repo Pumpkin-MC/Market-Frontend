@@ -85,7 +85,7 @@ const ServersHomePage = () => {
 
   const [data, setData] = useState<PublicServersListResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [upvotingId, setUpvotingId] = useState<string | null>(null);
 
@@ -136,7 +136,7 @@ const ServersHomePage = () => {
 
   const fetchDirectory = useCallback(async () => {
     setLoading(true);
-    setLoadFailed(false);
+    setError(null);
     try {
       const res = await api.get<PublicServersListResponse>('/servers', {
         params: {
@@ -150,8 +150,8 @@ const ServersHomePage = () => {
         },
       });
       setData(res.data);
-    } catch {
-      setLoadFailed(true);
+    } catch (err: any) {
+      setError(err?.response?.data?.error || '');
     } finally {
       setLoading(false);
     }
@@ -208,8 +208,8 @@ const ServersHomePage = () => {
             }
           : prev
       );
-    } catch {
-      alert(t('serversUi.upvoteFailed'));
+    } catch (err: any) {
+      alert(err?.response?.data?.error || t('serversUi.upvoteFailed'));
     } finally {
       setUpvotingId(null);
     }
@@ -410,9 +410,9 @@ const ServersHomePage = () => {
             )}
           </div>
 
-          {loadFailed && (
+          {error !== null && (
             <div className="notice notice-danger">
-              <p className="notice-text">{t('serversUi.loadFailed')}</p>
+              <p className="notice-text">{error || t('serversUi.loadFailed')}</p>
             </div>
           )}
 

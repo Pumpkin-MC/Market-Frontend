@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { isAxiosError } from 'axios';
-import type { ParseKeys } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -30,13 +28,6 @@ interface ServerLinkPreview {
   alreadyLinkedToOther: boolean;
 }
 
-function linkError(error: unknown): ParseKeys {
-  const status = isAxiosError(error) ? error.response?.status : undefined;
-  if (status === 401 || status === 403) return 'accountUi.web_session';
-  if (status === 400 || status === 404) return 'serversUi.invalidCode';
-  return 'serversUi.linkFailed';
-}
-
 const LinkServerPage: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,10 +39,9 @@ const LinkServerPage: React.FC = () => {
   const [editedName, setEditedName] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(Boolean(urlCode));
   const [submitting, setSubmitting] = useState(false);
-  const [errorKey, setErrorKey] = useState<ParseKeys | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setErrorKey(null);
     if (!urlCode.trim()) {
       setPreview(null);
       setLoadingPreview(false);
@@ -61,15 +51,16 @@ const LinkServerPage: React.FC = () => {
     let cancelled = false;
     const loadPreview = async () => {
       setLoadingPreview(true);
+      setError(null);
       try {
         const res = await api.get(`/user/servers/link/${encodeURIComponent(urlCode.trim())}`);
         if (cancelled) return;
         setPreview(res.data);
         setEditedName(null);
-      } catch (error) {
+      } catch (err: any) {
         if (cancelled) return;
         setPreview(null);
-        setErrorKey(linkError(error));
+        setError(err.response?.data?.error || '');
       } finally {
         if (!cancelled) setLoadingPreview(false);
       }
@@ -90,21 +81,23 @@ const LinkServerPage: React.FC = () => {
 
   const isVine = preview?.serverType === 'vine';
   const displayName = editedName ?? (preview?.serverName || (isVine ? t('serversUi.vineProxy') : t('serversUi.pumpkinServer')));
-  const errorMessage = errorKey && t(errorKey);
+  const errorMessage = error === null ? null : error || (preview
+    ? t('serversUi.linkFailed')
+    : t('serversUi.invalidCode'));
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!preview) return;
     setSubmitting(true);
-    setErrorKey(null);
+    setError(null);
     try {
       const res = await api.post('/user/servers/link/confirm', {
         code: preview.code,
         displayName: displayName.trim() || preview.serverName,
       });
       navigate(`/settings?tab=servers&server=${res.data.serverId}`, { replace: true });
-    } catch (error) {
-      setErrorKey(linkError(error));
+    } catch (err: any) {
+      setError(err.response?.data?.error || '');
     } finally {
       setSubmitting(false);
     }

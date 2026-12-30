@@ -52,166 +52,9 @@
       "pending_detail": "上传插件文件后即可检测权限。",
       "not_applicable": "不适用",
       "not_applicable_detail": "Wasm 核心模块不声明组件权限，系统根据导入项判断其访问能力。",
-      "unknown": "未知"
-    },
-    "security": {
-      "capabilities": "安全与功能",
-      "inspector": "WASM 功能与权限检查",
-      "inspector_description": "系统在限制执行步数的 WebAssembly 沙箱中，通过插件导出的 WIT 接口 <entrypoint/> 自动提取信息，并结合二进制文件校验和及服务器指令权限节点生成此报告。",
-      "sandbox": "沙箱与内存",
-      "enforced": "强制启用",
-      "sandbox_description": "插件在隔离的 Wasmtime 线性内存沙箱中运行。除非插件在 <permissions/> 中明确申请权限，否则默认禁止访问宿主机资源。",
-      "signature": "Ed25519 签名",
-      "network": "网络访问",
-      "filesystem": "文件系统访问",
-      "system_commands": "系统与指令",
-      "binary_abi": "二进制格式与 ABI",
-      "verified": "已验证",
-      "pending_build": "等待构建",
-      "signature_description": "下载时，PumpkinMarket 会使用 W3C wasm_signature（Ed25519）和 pumpkin.metadata 对文件进行数字签名。",
-      "signature_pending": "尚未上传 WASM 二进制文件。上传后，系统会自动为文件签名。",
-      "requested": "已申请",
-      "no_network": "不使用网络",
-      "network_requested": "已在 PluginMetadata.permissions 中申请 network.* 或 http.outbound 权限。可通过 blocked_permissions 限制访问。",
-      "network_not_requested": "未申请 network.dns、network.tcp、network.udp 或 http.outbound 权限。",
-      "data_folder": "仅限数据目录",
-      "isolated": "已隔离",
-      "filesystem_requested": "已申请 fs.read.data / fs.write.data 权限，访问范围严格限定在 plugins/data/<name>/ 目录内。",
-      "filesystem_not_requested": "未申请 fs.read.data 或 fs.write.data 权限，也未预先打开任何宿主机目录。",
-      "host_info": "宿主机环境与信息",
-      "host_requested": "已在 PluginMetadata.permissions 中申请 sys.env 或 sys.info 权限，以获取宿主机信息。",
-      "host_not_requested": "未申请读取宿主机环境变量（sys.env）或系统遥测信息（sys.info）的权限。",
-      "component": "组件（WIT）",
-      "core_wasm": "WASM 核心模块",
-      "commands_one": "{{count}} 条指令",
-      "commands": "{{count}} 条指令",
-      "registers_commands": "注册了 {{commands}} 条游戏内指令，涉及 {{permissions}} 个玩家权限节点。无法访问 sys.env。",
-      "wasm_module": "WebAssembly 模块",
-      "wasm_component": "WebAssembly 组件",
-      "targeting_api": "{{format}}，目标版本为 Pumpkin API v{{version}}。",
-      "binary_format": "{{format}}。",
-      "depends_on": "依赖 {{count}} 个插件。",
-      "depends_on_one": "依赖 {{count}} 个插件。",
-      "no_dependencies": "不依赖其他插件。",
-      "block_permissions": "下方列出了此插件声明的权限。服务器管理员可在 <setting/> 中禁用其中的任意权限。",
-      "risk_high": "高风险",
-      "risk_medium": "中风险",
-      "risk_low": "低风险",
-      "copy_permission_id": "复制权限标识符",
-      "dependencies": "依赖项",
-      "authors": "作者",
-      "command_permissions": "游戏内指令权限节点（{{count}}）",
-      "grant_permissions": "在 Pumpkin 服务器配置中授予下列权限节点，即可控制哪些玩家能使用此插件的斜杠指令。",
-      "provenance": "WASM 二进制文件来源与 WIT 接口",
-      "checksum": "二进制文件 SHA-256 校验和",
-      "copy_hash": "复制 SHA-256",
-      "imports": "导入的宿主接口（WIT / WASI）",
-      "exports": "插件导出的入口点",
-      "safety_summary": "WASM 安全与权限概览",
-      "safety": "安全与权限",
-      "wasm_sandbox": "WASM 沙箱",
-      "isolated_memory": "隔离的线性内存",
-      "requests_network": "申请网络访问权限",
-      "no_outbound": "无出站网络访问",
-      "scoped_storage": "仅使用指定范围内的文件存储",
-      "no_raw_access": "无法直接访问文件系统",
-      "dependency_count_one": "{{count}} 个依赖项",
-      "dependency_count": "{{count}} 个依赖项",
-      "inspect_capabilities": "查看功能与哈希值"
-    },
-    "host_permissions": {
-      "network_dns": {
-        "label": "DNS 解析",
-        "description": "使用宿主机的 DNS 解析器将域名解析为 IP 地址。"
-      },
-      "network_tcp": {
-        "label": "完整 TCP 套接字访问",
-        "description": "连接远程 TCP 服务，并绑定本地端口以监听传入的 TCP 连接。"
-      },
-      "network_tcp_connect": {
-        "label": "TCP 出站连接",
-        "description": "向远程主机发起 TCP 连接。"
-      },
-      "network_tcp_bind": {
-        "label": "绑定 TCP 端口",
-        "description": "绑定宿主机上的端口，监听传入的 TCP 连接。"
-      },
-      "network_udp": {
-        "label": "完整 UDP 套接字访问",
-        "description": "发送和接收 UDP 数据报，并绑定本地 UDP 套接字。"
-      },
-      "network_udp_connect": {
-        "label": "已连接的 UDP 套接字",
-        "description": "通过已连接的 UDP 套接字与指定的远程端点收发数据报。"
-      },
-      "network_udp_bind": {
-        "label": "绑定 UDP 端口",
-        "description": "绑定本地 UDP 端口以接收传入的数据报。"
-      },
-      "network_udp_outgoingdatagram": {
-        "label": "发送 UDP 数据报",
-        "description": "使用未连接的 UDP 套接字发送数据报。仅凭此权限无法接收回复。"
-      },
-      "network_loopback": {
-        "label": "仅限本机回环",
-        "description": "将套接字操作限制在本机回环地址 localhost（127.0.0.1 / ::1）。"
-      },
-      "network_outbound": {
-        "label": "TCP 和 UDP 出站连接",
-        "description": "连接外部 TCP 和 UDP 服务器，无需绑定监听端口。"
-      },
-      "http_outbound": {
-        "label": "HTTP 和 HTTPS 出站请求",
-        "description": "通过 WASI HTTP 向远程服务器发送 HTTP 和 HTTPS 请求。"
-      },
-      "fs_read_data": {
-        "label": "读取插件数据",
-        "description": "读取插件独立数据目录 plugins/data/<name>/ 中的文件。"
-      },
-      "fs_write_data": {
-        "label": "读写插件数据",
-        "description": "读取、创建和修改插件独立数据目录 plugins/data/<name>/ 中的文件。"
-      },
-      "sys_env": {
-        "label": "全部宿主进程环境变量",
-        "description": "读取服务器进程的所有环境变量。"
-      },
-      "sys_info": {
-        "label": "宿主机系统信息",
-        "description": "读取宿主机的 CPU、内存和操作系统信息。"
-      },
-      "sys_info_cpu": {
-        "label": "宿主机 CPU 信息",
-        "description": "读取宿主机的处理器型号和核心数。"
-      },
-      "sys_info_ram": {
-        "label": "宿主机内存信息",
-        "description": "读取宿主机的内存总量和可用内存量。"
-      },
-      "sys_info_os": {
-        "label": "宿主机操作系统信息",
-        "description": "读取宿主机的操作系统名称和内核版本。"
-      },
-      "server_shutdown": {
-        "label": "关闭服务器",
-        "description": "此插件申请了关闭 Minecraft 服务器的权限。"
-      },
-      "env_variable": {
-        "label": "环境变量（{{name}}）",
-        "description": "读取服务器进程中名为 {{name}} 的环境变量。"
-      },
-      "other_network": {
-        "label": "网络权限（{{id}}）",
-        "description": "访问宿主机的网络协议栈。"
-      },
-      "other_filesystem": {
-        "label": "文件系统权限（{{id}}）",
-        "description": "访问插件在文件系统中的存储空间。"
-      },
-      "custom": {
-        "label": "自定义权限（{{id}}）",
-        "description": "此插件在 PluginMetadata 中声明了这项自定义运行时权限。"
-      }
+      "unknown": "未知",
+      "shutdown": "关闭服务器",
+      "shutdown_detail": "此插件申请了关闭 Minecraft 服务器的权限。"
     },
     "buy_now": "立即购买",
     "pre_order": "立即预购",
@@ -529,14 +372,14 @@
       },
       "1_1_4": {
         "title": "骚扰行为",
-        "desc": "旨在协助人肉搜索、跟踪或针对服务器玩家进行定向骚扰的功能。"
+        "desc": "旨在协助人肉搜索（Doxxing）、跟踪或针对服务器玩家进行定向骚扰的功能。"
       },
       "1_2_1": {
-        "title": "恶意软件",
+        "title": "恶意软件（Malware）",
         "desc": "插件不得包含任何恶意代码，包括病毒、后门、隐藏的“OP”命令或任何在服主不知情的情况下执行操作的代码。"
       },
       "1_2_2": {
-        "title": "网络钓鱼",
+        "title": "网络钓鱼（Phishing）",
         "desc": "插件不得试图从服务器主机窃取用户凭据、令牌（如 Discord 令牌）或任何敏感配置文件。"
       },
       "1_2_3": {
@@ -548,7 +391,7 @@
         "desc": "如果您的插件向外部服务器发送数据（例如用于统计分析或许可证验证），必须在描述中明确披露。"
       },
       "1_3_2": {
-        "title": "退出选项",
+        "title": "退出选项（Opt-out）",
         "desc": "所有遥测或外部数据上报功能都必须提供可禁用的配置选项。"
       },
       "1_3_3": {
@@ -592,7 +435,7 @@
         "desc": "插件不得通过市场以外购买的外部“密钥”或“激活码”来解锁功能。"
       },
       "3_2_1": {
-        "title": "虚假宣传",
+        "title": "虚假宣传（Bait and Switch）",
         "desc": "插件不得在通过审核后更改其主要用途，或将核心功能隐藏在未事先说明的付费墙之后。"
       },
       "3_2_2": {
@@ -600,15 +443,15 @@
         "desc": "被发现刷好评或操纵评分的开发者将被永久封禁。"
       },
       "3_2_3": {
-        "title": "欺诈行为",
-        "desc": "任何被认定为欺诈或“空壳软件”的插件将导致立即永久封禁，并可能向所有受影响用户退款。"
+        "title": "欺诈行为（Scamming）",
+        "desc": "任何被认定为欺诈或“空壳软件（Vaporware）”的插件将导致立即永久封禁，并可能向所有受影响用户退款。"
       },
       "4_1_1": {
         "title": "原创性",
         "desc": "功能少于现有成熟插件的简单克隆或模板级重复作品将被拒绝。"
       },
       "4_1_2": {
-        "title": "垃圾刷屏",
+        "title": "垃圾刷屏（Spam）",
         "desc": "请勿上传多个高度雷同的插件或批量生成的 AI 作品。请将功能整合到一个高质量、可配置的插件中。"
       },
       "4_2_1": {
@@ -646,7 +489,7 @@
       "before_submit_4": "确认您的插件遵循所有安全最佳实践。",
       "safety_lead": "当用户从 PumpkinMarket 下载插件时，他们需要确信该插件是安全的。您的插件不得包含自我复制代码、后门或任何可能损害服务器及其数据的功能。",
       "group_1_1_lead": "插件不得包含冒犯性、缺乏敏感性、令人不安、蓄意令人反感或格调极低的内容。此类内容的示例包括：",
-      "group_1_2_lead": "PumpkinMarket 致力于在平台层面防止“恶意破坏”和恶意利用行为。",
+      "group_1_2_lead": "PumpkinMarket 致力于在平台层面防止“恶意破坏（Griefing）”和恶意利用行为。",
       "group_1_3_lead": "数据隐私是一项基本权利。插件在数据收集方面必须保持透明。",
       "performance_lead": "用户期望插件可靠且高效。未优化的插件可能导致服务器崩溃或产生严重卡顿，从而带来糟糕的用户体验。",
       "group_2_1_lead": "PumpkinMarket 将拒绝尚未完成的插件。我们不接受“占位符”插件或无法正常工作的版本。",
@@ -666,7 +509,6 @@
     "rescan_wasm_tooltip": "通过沙盒化的 WIT get-metadata 提取器重新运行所有现有插件的 .wasm 二进制文件",
     "refresh_console": "刷新控制台",
     "rescan_notice": "已重新扫描 {{scanned}} 个插件文件，更新了 {{updated}} 份检测报告。",
-    "rescan_failed": "重新扫描插件 WASM 元数据失败",
     "loading": "正在加载管理控制台…",
     "mfa_warning": "工作人员账号需要启用双重身份验证 (2FA) 或通行密钥 才能访问审核与管理接口。",
     "enable_mfa": "启用 2FA / 通行密钥",

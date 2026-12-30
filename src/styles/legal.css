@@ -4,8 +4,6 @@
 
 .lg-head {
   display: grid;
-  overflow-wrap: anywhere;
-  hyphens: auto;
   gap: var(--s-4);
   padding-bottom: var(--s-7);
   border-bottom: var(--border) solid var(--pumpkin);
@@ -13,8 +11,6 @@
 
 .lg-head .sticker {
   display: inline-flex;
-  max-width: 100%;
-  white-space: normal;
   align-items: center;
   gap: 8px;
   margin-bottom: var(--s-2);

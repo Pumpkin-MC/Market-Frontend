@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRightLeft, AlertTriangle, CheckCircle, Lock, ShieldAlert, ShieldCheck, Clock, XCircle, UserCheck } from 'lucide-react';
 import api from '../../../lib/api';
-import { studioError, useStudioMessage } from '../useStudioMessage';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
 
@@ -14,6 +13,7 @@ type PendingTransfer = {
     plugin_id: number;
     recipient_id: number;
     recipient_name: string;
+    status: string;
     created_at?: string;
 };
 
@@ -27,8 +27,8 @@ const TransferOwnership = ({ plugin }: Props) => {
     const [twoFactorCode, setTwoFactorCode] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [cancelling, setCancelling] = useState(false);
-    const [error, setError] = useStudioMessage(t);
-    const [success, setSuccess] = useStudioMessage(t);
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
 
     useEffect(() => {
         fetchTransferStatus();
@@ -52,12 +52,12 @@ const TransferOwnership = ({ plugin }: Props) => {
         const cleanCode = twoFactorCode.trim();
 
         if (!cleanRecipient) {
-            setError('studioUi.enter_recipient');
+            setError(t('studioUi.enter_recipient'));
             return;
         }
 
         if (cleanCode.length !== 6) {
-            setError('studioUi.enter_2fa');
+            setError(t('studioUi.enter_2fa'));
             return;
         }
 
@@ -73,10 +73,10 @@ const TransferOwnership = ({ plugin }: Props) => {
             setPendingTransfer(res.data);
             setRecipient('');
             setTwoFactorCode('');
-            const name = res.data.recipient_name;
-            setSuccess(translate => translate('studioUi.transfer_sent', { name }));
-        } catch (err) {
-            setError(studioError(err, 'studioUi.transfer_failed'));
+            setSuccess(t('studioUi.transfer_sent', { name: res.data.recipient_name }));
+        } catch (err: any) {
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.transfer_failed');
+            setError(msg);
         } finally {
             setSubmitting(false);
         }
@@ -90,9 +90,10 @@ const TransferOwnership = ({ plugin }: Props) => {
         try {
             await api.delete(`/plugins/${plugin.id}/transfer`);
             setPendingTransfer(null);
-            setSuccess('studioUi.transfer_cancelled');
-        } catch (err) {
-            setError(studioError(err, 'studioUi.cancel_transfer_failed'));
+            setSuccess(t('studioUi.transfer_cancelled'));
+        } catch (err: any) {
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.cancel_transfer_failed');
+            setError(msg);
         } finally {
             setCancelling(false);
         }
@@ -126,7 +127,7 @@ const TransferOwnership = ({ plugin }: Props) => {
                         <div className="stack st-tight">
                             <span className="row st-tight">
                                 <strong>{t('studio.transfer.pending_to', { name: pendingTransfer.recipient_name })}</strong>
-                                <span className="tag tag-pumpkin">{t('studioUi.pending')}</span>
+                                <span className="tag tag-pumpkin">{pendingTransfer.status === 'pending' ? t('studioUi.pending') : pendingTransfer.status}</span>
                             </span>
                             <p className="small">
                                 {t('studio.transfer.pending_desc', { name: plugin.name })}

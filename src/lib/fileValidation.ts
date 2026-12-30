@@ -1,7 +1,4 @@
-import type { TFunction } from 'i18next';
-
-// Resolve validation failures when displayed so an existing message follows language changes.
-export type ValidationError = (t: TFunction) => string;
+import i18n from './i18n';
 
 /**
  * Industry-standard file validation and sanitization for WebAssembly plugins and images.
@@ -11,7 +8,7 @@ export type ValidationError = (t: TFunction) => string;
 
 export interface WasmValidationResult {
   valid: boolean;
-  error?: ValidationError;
+  error?: string;
   sizeBytes: number;
   wasmType?: 'module' | 'component';
   details?: {
@@ -25,7 +22,7 @@ export interface WasmValidationResult {
 
 export interface ImageValidationResult {
   valid: boolean;
-  error?: ValidationError;
+  error?: string;
   file?: File;
   previewUrl?: string;
   width?: number;
@@ -304,7 +301,7 @@ function extractWasmMetadata(bytes: Uint8Array): { apiVersion?: string; pluginVe
 /**
  * Validates the section stream of a WebAssembly Component Model binary.
  */
-function validateComponentSections(bytes: Uint8Array): { valid: boolean; error?: ValidationError; sectionCount: number } {
+function validateComponentSections(bytes: Uint8Array): { valid: boolean; error?: string; sectionCount: number } {
   let offset = 8;
   let count = 0;
   while (offset < bytes.length) {
@@ -312,15 +309,15 @@ function validateComponentSections(bytes: Uint8Array): { valid: boolean; error?:
     offset += 1;
     // Standard component section IDs are 0 (custom) through 13
     if (sectionId > 13) {
-      return { valid: false, error: t => t('validationUi.section', { id: sectionId, offset: (offset - 1).toString(16) }), sectionCount: count };
+      return { valid: false, error: i18n.t('validationUi.section', { id: sectionId, offset: (offset - 1).toString(16) }), sectionCount: count };
     }
     const lenInfo = readLeb128U32(bytes, offset);
     if (!lenInfo) {
-      return { valid: false, error: t => t('validationUi.section_length', { offset: offset.toString(16) }), sectionCount: count };
+      return { valid: false, error: i18n.t('validationUi.section_length', { offset: offset.toString(16) }), sectionCount: count };
     }
     offset += lenInfo.bytesRead;
     if (offset + lenInfo.value > bytes.length) {
-      return { valid: false, error: t => t('validationUi.oversize_section', { size: lenInfo.value, offset: offset.toString(16) }), sectionCount: count };
+      return { valid: false, error: i18n.t('validationUi.oversize_section', { size: lenInfo.value, offset: offset.toString(16) }), sectionCount: count };
     }
     offset += lenInfo.value;
     count++;
@@ -335,18 +332,18 @@ function validateComponentSections(bytes: Uint8Array): { valid: boolean; error?:
  */
 export async function validateWasmFile(file: File): Promise<WasmValidationResult> {
   if (!file) {
-    return { valid: false, error: t => t('validationUi.no_file'), sizeBytes: 0 };
+    return { valid: false, error: i18n.t('validationUi.no_file'), sizeBytes: 0 };
   }
 
   if (!file.name.toLowerCase().endsWith('.wasm')) {
-    return { valid: false, error: t => t('validationUi.extension'), sizeBytes: file.size };
+    return { valid: false, error: i18n.t('validationUi.extension'), sizeBytes: file.size };
   }
 
   if (file.size > MAX_WASM_SIZE_BYTES) {
     const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
     return {
       valid: false,
-      error: t => t('validationUi.size', { size: sizeMb }),
+      error: i18n.t('validationUi.size', { size: sizeMb }),
       sizeBytes: file.size,
     };
   }
@@ -354,7 +351,7 @@ export async function validateWasmFile(file: File): Promise<WasmValidationResult
   if (file.size < 8) {
     return {
       valid: false,
-      error: t => t('validationUi.small'),
+      error: i18n.t('validationUi.small'),
       sizeBytes: file.size,
     };
   }
@@ -373,7 +370,7 @@ export async function validateWasmFile(file: File): Promise<WasmValidationResult
     if (!isMagicValid) {
       return {
         valid: false,
-        error: t => t('validationUi.header'),
+        error: i18n.t('validationUi.header'),
         sizeBytes: file.size,
       };
     }
@@ -395,7 +392,7 @@ export async function validateWasmFile(file: File): Promise<WasmValidationResult
     if (!isCoreModule && !isComponentModel) {
       return {
         valid: false,
-        error: t => t('validationUi.version'),
+        error: i18n.t('validationUi.version'),
         sizeBytes: file.size,
       };
     }
@@ -409,7 +406,7 @@ export async function validateWasmFile(file: File): Promise<WasmValidationResult
         if (!isValid) {
           return {
             valid: false,
-            error: t => t('validationUi.corrupt'),
+            error: i18n.t('validationUi.corrupt'),
             sizeBytes: file.size,
           };
         }
@@ -434,7 +431,7 @@ export async function validateWasmFile(file: File): Promise<WasmValidationResult
     if (!componentCheck.valid) {
       return {
         valid: false,
-        error: componentCheck.error ?? (t => t('validationUi.component')),
+        error: componentCheck.error || i18n.t('validationUi.component'),
         sizeBytes: file.size,
       };
     }
@@ -451,10 +448,10 @@ export async function validateWasmFile(file: File): Promise<WasmValidationResult
         pluginVersion: meta.pluginVersion,
       },
     };
-  } catch {
+  } catch (err: any) {
     return {
       valid: false,
-      error: t => t('validationUi.inspect', { error: t('validationUi.unknown') }),
+      error: i18n.t('validationUi.inspect', { error: err.message || i18n.t('validationUi.unknown') }),
       sizeBytes: file.size,
     };
   }
@@ -484,14 +481,13 @@ export async function validateAndSanitizeImage(
   } = options;
 
   if (!file) {
-    return { valid: false, error: t => t('validationUi.no_image') };
+    return { valid: false, error: i18n.t('validationUi.no_image') };
   }
 
-  const { name } = file;
   if (file.size > MAX_RAW_IMAGE_BYTES) {
     return {
       valid: false,
-      error: t => t('validationUi.image_size', { name }),
+      error: i18n.t('validationUi.image_size', { name: file.name }),
     };
   }
 
@@ -531,7 +527,7 @@ export async function validateAndSanitizeImage(
     if (!isPng && !isJpeg && !isWebp) {
       return {
         valid: false,
-        error: t => t('validationUi.image_type', { name }),
+        error: i18n.t('validationUi.image_type', { name: file.name }),
       };
     }
 
@@ -539,22 +535,17 @@ export async function validateAndSanitizeImage(
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
 
-    const loaded = await new Promise<{ width: number; height: number } | null>(resolve => {
+    const loaded = await new Promise<{ width: number; height: number }>((resolve, reject) => {
       img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
-      img.onerror = () => resolve(null);
+      img.onerror = () => reject(new Error(i18n.t('validationUi.corrupt_image')));
       img.src = objectUrl;
     });
-
-    if (!loaded) {
-      URL.revokeObjectURL(objectUrl);
-      return { valid: false, error: t => t('validationUi.corrupt_image') };
-    }
 
     if (loaded.width < minWidth || loaded.height < minHeight) {
       URL.revokeObjectURL(objectUrl);
       return {
         valid: false,
-        error: t => t('validationUi.dimensions', { width: loaded.width, height: loaded.height, minWidth, minHeight }),
+        error: i18n.t('validationUi.dimensions', { width: loaded.width, height: loaded.height, minWidth, minHeight }),
       };
     }
 
@@ -570,7 +561,7 @@ export async function validateAndSanitizeImage(
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       URL.revokeObjectURL(objectUrl);
-      return { valid: false, error: t => t('validationUi.canvas') };
+      return { valid: false, error: i18n.t('validationUi.canvas') };
     }
 
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
@@ -581,7 +572,7 @@ export async function validateAndSanitizeImage(
     const blob: Blob | null = await new Promise(res => canvas.toBlob(res, mimeType, quality));
 
     if (!blob) {
-      return { valid: false, error: t => t('validationUi.encoding') };
+      return { valid: false, error: i18n.t('validationUi.encoding') };
     }
 
     const sanitizedFile = new File([blob], file.name.replace(/\.[^.]+$/, mimeType === 'image/webp' ? '.webp' : '.png'), {
@@ -599,10 +590,10 @@ export async function validateAndSanitizeImage(
       width: targetWidth,
       height: targetHeight,
     };
-  } catch {
+  } catch (err: any) {
     return {
       valid: false,
-      error: t => t('validationUi.process_image', { name, error: t('validationUi.invalid_file') }),
+      error: i18n.t('validationUi.process_image', { name: file.name, error: err.message || i18n.t('validationUi.invalid_file') }),
     };
   }
 }

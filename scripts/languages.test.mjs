@@ -25,9 +25,10 @@ test('every legacy preference maps to a full code and a valid browser tag', () =
   }
 });
 
-test('every language ships the base, UI and legal catalogs', async () => {
+test('all full codes ship shared catalogs and English and Chinese also ship UI and legal catalogs', async () => {
   for (const code of Object.values(preferences)) {
-    for (const folder of ['', 'ui/', 'legal/']) {
+    const folders = ['en_us', 'zh_cn', 'zh_tw', 'zh_hk'].includes(code) ? ['', 'ui/', 'legal/'] : [''];
+    for (const folder of folders) {
       const file = new URL(`../src/locales/${folder}${code}.json`, import.meta.url);
       const catalog = await Bun.file(file).json();
       expect(Object.keys(catalog).length).toBeGreaterThan(0);

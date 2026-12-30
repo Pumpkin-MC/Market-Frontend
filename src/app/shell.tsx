@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, Menu, Plus, Server, Store, X } from 'lucide-react';
@@ -157,7 +157,6 @@ const StudioMasthead = ({ user }: any) => {
   );
   const actions = (
     <>
-      <LanguageSelector />
       <Link to="/" className="button button-sm" onClick={menu.close}><Store />{t('nav.store', 'Store')}</Link>
       {user && <UserChip user={user} onNavigate={menu.close} />}
     </>
@@ -471,34 +470,23 @@ export const ServersLayout = () => {
   );
 };
 
-const LANGUAGE_SAVE_DELAY_MS = 200;
-
 const LanguageSelector = () => {
   const { t, i18n } = useTranslation();
   const { user, login } = useAuth();
-  const pending = useRef<number | undefined>(undefined);
-  const saving = useRef(Promise.resolve());
 
-  useEffect(() => () => {
-    window.clearTimeout(pending.current);
-    pending.current = undefined;
-  }, [user?.id]);
-
-  const handleLanguageChange = (newLang: string) => {
+  const handleLanguageChange = async (newLang: string) => {
     const newLanguage = resolveLanguage(newLang);
-    void i18n.changeLanguage(languageTag(newLanguage));
-    if (!user) return;
-
-    // Serialize account writes. Applying an older response token would switch the UI back.
-    window.clearTimeout(pending.current);
-    const timer = window.setTimeout(() => {
-      saving.current = saving.current.then(async () => {
-        if (pending.current !== timer) return;
+    await i18n.changeLanguage(languageTag(newLanguage));
+    if (user) {
+      try {
         const res = await api.post('/user/change-language', { newLanguage });
-        if (pending.current === timer && res.data.token) login(res.data.token);
-      }).catch(err => console.error('Failed to update language on server', err));
-    }, LANGUAGE_SAVE_DELAY_MS);
-    pending.current = timer;
+        if (res.data.token) {
+          login(res.data.token);
+        }
+      } catch (err) {
+        console.error('Failed to update language on server', err);
+      }
+    }
   };
 
   const currentLang = resolveLanguage(i18n.language);

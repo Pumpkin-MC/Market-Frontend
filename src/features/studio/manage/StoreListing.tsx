@@ -1,4 +1,3 @@
-import type { ParseKeys } from 'i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +9,6 @@ import {
     withDefaultDescription, type DescriptionDrafts,
 } from './listingLocales';
 import api from '../../../lib/api';
-import { studioError, useStudioMessage } from '../useStudioMessage';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
 import { validateAndSanitizeImage } from '../../../lib/fileValidation';
@@ -74,11 +72,11 @@ const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
             .sort((a, b) => collator.compare(a.name, b.name));
     }, [i18n.language]);
     const used = new Set(usedCodes.map(normalizeLocaleKey));
-    const query = search.trim().toLocaleLowerCase(i18n.language);
-    const codeQuery = normalizeLocaleKey(search);
+    const query = search.trim().toLowerCase();
+    const codeQuery = normalizeLocaleKey(query);
     const filtered = locales.filter(({ code, name }) => {
         const key = normalizeLocaleKey(code);
-        return !used.has(key) && (name.toLocaleLowerCase(i18n.language).includes(query) || key.includes(codeQuery));
+        return !used.has(key) && (name.toLowerCase().includes(query) || key.includes(codeQuery));
     });
 
     return (
@@ -119,7 +117,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
     const navigate = useNavigate();
     const [saving, setSaving] = useState(false);
     const [saveSuccess, setSaveSuccess] = useState(false);
-    const [saveError, setSaveError] = useState<ParseKeys | null>(null);
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [name, setName] = useState(plugin.name);
     const [descriptions, setDescriptions] = useState(() =>
         withDefaultDescription(descriptionDrafts(plugin.translated_descriptions))
@@ -155,8 +153,8 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
 
     const [iconFile, setIconFile] = useState<File | null>(null);
     const [iconPreview, setIconPreview] = useState<string | null>(plugin.preview_path || null);
-    const [iconValidationErr, setIconValidationErr] = useStudioMessage(t);
-    const [screenshotValidationErr, setScreenshotValidationErr] = useStudioMessage(t);
+    const [iconValidationErr, setIconValidationErr] = useState<string | null>(null);
+    const [screenshotValidationErr, setScreenshotValidationErr] = useState<string | null>(null);
     const [processingImage, setProcessingImage] = useState(false);
 
     const [commands, setCommands] = useState<Array<{
@@ -229,13 +227,13 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     minHeight: 32,
                 });
                 if (!res.valid || !res.file) {
-                    setIconValidationErr(res.error ?? 'studioUi.invalid_icon');
+                    setIconValidationErr(res.error || t('studioUi.invalid_icon'));
                     return;
                 }
                 setIconFile(res.file);
                 setIconPreview(res.previewUrl || URL.createObjectURL(res.file));
-            } catch {
-                setIconValidationErr('studioUi.process_icon_failed');
+            } catch (err: any) {
+                setIconValidationErr(err.message || t('studioUi.process_icon_failed'));
             } finally {
                 setProcessingImage(false);
             }
@@ -284,8 +282,9 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
             setSaveSuccess(true);
             onSaved();
             setTimeout(() => setSaveSuccess(false), 3000);
-        } catch (err) {
-            setSaveError(studioError(err, 'studioUi.save_details_failed'));
+        } catch (err: any) {
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.save_details_failed');
+            setSaveError(msg);
         } finally {
             setSaving(false);
         }
@@ -296,8 +295,9 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
         try {
             await api.delete(`/plugins/screenshots/${screenId}`);
             setScreenshots(prev => prev.filter(s => s.id !== screenId));
-        } catch (err) {
-            setSaveError(studioError(err, 'studioUi.delete_screenshot_failed'));
+        } catch (err: any) {
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.delete_screenshot_failed');
+            setSaveError(msg);
         }
     };
 
@@ -317,8 +317,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     minHeight: 100,
                 });
                 if (!res.valid || !res.file) {
-                    const name = f.name;
-                    setScreenshotValidationErr(res.error ?? (translate => translate('studioUi.invalid_screenshot', { name })));
+                    setScreenshotValidationErr(res.error || t('studioUi.invalid_screenshot', { name: f.name }));
                     continue;
                 }
                 validFiles.push(res.file);
@@ -331,14 +330,14 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                 setScreenshots(prev => [...prev, ...(res.data.screenshots || [])]);
             }
         } catch {
-            setScreenshotValidationErr('studioUi.upload_screenshot_failed');
+            setScreenshotValidationErr(t('studioUi.upload_screenshot_failed'));
         } finally {
             setProcessingImage(false);
             e.target.value = '';
         }
     };
 
-    const twoFaError = saveError === 'studio.readiness.check_security_missing';
+    const needs2fa = (msg: string) => msg.toLowerCase().includes('2fa') || msg.toLowerCase().includes('two-factor');
 
     return (
         <div className="st-tab">
@@ -622,9 +621,9 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     <div className="notice notice-danger">
                         <span className="mark-box mark-box-danger"><Lock /></span>
                         <p className="notice-text">
-                            <strong>{twoFaError ? t('studio.listing.tfa_required') : t('studio.listing.save_error')}</strong> {t(saveError)}
+                            <strong>{needs2fa(saveError) ? t('studio.listing.tfa_required') : t('studio.listing.save_error')}</strong> {saveError}
                         </p>
-                        {(twoFaError || !user?.totp_enabled) && (
+                        {(needs2fa(saveError) || !user?.totp_enabled) && (
                             <button
                                 type="button"
                                 className="button button-primary button-sm"

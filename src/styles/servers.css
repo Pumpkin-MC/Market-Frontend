@@ -442,7 +442,6 @@ a.sv-tag-badge:hover {
 
 .sv-ip-btn {
   display: inline-flex;
-  max-width: 100%;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
@@ -453,11 +452,6 @@ a.sv-tag-badge:hover {
   font-size: var(--t-13);
   cursor: pointer;
   transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
-}
-
-.sv-ip-btn strong {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .sv-ip-btn:hover {

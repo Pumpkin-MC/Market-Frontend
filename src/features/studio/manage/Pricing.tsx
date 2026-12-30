@@ -1,10 +1,8 @@
-import type { ParseKeys } from 'i18next';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DollarSign, ExternalLink, Save, Zap, Lock, Percent, Tag, AlertTriangle, CheckCircle, ShieldCheck } from 'lucide-react';
 import api from '../../../lib/api';
-import { studioError } from '../useStudioMessage';
 import type { PluginData } from './ManagePluginPage';
 import { useAuth } from '../../../app/auth';
 
@@ -31,7 +29,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
     ];
     const [saving, setSaving] = useState(false);
     const [pricingSuccess, setPricingSuccess] = useState(false);
-    const [pricingError, setPricingError] = useState<ParseKeys | null>(null);
+    const [pricingError, setPricingError] = useState<string | null>(null);
 
     const [licenseType, setLicenseType]   = useState<LicenseType>(plugin.type === 'paid' ? 'paid' : 'free');
     const [price, setPrice]               = useState((plugin.price_cents ?? 0) / 100 || 4.99);
@@ -91,14 +89,15 @@ const Pricing = ({ plugin, onSaved }: Props) => {
             setPricingSuccess(true);
             onSaved();
             setTimeout(() => setPricingSuccess(false), 3000);
-        } catch (err) {
-            setPricingError(studioError(err, 'studioUi.save_pricing_failed'));
+        } catch (err: any) {
+            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.save_pricing_failed');
+            setPricingError(msg);
         } finally {
             setSaving(false);
         }
     };
 
-    const twoFaError = pricingError === 'studio.readiness.check_security_missing';
+    const twoFaError = pricingError ? (pricingError.toLowerCase().includes('2fa') || pricingError.toLowerCase().includes('two-factor')) : false;
 
     return (
         <div className="st-tab">
@@ -307,7 +306,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
                         <span className="mark-box mark-box-danger"><Lock /></span>
                         <p className="notice-text">
                             <strong>{twoFaError ? t('studio.listing.tfa_required') : t('studio.pricing.pricing_error')}</strong>
-                            <span className="ledger-sub">{t(pricingError)}</span>
+                            <span className="ledger-sub">{pricingError}</span>
                         </p>
                         {(twoFaError || !user?.totp_enabled) && (
                             <button

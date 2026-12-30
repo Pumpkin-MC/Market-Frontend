@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import type { SettingsMessage } from './SettingsPage';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -231,7 +230,7 @@ const formatMemory = (mb: number | null | undefined): string => {
 };
 
 export const LinkedServersSection: React.FC<{
-  onToast?: (message: SettingsMessage, type: 'success' | 'error') => void;
+  onToast?: (text: string, type: 'success' | 'error') => void;
 }> = ({ onToast }) => {
   const { t } = useTranslation();
   const sso = useCrossSubdomainSso();
@@ -290,8 +289,8 @@ export const LinkedServersSection: React.FC<{
           `/user/servers/${serverId}/listing`
         );
         syncListingForm(res.data);
-      } catch {
-        onToast?.('serversUi.loadListingError', 'error');
+      } catch (err: any) {
+        onToast?.(err.response?.data?.error || i18n.t('serversUi.loadListingError'), 'error');
       } finally {
         setLoadingListing(false);
       }
@@ -313,8 +312,8 @@ export const LinkedServersSection: React.FC<{
         const firstVine = list.find((s) => s.serverType === 'vine');
         return firstVine?.id ?? list[0]?.id ?? null;
       });
-    } catch {
-      onToast?.('serversUi.loadServersError', 'error');
+    } catch (err: any) {
+      onToast?.(err.response?.data?.error || i18n.t('serversUi.loadServersError'), 'error');
     } finally {
       setLoadingList(false);
     }
@@ -328,8 +327,8 @@ export const LinkedServersSection: React.FC<{
           `/user/servers/${serverId}/telemetry?range=${selectedRange}`
         );
         setDetail(res.data);
-      } catch {
-        onToast?.('serversUi.loadTelemetryError', 'error');
+      } catch (err: any) {
+        onToast?.(err.response?.data?.error || i18n.t('serversUi.loadTelemetryError'), 'error');
       } finally {
         setLoadingDetail(false);
       }
@@ -384,10 +383,13 @@ export const LinkedServersSection: React.FC<{
         isDefault,
       });
       await loadServers();
-      onToast?.('serversUi.connected', 'success');
+      onToast?.(t('serversUi.connected'), 'success');
       return true;
-    } catch {
-      onToast?.('serversUi.connectFailed', 'error');
+    } catch (err: any) {
+      onToast?.(
+        err.response?.data?.error || t('serversUi.connectFailed'),
+        'error'
+      );
       return false;
     }
   };
@@ -399,9 +401,9 @@ export const LinkedServersSection: React.FC<{
     try {
       await api.delete(`/user/servers/${proxyServerId}/connections/${backendServerId}`);
       await loadServers();
-      onToast?.('serversUi.disconnected', 'success');
-    } catch {
-      onToast?.('serversUi.disconnectFailed', 'error');
+      onToast?.(t('serversUi.disconnected'), 'success');
+    } catch (err: any) {
+      onToast?.(err.response?.data?.error || t('serversUi.disconnectFailed'), 'error');
     }
   };
 
@@ -427,9 +429,9 @@ export const LinkedServersSection: React.FC<{
       );
       setRenamingId(null);
       void loadServers();
-      onToast?.('serversUi.renamed', 'success');
-    } catch {
-      onToast?.('serversUi.renameFailed', 'error');
+      onToast?.(t('serversUi.renamed'), 'success');
+    } catch (err: any) {
+      onToast?.(err.response?.data?.error || t('serversUi.renameFailed'), 'error');
     }
   };
 
@@ -448,9 +450,9 @@ export const LinkedServersSection: React.FC<{
         }
         return remaining;
       });
-      onToast?.('serversUi.removedLink', 'success');
-    } catch {
-      onToast?.('serversUi.unlinkFailed', 'error');
+      onToast?.(t('serversUi.removedLink'), 'success');
+    } catch (err: any) {
+      onToast?.(err.response?.data?.error || t('serversUi.unlinkFailed'), 'error');
     }
   };
 
@@ -476,9 +478,14 @@ export const LinkedServersSection: React.FC<{
       setServers((prev) =>
         prev.map((s) => (s.id === activeServer.id ? { ...s, isPublic: res.data.isListed } : s))
       );
-      onToast?.(res.data.isListed ? 'serversUi.published' : 'serversUi.savedListing', 'success');
-    } catch {
-      onToast?.('serversUi.saveFailed', 'error');
+      onToast?.(
+        res.data.isListed
+          ? t('serversUi.published')
+          : t('serversUi.savedListing'),
+        'success'
+      );
+    } catch (err: any) {
+      onToast?.(err.response?.data?.error || t('serversUi.saveFailed'), 'error');
     } finally {
       setSavingListing(false);
     }
@@ -499,7 +506,7 @@ export const LinkedServersSection: React.FC<{
         quality: 0.9,
       });
       if (!validated.valid || !validated.file) {
-        onToast?.(validated.error ?? 'serversUi.invalidIcon', 'error');
+        onToast?.(validated.error || t('serversUi.invalidIcon'), 'error');
         return;
       }
 
@@ -511,9 +518,9 @@ export const LinkedServersSection: React.FC<{
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
       setListing((prev) => (prev ? { ...prev, iconUrl: res.data.iconUrl } : prev));
-      onToast?.('serversUi.updatedIcon', 'success');
-    } catch {
-      onToast?.('serversUi.uploadFailed', 'error');
+      onToast?.(t('serversUi.updatedIcon'), 'success');
+    } catch (err: any) {
+      onToast?.(err.response?.data?.error || t('serversUi.uploadFailed'), 'error');
     } finally {
       setUploadingIcon(false);
     }
@@ -525,9 +532,9 @@ export const LinkedServersSection: React.FC<{
     try {
       await api.delete(`/user/servers/${activeServer.id}/icon`);
       setListing((prev) => (prev ? { ...prev, iconUrl: null } : prev));
-      onToast?.('serversUi.removedIcon', 'success');
-    } catch {
-      onToast?.('serversUi.removeFailed', 'error');
+      onToast?.(t('serversUi.removedIcon'), 'success');
+    } catch (err: any) {
+      onToast?.(err.response?.data?.error || t('serversUi.removeFailed'), 'error');
     } finally {
       setUploadingIcon(false);
     }
@@ -2080,7 +2087,7 @@ export const LinkedServersSection: React.FC<{
                         maxTags={MAX_SERVER_TAGS}
                         onMaxReached={() =>
                           onToast?.(
-                            t => t('serversUi.tagError', { limit: MAX_SERVER_TAGS }),
+                            t('serversUi.tagError', { limit: MAX_SERVER_TAGS }),
                             'error'
                           )
                         }

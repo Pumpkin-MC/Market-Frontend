@@ -14,12 +14,9 @@ function getRegionNames(language: string) {
 }
 
 export function regionName({ country, countryName }: Region, language: string) {
+  if (!country || !/^[a-z]{2}$/i.test(country)) return countryName || country || '';
   const names = getRegionNames(language);
-  const region = country && /^[a-z]{2}$/i.test(country) && names.of(country.toUpperCase());
-  if (region) return region;
-  const fallback = countryName || country || '';
-  if (fallback === 'Unknown' || fallback === 'Global / Unknown') return names.of('ZZ') || '—';
-  return fallback;
+  return names.of(country.toUpperCase()) || countryName || country;
 }
 
 export function getCountryOptions(language: string) {
