@@ -257,7 +257,7 @@ const StaffPage = () => {
     const [actionResolutionStatus, setActionResolutionStatus] = useState<'resolved' | 'dismissed'>('resolved');
     const [actionBusy, setActionBusy] = useState(false);
     const [rescanBusy, setRescanBusy] = useState(false);
-    const [rescanNotice, setRescanNotice] = useState<string | null>(null);
+    const [rescanNotice, setRescanNotice] = useState<{ scanned: number; updated: number } | 'failed' | null>(null);
 
     const handleRescanWasmMetadata = async () => {
         if (rescanBusy) return;
@@ -268,10 +268,10 @@ const StaffPage = () => {
             const res = await api.post('/admin/plugins/rescan-wasm', { force_all: true });
             const scanned = res.data?.scanned ?? 0;
             const updated = res.data?.updated ?? 0;
-            setRescanNotice(t('staff.rescan_notice', { scanned, updated }));
+            setRescanNotice({ scanned, updated });
             await fetchAllOverviewData();
-        } catch (err: any) {
-            setError(extractErrorMessage(err, t('staffUi.rescan_failed')));
+        } catch {
+            setRescanNotice('failed');
         } finally {
             setRescanBusy(false);
         }
@@ -1223,10 +1223,15 @@ const StaffPage = () => {
                         </button>
                     </div>
                 </div>
-                {rescanNotice && (
+                {rescanNotice === 'failed' ? (
+                    <div className="notice notice-danger">
+                        <CircleAlert />
+                        <span>{t('staff.rescan_failed')}</span>
+                    </div>
+                ) : rescanNotice && (
                     <div className="notice notice-success">
                         <Check />
-                        <span>{rescanNotice}</span>
+                        <span>{t('staff.rescan_notice', rescanNotice)}</span>
                     </div>
                 )}
 

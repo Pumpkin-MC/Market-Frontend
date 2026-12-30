@@ -1,11 +1,35 @@
 import { expect, test } from 'bun:test';
 import { createInstance } from 'i18next';
+import { LANGUAGE_OPTIONS, languageTag } from '../src/lib/languages.ts';
 import { hostPermissionText, permissionScanLabel, reportPermissionScan, staffPermissionScan } from '../src/lib/wasmPermissions.ts';
 import en from '../src/locales/en_us.json';
 import zh from '../src/locales/zh_cn.json';
 
 const component = { has_binary: true, is_component: true };
 const inspect = wasm_capabilities => staffPermissionScan({ has_binary: true, wasm_capabilities });
+
+test('risk labels and inspection hints switch languages without the optional UI catalog', async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: 'en-US', fallbackLng: 'en-US', resources: { 'en-US': { translation: en } } });
+  for (const { value } of LANGUAGE_OPTIONS) {
+    const tag = languageTag(value);
+    const catalog = await Bun.file(new URL(`../src/locales/${value}.json`, import.meta.url)).json();
+    i18n.addResourceBundle(tag, 'translation', catalog);
+    await i18n.changeLanguage(tag);
+
+    const risks = ['low', 'medium', 'high'].map(level => i18n.t(`plugin.security.risk_${level}`));
+    expect(new Set(risks).size).toBe(3);
+    if (value !== 'en_us') {
+      for (const risk of risks) expect(['LOW', 'MEDIUM', 'HIGH']).not.toContain(risk);
+    }
+    for (const key of ['plugin.security.block_permissions', 'plugin.security.inspect_capabilities', 'staff.rescan_failed']) {
+      expect(i18n.t(key, { returnDetails: true }).usedLng).toBe(tag);
+    }
+    expect(i18n.t('plugin.security.block_permissions')).toContain('<setting/>');
+    expect(i18n.t('plugin.security.commands', { count: 1 })).toContain('1');
+    expect(i18n.t('plugin.security.commands', { count: 2 })).toContain('2');
+  }
+});
 
 test('permission details follow the selected language and keep distinct socket operations', async () => {
   const i18n = createInstance();

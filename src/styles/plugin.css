@@ -1086,6 +1086,15 @@
   box-shadow: 4px 4px 0 var(--fg);
 }
 
+.pd-safety-card .button {
+  height: auto;
+  min-height: var(--h);
+  padding-block: 5px;
+  white-space: normal;
+  line-height: 1.25;
+  text-align: start;
+}
+
 .pd-safety-list {
   display: grid;
   gap: 10px;
@@ -1143,6 +1152,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
+}
+
+.pd-inspector .tag {
+  height: auto;
+  min-height: 24px;
+  padding-block: 2px;
+  white-space: normal;
+  line-height: 1.3;
 }
 
 .pd-cap-title {

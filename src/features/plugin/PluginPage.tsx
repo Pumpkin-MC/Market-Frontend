@@ -844,18 +844,18 @@ const PluginPage = () => {
   const scanLabel = permissionScanLabel(scan, t);
   const scanDetail = scan.status === 'extracted' ? null : t(`plugin.permission_scan.${scan.status}_detail`);
   const deps = sec?.dependencies ?? sec?.plugin_metadata?.dependencies;
-  const binaryFormat = sec?.is_component ? t('storeUi.wasm_component')
-    : scan.status === 'not_applicable' ? t('storeUi.wasm_module') : null;
+  const binaryFormat = sec?.is_component ? t('plugin.security.wasm_component')
+    : scan.status === 'not_applicable' ? t('plugin.security.wasm_module') : null;
   const coreAccess = scan.status === 'not_applicable' ? [
-    sec?.network_access && t('storeUi.network'),
-    sec?.filesystem_access && t('storeUi.filesystem'),
-    sec?.system_access && t('storeUi.system_commands'),
+    sec?.network_access && t('plugin.security.network'),
+    sec?.filesystem_access && t('plugin.security.filesystem'),
+    sec?.system_access && t('plugin.security.system_commands'),
   ].filter((label): label is string => !!label) : [];
 
   const tabList: [typeof tab, string, number?][] = [
     ['overview', t('plugin.tabs.overview')],
     ...(commandCount > 0 ? [['commands', t('plugin.commands.title', 'Commands'), commandCount] as [typeof tab, string, number]] : []),
-    ['security', t('storeUi.capabilities')],
+    ['security', t('plugin.security.capabilities')],
   ];
 
   const activeTab = tabList.some(([key]) => key === tab) ? tab : 'overview';
@@ -1287,11 +1287,11 @@ const PluginPage = () => {
                 const imports = sec?.imported_interfaces ?? [];
                 const exportsList = sec?.exported_interfaces ?? [];
                 return (
-                  <section className="stack pd-inspector" aria-label={t('storeUi.inspector')}>
+                  <section className="stack pd-inspector" aria-label={t('plugin.security.inspector')}>
                     <div className={`notice ${scan.status === 'failed' ? 'notice-danger' : scan.status === 'unavailable' ? 'notice-warning' : 'notice-plain'}`}>
                       {scan.status === 'extracted' ? (
                         <p className="notice-text">
-                          <Trans i18nKey="storeUi.inspector_description" components={{ entrypoint: <code>pumpkin:plugin/metadata#get-metadata</code> }} />
+                          <Trans i18nKey="plugin.security.inspector_description" components={{ entrypoint: <code>pumpkin:plugin/metadata#get-metadata</code> }} />
                         </p>
                       ) : (
                         <div className="notice-text pd-notice-body">
@@ -1309,86 +1309,86 @@ const PluginPage = () => {
                     <div className="pd-safety-grid">
                       {scan.status === 'extracted' && <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Cpu /> {t('storeUi.sandbox')}</span>
-                          <span className="tag tag-success">{t('storeUi.enforced')}</span>
+                          <span className="pd-cap-title"><Cpu /> {t('plugin.security.sandbox')}</span>
+                          <span className="tag tag-success">{t('plugin.security.enforced')}</span>
                         </div>
                         <p className="small muted">
-                          <Trans i18nKey="storeUi.sandbox_description" components={{ permissions: <code>PluginMetadata.permissions</code> }} />
+                          <Trans i18nKey="plugin.security.sandbox_description" components={{ permissions: <code>PluginMetadata.permissions</code> }} />
                         </p>
                       </div>}
 
                       {sec && <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Fingerprint /> {t('storeUi.signature')}</span>
+                          <span className="pd-cap-title"><Fingerprint /> {t('plugin.security.signature')}</span>
                           <span className={`tag ${sec.ed25519_signed ? 'tag-success' : 'tag-warning'}`}>
-                            {sec.ed25519_signed ? t('storeUi.verified') : t('storeUi.pending_build')}
+                            {sec.ed25519_signed ? t('plugin.security.verified') : t('plugin.security.pending_build')}
                           </span>
                         </div>
                         <p className="small muted">
                           {sec.ed25519_signed
-                            ? t('storeUi.signature_description')
-                            : t('storeUi.signature_pending')}
+                            ? t('plugin.security.signature_description')
+                            : t('plugin.security.signature_pending')}
                         </p>
                       </div>}
 
                       {runtimePerms && typeof sec?.network_access === 'boolean' && <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Globe /> {t('storeUi.network')}</span>
+                          <span className="pd-cap-title"><Globe /> {t('plugin.security.network')}</span>
                           <span className={`tag ${sec.network_access ? 'tag-warning' : 'tag-success'}`}>
-                            {sec.network_access ? t('storeUi.requested') : t('storeUi.no_network')}
+                            {sec.network_access ? t('plugin.security.requested') : t('plugin.security.no_network')}
                           </span>
                         </div>
                         <p className="small muted">
                           {sec.network_access
-                            ? t('storeUi.network_requested')
-                            : t('storeUi.network_not_requested')}
+                            ? t('plugin.security.network_requested')
+                            : t('plugin.security.network_not_requested')}
                         </p>
                       </div>}
 
                       {runtimePerms && typeof sec?.filesystem_access === 'boolean' && <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><HardDrive /> {t('storeUi.filesystem')}</span>
+                          <span className="pd-cap-title"><HardDrive /> {t('plugin.security.filesystem')}</span>
                           <span className={`tag ${sec.filesystem_access ? 'tag-warning' : 'tag-success'}`}>
-                            {sec.filesystem_access ? t('storeUi.data_folder') : t('storeUi.isolated')}
+                            {sec.filesystem_access ? t('plugin.security.data_folder') : t('plugin.security.isolated')}
                           </span>
                         </div>
                         <p className="small muted">
                           {sec.filesystem_access
-                            ? t('storeUi.filesystem_requested')
-                            : t('storeUi.filesystem_not_requested')}
+                            ? t('plugin.security.filesystem_requested')
+                            : t('plugin.security.filesystem_not_requested')}
                         </p>
                       </div>}
 
                       {runtimePerms && typeof sec?.system_access === 'boolean' && <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Terminal /> {t('storeUi.system_commands')}</span>
+                          <span className="pd-cap-title"><Terminal /> {t('plugin.security.system_commands')}</span>
                           <span className={`tag ${shutdown ? 'tag-danger' : sec.system_access ? 'tag-warning' : 'tag-fg'}`}>
                             {shutdown ? shutdown.label
-                              : sec.system_access ? t('storeUi.host_info') : t('storeUi.commands', { count: commandCount })}
+                              : sec.system_access ? t('plugin.security.host_info') : t('plugin.security.commands', { count: commandCount })}
                           </span>
                         </div>
                         <p className="small muted">
                           {shutdown?.description}{' '}
                           {sec.system_access
-                            ? hostInfo && t('storeUi.host_requested')
+                            ? hostInfo && t('plugin.security.host_requested')
                             : commandCount > 0
-                              ? t('storeUi.registers_commands', { commands: commandCount, permissions: cmdPerms.length })
-                              : t('storeUi.host_not_requested')}
+                              ? t('plugin.security.registers_commands', { commands: commandCount, permissions: cmdPerms.length })
+                              : t('plugin.security.host_not_requested')}
                         </p>
                       </div>}
 
                       {sec?.has_binary && binaryFormat && <div className="pd-cap-card">
                         <div className="pd-cap-head">
-                          <span className="pd-cap-title"><Package /> {t('storeUi.binary_abi')}</span>
+                          <span className="pd-cap-title"><Package /> {t('plugin.security.binary_abi')}</span>
                           <span className="tag tag-pumpkin">
-                            {sec.is_component ? t('storeUi.component') : t('storeUi.core_wasm')}
+                            {sec.is_component ? t('plugin.security.component') : t('plugin.security.core_wasm')}
                           </span>
                         </div>
                         <p className="small muted">
                           {plugin.api_version
-                            ? t('storeUi.targeting_api', { format: binaryFormat, version: plugin.api_version })
-                            : t('storeUi.binary_format', { format: binaryFormat })}{' '}
-                          {scan.status === 'extracted' && deps && (deps.length > 0 ? t('storeUi.depends_on', { count: deps.length }) : t('storeUi.no_dependencies'))}
+                            ? t('plugin.security.targeting_api', { format: binaryFormat, version: plugin.api_version })
+                            : t('plugin.security.binary_format', { format: binaryFormat })}{' '}
+                          {scan.status === 'extracted' && deps && (deps.length > 0 ? t('plugin.security.depends_on', { count: deps.length }) : t('plugin.security.no_dependencies'))}
                         </p>
                       </div>}
                     </div>
@@ -1404,15 +1404,15 @@ const PluginPage = () => {
                         ) : (
                           <>
                             <p className="small muted">
-                              <Trans i18nKey="storeUi.block_permissions" components={{ setting: <code>advanced_config.plugins.blocked_permissions</code> }} />
+                              <Trans i18nKey="plugin.security.block_permissions" components={{ setting: <code>advanced_config.plugins.blocked_permissions</code> }} />
                             </p>
                             <div className="stack" style={{ gap: 8 }}>
                               {runtimePerms.map(rp => {
                                 const { label, description } = hostPermissionText(rp.id, t);
                                 const riskTone = rp.risk === 'high' ? 'tag-danger' : rp.risk === 'medium' ? 'tag-warning' : 'tag-fg';
-                                const riskLabel = rp.risk === 'high' ? t('storeUi.risk_high')
-                                  : rp.risk === 'medium' ? t('storeUi.risk_medium')
-                                    : rp.risk === 'low' ? t('storeUi.risk_low') : rp.risk;
+                                const riskLabel = rp.risk === 'high' ? t('plugin.security.risk_high')
+                                  : rp.risk === 'medium' ? t('plugin.security.risk_medium')
+                                    : rp.risk === 'low' ? t('plugin.security.risk_low') : rp.risk;
                                 return (
                                   <div
                                     key={rp.id}
@@ -1434,7 +1434,7 @@ const PluginPage = () => {
                                             setCopiedPerm(rp.id);
                                             setTimeout(() => setCopiedPerm(null), 2000);
                                           }}
-                                          title={t('storeUi.copy_permission_id')}
+                                          title={t('plugin.security.copy_permission_id')}
                                         >
                                           {copiedPerm === rp.id ? <Check /> : <Copy />}
                                         </button>
@@ -1452,7 +1452,7 @@ const PluginPage = () => {
                           <div className="row" style={{ gap: 16, flexWrap: 'wrap', paddingTop: 4 }}>
                             {deps && deps.length > 0 && (
                               <div className="field" style={{ flex: 1, minWidth: 220 }}>
-                                <span className="field-label">{t('storeUi.dependencies')}</span>
+                                <span className="field-label">{t('plugin.security.dependencies')}</span>
                                 <div className="pd-wit-list">
                                   {deps.map(dep => (
                                     <code key={dep} className="pd-chip">{dep}</code>
@@ -1462,7 +1462,7 @@ const PluginPage = () => {
                             )}
                             {metaAuthors.length > 0 && (
                               <div className="field" style={{ flex: 1, minWidth: 220 }}>
-                                <span className="field-label">{t('storeUi.authors')}</span>
+                                <span className="field-label">{t('plugin.security.authors')}</span>
                                 <div className="pd-wit-list">
                                   {metaAuthors.map(author => (
                                     <span key={author} className="tag tag-fg">{author}</span>
@@ -1479,11 +1479,11 @@ const PluginPage = () => {
                       <div className="panel">
                         <div className="panel-head">
                           <Key className="pumpkin" />
-                          <h3 className="h3">{t('storeUi.command_permissions', { count: cmdPerms.length })}</h3>
+                          <h3 className="h3">{t('plugin.security.command_permissions', { count: cmdPerms.length })}</h3>
                         </div>
                         <div className="panel-body stack">
                           <p className="small muted">
-                            {t('storeUi.grant_permissions')}
+                            {t('plugin.security.grant_permissions')}
                           </p>
                           <div className="pd-wit-list">
                             {cmdPerms.map(perm => (
@@ -1512,12 +1512,12 @@ const PluginPage = () => {
                     {(sec?.sha256 || imports.length > 0 || exportsList.length > 0) && <div className="panel">
                       <div className="panel-head">
                         <Fingerprint className="pumpkin" />
-                        <h3 className="h3">{t('storeUi.provenance')}</h3>
+                        <h3 className="h3">{t('plugin.security.provenance')}</h3>
                       </div>
                       <div className="panel-body stack">
                         {sec?.sha256 && (
                           <div className="field">
-                            <span className="field-label">{t('storeUi.checksum')}</span>
+                            <span className="field-label">{t('plugin.security.checksum')}</span>
                             <div className="pd-hash-box">
                               <code>{sec.sha256}</code>
                               <button
@@ -1530,7 +1530,7 @@ const PluginPage = () => {
                                 }}
                               >
                                 {copiedHash ? <Check /> : <Copy />}
-                                {copiedHash ? t('plugin.commands.copied') : t('storeUi.copy_hash')}
+                                {copiedHash ? t('plugin.commands.copied') : t('plugin.security.copy_hash')}
                               </button>
                             </div>
                           </div>
@@ -1538,7 +1538,7 @@ const PluginPage = () => {
 
                         {imports.length > 0 && (
                           <div className="field">
-                            <span className="field-label">{t('storeUi.imports')}</span>
+                            <span className="field-label">{t('plugin.security.imports')}</span>
                             <div className="pd-wit-list">
                               {imports.map(imp => (
                                 <code key={imp} className="pd-chip">{imp}</code>
@@ -1549,7 +1549,7 @@ const PluginPage = () => {
 
                         {exportsList.length > 0 && (
                           <div className="field">
-                            <span className="field-label">{t('storeUi.exports')}</span>
+                            <span className="field-label">{t('plugin.security.exports')}</span>
                             <div className="pd-wit-list">
                               {exportsList.map(exp => (
                                 <code key={exp} className="pd-chip">{exp}</code>
@@ -1850,10 +1850,10 @@ const PluginPage = () => {
             </div>
           </div>
 
-          <div className="pd-safety-card" aria-label={t('storeUi.safety_summary')}>
+          <div className="pd-safety-card" aria-label={t('plugin.security.safety_summary')}>
             <div className="row">
               <span className="label" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <ShieldCheck size={15} className="pumpkin" /> {t('storeUi.safety')}
+                <ShieldCheck size={15} className="pumpkin" /> {t('plugin.security.safety')}
               </span>
             </div>
 
@@ -1862,8 +1862,8 @@ const PluginPage = () => {
                 <li className="pd-safety-item">
                   <Cpu />
                   <div>
-                    <strong>{binaryFormat || t('storeUi.wasm_sandbox')}</strong>
-                    <span className="muted">{t('storeUi.isolated_memory')}{plugin.api_version ? ` · API v${plugin.api_version}` : ''}</span>
+                    <strong>{binaryFormat || t('plugin.security.wasm_sandbox')}</strong>
+                    <span className="muted">{t('plugin.security.isolated_memory')}{plugin.api_version ? ` · API v${plugin.api_version}` : ''}</span>
                   </div>
                 </li>
               )}
@@ -1873,13 +1873,13 @@ const PluginPage = () => {
                   <div>
                     <strong>
                       {sec.network_access == null
-                        ? `${t('storeUi.network')} · ${t('plugin.permission_scan.unknown')}`
-                        : sec.network_access ? t('storeUi.requests_network') : t('storeUi.no_outbound')}
+                        ? `${t('plugin.security.network')} · ${t('plugin.permission_scan.unknown')}`
+                        : sec.network_access ? t('plugin.security.requests_network') : t('plugin.security.no_outbound')}
                     </strong>
                     <span className="muted">
                       {sec.filesystem_access == null
-                        ? `${t('storeUi.filesystem')} · ${t('plugin.permission_scan.unknown')}`
-                        : sec.filesystem_access ? t('storeUi.scoped_storage') : t('storeUi.no_raw_access')}
+                        ? `${t('plugin.security.filesystem')} · ${t('plugin.permission_scan.unknown')}`
+                        : sec.filesystem_access ? t('plugin.security.scoped_storage') : t('plugin.security.no_raw_access')}
                     </span>
                   </div>
                 </li>
@@ -1890,8 +1890,8 @@ const PluginPage = () => {
                   <strong>{scanLabel}</strong>
                   {coreAccess.length > 0 && <strong>{coreAccess.join(' · ')}</strong>}
                   <span className="muted">
-                    {scanDetail ?? t('storeUi.commands', { count: commandCount })}
-                    {scan.status === 'extracted' && deps && ` · ${t('storeUi.dependency_count', { count: deps.length })}`}
+                    {scanDetail ?? t('plugin.security.commands', { count: commandCount })}
+                    {scan.status === 'extracted' && deps && ` · ${t('plugin.security.dependency_count', { count: deps.length })}`}
                   </span>
                 </div>
               </li>
@@ -1903,7 +1903,7 @@ const PluginPage = () => {
               style={{ justifyContent: 'space-between' }}
               onClick={() => openTab('security')}
             >
-              <span>{t('storeUi.inspect_capabilities')}</span>
+              <span>{t('plugin.security.inspect_capabilities')}</span>
               <ChevronRight size={14} />
             </button>
           </div>
