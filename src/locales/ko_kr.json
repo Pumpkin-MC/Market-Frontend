@@ -52,9 +52,101 @@
       "pending_detail": "플러그인 파일이 업로드되면 권한을 확인할 수 있습니다.",
       "not_applicable": "해당 없음",
       "not_applicable_detail": "Wasm 코어 모듈은 컴포넌트 권한을 선언하지 않습니다. 가져오기 항목을 바탕으로 접근 범위를 추정합니다.",
-      "unknown": "알 수 없음",
-      "shutdown": "서버 종료",
-      "shutdown_detail": "이 플러그인은 서버를 종료할 권한을 요청합니다."
+      "unknown": "알 수 없음"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS 이름 확인",
+        "description": "호스트의 DNS 확인자를 통해 도메인 이름을 IP 주소로 변환할 수 있습니다."
+      },
+      "network_tcp": {
+        "label": "TCP 소켓 전체 권한",
+        "description": "외부로 TCP 연결을 시작하고 로컬 포트에 TCP 소켓을 바인딩해 들어오는 연결을 기다릴 수 있습니다."
+      },
+      "network_tcp_connect": {
+        "label": "아웃바운드 TCP 연결",
+        "description": "TCP 소켓을 사용해 원격 호스트에 연결할 수 있습니다."
+      },
+      "network_tcp_bind": {
+        "label": "TCP 포트 바인딩",
+        "description": "호스트의 포트에 TCP 소켓을 바인딩해 들어오는 연결을 기다릴 수 있습니다."
+      },
+      "network_udp": {
+        "label": "UDP 소켓 전체 권한",
+        "description": "UDP 데이터그램을 송수신하고 로컬 포트에 UDP 소켓을 바인딩할 수 있습니다."
+      },
+      "network_udp_connect": {
+        "label": "연결된 UDP 소켓",
+        "description": "연결된 UDP 소켓으로 데이터그램을 송수신할 수 있습니다."
+      },
+      "network_udp_bind": {
+        "label": "UDP 포트 바인딩",
+        "description": "로컬 UDP 포트에 소켓을 바인딩해 들어오는 데이터그램을 수신할 수 있습니다."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "UDP 데이터그램 전송",
+        "description": "연결되지 않은 소켓으로 UDP 패킷을 보낼 수 있지만 이 권한만으로는 응답을 받을 수 없습니다."
+      },
+      "network_loopback": {
+        "label": "루프백 통신만 허용",
+        "description": "소켓 통신 범위를 localhost (127.0.0.1 / ::1)로 제한합니다."
+      },
+      "network_outbound": {
+        "label": "아웃바운드 네트워크 연결(TCP 및 UDP)",
+        "description": "수신 대기 포트를 바인딩하지 않고 외부 TCP 및 UDP 서버에 연결할 수 있습니다."
+      },
+      "http_outbound": {
+        "label": "HTTP 및 HTTPS 요청 전송",
+        "description": "WASI HTTP를 통해 외부로 HTTP 및 HTTPS 요청을 보낼 수 있습니다."
+      },
+      "fs_read_data": {
+        "label": "플러그인 데이터 폴더(읽기)",
+        "description": "이 플러그인 전용 디렉터리인 plugins/data/<name>/ 안의 파일을 읽을 수 있습니다."
+      },
+      "fs_write_data": {
+        "label": "플러그인 데이터 폴더(읽기 및 쓰기)",
+        "description": "이 플러그인 전용 디렉터리인 plugins/data/<name>/ 안의 파일을 읽고 새 파일을 만들거나 기존 파일을 수정할 수 있습니다."
+      },
+      "sys_env": {
+        "label": "호스트의 모든 환경 변수",
+        "description": "호스트의 서버 프로세스에 설정된 모든 환경 변수를 읽을 수 있습니다."
+      },
+      "sys_info": {
+        "label": "호스트 시스템 정보 전체",
+        "description": "호스트의 CPU, 메모리 및 운영 체제 정보를 조회할 수 있습니다."
+      },
+      "sys_info_cpu": {
+        "label": "호스트 CPU 정보",
+        "description": "호스트의 CPU 모델과 코어 수를 조회할 수 있습니다."
+      },
+      "sys_info_ram": {
+        "label": "호스트 메모리 정보",
+        "description": "호스트의 전체 메모리 용량과 사용 가능한 메모리 용량을 조회할 수 있습니다."
+      },
+      "sys_info_os": {
+        "label": "호스트 운영 체제 정보",
+        "description": "호스트의 운영 체제 이름과 커널 버전을 조회할 수 있습니다."
+      },
+      "server_shutdown": {
+        "label": "서버 종료",
+        "description": "Minecraft 서버의 종료 절차를 시작할 수 있습니다."
+      },
+      "env_variable": {
+        "label": "환경 변수({{name}})",
+        "description": "호스트의 서버 프로세스에서 환경 변수 {{name}}의 값을 읽을 수 있습니다."
+      },
+      "other_network": {
+        "label": "네트워크 권한({{id}})",
+        "description": "호스트의 네트워크 스택에 접근할 수 있습니다."
+      },
+      "other_filesystem": {
+        "label": "파일 시스템 권한({{id}})",
+        "description": "플러그인의 파일 저장소에 접근할 수 있습니다."
+      },
+      "custom": {
+        "label": "사용자 지정 권한({{id}})",
+        "description": "이 플러그인이 PluginMetadata에 선언한 사용자 지정 런타임 권한입니다."
+      }
     },
     "buy_now": "지금 구매",
     "pre_order": "사전 예약",

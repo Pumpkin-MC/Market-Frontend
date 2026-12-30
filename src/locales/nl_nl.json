@@ -52,9 +52,101 @@
       "pending_detail": "De rechten kunnen worden gecontroleerd zodra het pluginbestand is geüpload.",
       "not_applicable": "Niet van toepassing",
       "not_applicable_detail": "Wasm-kernmodules declareren geen componentrechten. De toegangsrechten worden afgeleid uit de imports.",
-      "unknown": "Onbekend",
-      "shutdown": "Server afsluiten",
-      "shutdown_detail": "Deze plugin vraagt toestemming om de server af te sluiten."
+      "unknown": "Onbekend"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS-resolutie",
+        "description": "De plugin mag via de DNS-resolver van de host domeinnamen omzetten in IP-adressen."
+      },
+      "network_tcp": {
+        "label": "Volledige toegang tot TCP-sockets",
+        "description": "De plugin mag uitgaande TCP-verbindingen opzetten en lokale poorten openen voor inkomende TCP-verbindingen."
+      },
+      "network_tcp_connect": {
+        "label": "Uitgaande TCP-verbindingen",
+        "description": "De plugin mag via TCP-sockets verbinding maken met externe eindpunten."
+      },
+      "network_tcp_bind": {
+        "label": "TCP-poorten binden",
+        "description": "De plugin mag een TCP-socket aan een poort op de host binden en daar luisteren naar inkomende verbindingen."
+      },
+      "network_udp": {
+        "label": "Volledige toegang tot UDP-sockets",
+        "description": "De plugin mag UDP-datagrammen verzenden en ontvangen en UDP-sockets aan lokale poorten binden."
+      },
+      "network_udp_connect": {
+        "label": "Verbonden UDP-sockets",
+        "description": "De plugin mag via verbonden UDP-sockets datagrammen verzenden en ontvangen."
+      },
+      "network_udp_bind": {
+        "label": "UDP-poorten binden",
+        "description": "De plugin mag een UDP-socket aan een lokale poort binden om inkomende datagrammen te ontvangen."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "Uitgaande UDP-datagrammen",
+        "description": "Dit recht staat alleen het verzenden van datagrammen via een niet-verbonden UDP-socket toe."
+      },
+      "network_loopback": {
+        "label": "Alleen loopback",
+        "description": "Socketbewerkingen zijn beperkt tot localhost (127.0.0.1 / ::1)."
+      },
+      "network_outbound": {
+        "label": "Uitgaand TCP- en UDP-verkeer",
+        "description": "De plugin mag via TCP en UDP verbinding maken met externe servers zonder luisterpoorten te openen."
+      },
+      "http_outbound": {
+        "label": "Uitgaande HTTP- en HTTPS-verzoeken",
+        "description": "De plugin mag via WASI HTTP verzoeken versturen over HTTP en HTTPS."
+      },
+      "fs_read_data": {
+        "label": "Gegevensmap van de plugin (lezen)",
+        "description": "De plugin mag bestanden lezen in de eigen afgeschermde gegevensmap plugins/data/<name>/."
+      },
+      "fs_write_data": {
+        "label": "Gegevensmap van de plugin (lezen en schrijven)",
+        "description": "De plugin mag bestanden lezen, maken en wijzigen in de eigen afgeschermde gegevensmap plugins/data/<name>/."
+      },
+      "sys_env": {
+        "label": "Alle omgevingsvariabelen van de host",
+        "description": "De plugin mag alle omgevingsvariabelen van het serverproces op de host uitlezen."
+      },
+      "sys_info": {
+        "label": "Systeeminformatie van de host",
+        "description": "De plugin mag informatie opvragen over de processor, het werkgeheugen en het besturingssysteem van de host."
+      },
+      "sys_info_cpu": {
+        "label": "Processor van de host",
+        "description": "De plugin mag het processormodel en het aantal processorkernen van de host opvragen."
+      },
+      "sys_info_ram": {
+        "label": "Werkgeheugen van de host",
+        "description": "De plugin mag opvragen hoeveel werkgeheugen de host in totaal heeft en hoeveel daarvan beschikbaar is."
+      },
+      "sys_info_os": {
+        "label": "Besturingssysteem van de host",
+        "description": "De plugin mag de naam van het besturingssysteem en de kernelversie van de host opvragen."
+      },
+      "server_shutdown": {
+        "label": "Server afsluiten",
+        "description": "De plugin mag de Minecraft-server afsluiten."
+      },
+      "env_variable": {
+        "label": "Omgevingsvariabele ({{name}})",
+        "description": "De plugin mag de omgevingsvariabele ‘{{name}}’ van het serverproces op de host uitlezen."
+      },
+      "other_network": {
+        "label": "Netwerkrecht ({{id}})",
+        "description": "De plugin mag de netwerkstack van de host gebruiken."
+      },
+      "other_filesystem": {
+        "label": "Bestandssysteemrecht ({{id}})",
+        "description": "De plugin mag de eigen opslagruimte in het bestandssysteem gebruiken."
+      },
+      "custom": {
+        "label": "Aangepast recht ({{id}})",
+        "description": "De plugin declareert dit aangepaste runtimerecht in PluginMetadata."
+      }
     },
     "buy_now": "Nu Kopen",
     "pre_order": "Pre-Orderen",

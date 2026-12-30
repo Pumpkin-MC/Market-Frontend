@@ -1,11 +1,44 @@
 import { expect, test } from 'bun:test';
 import { createInstance } from 'i18next';
-import { permissionScanLabel, reportPermissionScan, staffPermissionScan } from '../src/lib/wasmPermissions.ts';
+import { hostPermissionText, permissionScanLabel, reportPermissionScan, staffPermissionScan } from '../src/lib/wasmPermissions.ts';
 import en from '../src/locales/en_us.json';
 import zh from '../src/locales/zh_cn.json';
 
 const component = { has_binary: true, is_component: true };
 const inspect = wasm_capabilities => staffPermissionScan({ has_binary: true, wasm_capabilities });
+
+test('permission details follow the selected language and keep distinct socket operations', async () => {
+  const i18n = createInstance();
+  await i18n.init({
+    lng: 'en-US',
+    resources: { 'en-US': { translation: en }, 'zh-CN': { translation: zh } },
+  });
+  const tcp = () => hostPermissionText('network.tcp.connect', i18n.t);
+  expect(tcp()).toEqual(en.plugin.host_permissions.network_tcp_connect);
+  await i18n.changeLanguage('zh-CN');
+  expect(tcp()).toEqual(zh.plugin.host_permissions.network_tcp_connect);
+  expect(hostPermissionText('network.tcp.bind', i18n.t)).toEqual(zh.plugin.host_permissions.network_tcp_bind);
+  expect(hostPermissionText('fs.write.data', i18n.t).description).toContain('plugins/data/<name>/');
+  expect(hostPermissionText('server.shutdown', i18n.t)).toEqual(zh.plugin.host_permissions.server_shutdown);
+});
+
+test('permission parameters preserve case and punctuation without selecting translation keys', async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: 'en-US', resources: { 'en-US': { translation: en } } });
+  const variable = hostPermissionText('sys.env.Java.Home', i18n.t);
+  expect(variable.label).toContain('Java.Home');
+  expect(variable.description).toContain('Java.Home');
+  expect(hostPermissionText('sys.env', i18n.t)).toEqual(en.plugin.host_permissions.sys_env);
+
+  for (const [id, group] of [
+    ['network.extension', 'other_network'], ['http.extension', 'other_network'],
+    ['fs.extension', 'other_filesystem'], ['network_tcp', 'custom'], ['constructor', 'custom'],
+  ]) {
+    const text = hostPermissionText(id, i18n.t);
+    expect(text.label).toContain(id);
+    expect(text.description).toBe(en.plugin.host_permissions[group].description);
+  }
+});
 
 test('only a successful scan with an explicit empty list reports zero host permissions', () => {
   const report = {

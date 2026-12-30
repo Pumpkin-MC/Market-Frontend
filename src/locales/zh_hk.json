@@ -52,9 +52,101 @@
       "pending_detail": "上載插件檔案後即可偵測權限。",
       "not_applicable": "不適用",
       "not_applicable_detail": "Wasm 核心模組不會宣告組件權限，系統會根據匯入項目判斷其存取能力。",
-      "unknown": "未知",
-      "shutdown": "關閉伺服器",
-      "shutdown_detail": "此插件申請了關閉伺服器的權限。"
+      "unknown": "未知"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS 解析",
+        "description": "使用主機的 DNS 解析器將網域名稱轉換為 IP 位址。"
+      },
+      "network_tcp": {
+        "label": "完整 TCP 通訊端存取權",
+        "description": "連接遠端 TCP 服務，並綁定本機連接埠以監聽傳入的 TCP 連線。"
+      },
+      "network_tcp_connect": {
+        "label": "TCP 對外連線",
+        "description": "主動向遠端主機建立 TCP 連線。"
+      },
+      "network_tcp_bind": {
+        "label": "綁定 TCP 連接埠",
+        "description": "綁定主機上的連接埠，監聽傳入的 TCP 連線。"
+      },
+      "network_udp": {
+        "label": "完整 UDP 通訊端存取權",
+        "description": "傳送和接收 UDP 數據報，並綁定本機 UDP 通訊端。"
+      },
+      "network_udp_connect": {
+        "label": "已連線的 UDP 通訊端",
+        "description": "透過已連線的 UDP 通訊端與指定的遠端端點收發數據報。"
+      },
+      "network_udp_bind": {
+        "label": "綁定 UDP 連接埠",
+        "description": "綁定本機 UDP 連接埠以接收傳入的數據報。"
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "傳送 UDP 數據報",
+        "description": "使用未連線的 UDP 通訊端傳送數據報。單憑此權限無法接收回覆。"
+      },
+      "network_loopback": {
+        "label": "僅限本機迴路",
+        "description": "將通訊端操作限制於本機迴路位址 localhost（127.0.0.1 / ::1）。"
+      },
+      "network_outbound": {
+        "label": "TCP 和 UDP 對外連線",
+        "description": "連接外部 TCP 和 UDP 伺服器，毋須綁定監聽連接埠。"
+      },
+      "http_outbound": {
+        "label": "HTTP 和 HTTPS 對外請求",
+        "description": "透過 WASI HTTP 向遠端伺服器傳送 HTTP 和 HTTPS 請求。"
+      },
+      "fs_read_data": {
+        "label": "讀取插件數據",
+        "description": "讀取插件獨立數據目錄 plugins/data/<name>/ 內的檔案。"
+      },
+      "fs_write_data": {
+        "label": "讀寫插件數據",
+        "description": "讀取、建立及修改插件獨立數據目錄 plugins/data/<name>/ 內的檔案。"
+      },
+      "sys_env": {
+        "label": "主機的所有環境變數",
+        "description": "讀取伺服器進程的所有環境變數。"
+      },
+      "sys_info": {
+        "label": "主機系統資訊",
+        "description": "讀取主機的 CPU、記憶體和作業系統資訊。"
+      },
+      "sys_info_cpu": {
+        "label": "主機 CPU 資訊",
+        "description": "讀取主機的處理器型號和核心數目。"
+      },
+      "sys_info_ram": {
+        "label": "主機記憶體資訊",
+        "description": "讀取主機的記憶體總容量及可用容量。"
+      },
+      "sys_info_os": {
+        "label": "主機作業系統資訊",
+        "description": "讀取主機的作業系統名稱和核心版本。"
+      },
+      "server_shutdown": {
+        "label": "關閉伺服器",
+        "description": "此插件申請了關閉 Minecraft 伺服器的權限。"
+      },
+      "env_variable": {
+        "label": "環境變數（{{name}}）",
+        "description": "讀取伺服器進程中名為 {{name}} 的環境變數。"
+      },
+      "other_network": {
+        "label": "網絡權限（{{id}}）",
+        "description": "存取主機的網絡協定堆疊。"
+      },
+      "other_filesystem": {
+        "label": "檔案系統權限（{{id}}）",
+        "description": "存取插件在檔案系統中的儲存空間。"
+      },
+      "custom": {
+        "label": "自訂權限（{{id}}）",
+        "description": "此插件在 PluginMetadata 中宣告了這項自訂執行時權限。"
+      }
     },
     "buy_now": "立即購買",
     "pre_order": "立即預購",

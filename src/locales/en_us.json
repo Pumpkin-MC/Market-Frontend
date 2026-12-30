@@ -52,9 +52,101 @@
       "pending_detail": "Permissions can be checked once the plugin file is uploaded.",
       "not_applicable": "Not applicable",
       "not_applicable_detail": "Core Wasm modules do not declare component permissions. Access is inferred from imports.",
-      "unknown": "Unknown",
-      "shutdown": "Server shutdown",
-      "shutdown_detail": "This plugin requests permission to shut down the server."
+      "unknown": "Unknown"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS resolution",
+        "description": "Use the host's DNS resolver to look up IP addresses for domain names."
+      },
+      "network_tcp": {
+        "label": "Full TCP socket access",
+        "description": "Connect to remote TCP services and bind local ports to listen for incoming TCP connections."
+      },
+      "network_tcp_connect": {
+        "label": "Outbound TCP connections",
+        "description": "Open TCP connections to remote hosts."
+      },
+      "network_tcp_bind": {
+        "label": "TCP port binding",
+        "description": "Bind a port on the host and listen for incoming TCP connections."
+      },
+      "network_udp": {
+        "label": "Full UDP socket access",
+        "description": "Send and receive UDP datagrams and bind local UDP sockets."
+      },
+      "network_udp_connect": {
+        "label": "Connected UDP sockets",
+        "description": "Send datagrams to and receive datagrams from the remote endpoint of a connected UDP socket."
+      },
+      "network_udp_bind": {
+        "label": "UDP port binding",
+        "description": "Bind a local UDP port to receive incoming datagrams."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "Outbound UDP datagrams",
+        "description": "Send datagrams without connecting a UDP socket. This permission alone does not allow receiving replies."
+      },
+      "network_loopback": {
+        "label": "Loopback only",
+        "description": "Restrict socket operations to localhost (127.0.0.1 / ::1)."
+      },
+      "network_outbound": {
+        "label": "Outbound TCP and UDP connections",
+        "description": "Connect to external TCP and UDP servers without binding listening ports."
+      },
+      "http_outbound": {
+        "label": "Outbound HTTP and HTTPS requests",
+        "description": "Send HTTP and HTTPS requests to remote servers using WASI HTTP."
+      },
+      "fs_read_data": {
+        "label": "Read plugin data",
+        "description": "Read files in the plugin's isolated data directory, plugins/data/<name>/."
+      },
+      "fs_write_data": {
+        "label": "Read and write plugin data",
+        "description": "Read, create and modify files in the plugin's isolated data directory, plugins/data/<name>/."
+      },
+      "sys_env": {
+        "label": "All host environment variables",
+        "description": "Read all environment variables of the host server process."
+      },
+      "sys_info": {
+        "label": "Host system information",
+        "description": "Read information about the host's CPU, memory and operating system."
+      },
+      "sys_info_cpu": {
+        "label": "Host CPU information",
+        "description": "Read the host processor model and number of cores."
+      },
+      "sys_info_ram": {
+        "label": "Host memory information",
+        "description": "Read the host's total and available memory."
+      },
+      "sys_info_os": {
+        "label": "Host operating system",
+        "description": "Read the name and kernel version of the host's operating system."
+      },
+      "server_shutdown": {
+        "label": "Server shutdown",
+        "description": "This plugin requests permission to shut down the Minecraft server."
+      },
+      "env_variable": {
+        "label": "Environment variable ({{name}})",
+        "description": "Read the {{name}} environment variable of the host server process."
+      },
+      "other_network": {
+        "label": "Network permission ({{id}})",
+        "description": "Access the host's network stack."
+      },
+      "other_filesystem": {
+        "label": "File system permission ({{id}})",
+        "description": "Access file storage for the plugin."
+      },
+      "custom": {
+        "label": "Custom permission ({{id}})",
+        "description": "The plugin declares this custom runtime permission in PluginMetadata."
+      }
     },
     "buy_now": "Buy Now",
     "pre_order": "Pre-Order",

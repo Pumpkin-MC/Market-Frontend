@@ -52,9 +52,101 @@
       "pending_detail": "Los permisos se podrán verificar cuando se suba el archivo del plugin.",
       "not_applicable": "No aplicable",
       "not_applicable_detail": "Los módulos Wasm básicos no declaran permisos de componentes. El acceso se deduce de las importaciones.",
-      "unknown": "Desconocido",
-      "shutdown": "Apagado del servidor",
-      "shutdown_detail": "Este plugin solicita permiso para apagar el servidor."
+      "unknown": "Desconocido"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "Resolución DNS",
+        "description": "Permite convertir nombres de dominio en direcciones IP mediante el servicio DNS del host."
+      },
+      "network_tcp": {
+        "label": "Acceso completo a sockets TCP",
+        "description": "Permite establecer conexiones TCP salientes y abrir puertos locales de escucha TCP."
+      },
+      "network_tcp_connect": {
+        "label": "Conexiones TCP salientes",
+        "description": "Permite iniciar conexiones TCP con equipos remotos."
+      },
+      "network_tcp_bind": {
+        "label": "Escucha en puertos TCP",
+        "description": "Permite vincular un socket a un puerto del host para escuchar conexiones TCP entrantes."
+      },
+      "network_udp": {
+        "label": "Acceso completo a sockets UDP",
+        "description": "Permite enviar y recibir datagramas UDP y vincular sockets UDP a puertos locales."
+      },
+      "network_udp_connect": {
+        "label": "Sockets UDP conectados",
+        "description": "Permite enviar y recibir datagramas a través de sockets UDP conectados."
+      },
+      "network_udp_bind": {
+        "label": "Vinculación a puertos UDP",
+        "description": "Permite vincular un socket a un puerto UDP local para recibir datagramas."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "Envío de datagramas UDP",
+        "description": "Permite enviar datagramas mediante un socket UDP no conectado, sin otorgar por sí solo permiso para recibir respuestas."
+      },
+      "network_loopback": {
+        "label": "Solo bucle local",
+        "description": "Limita las operaciones de los sockets a localhost (127.0.0.1 / ::1)."
+      },
+      "network_outbound": {
+        "label": "Conexiones TCP y UDP salientes",
+        "description": "Permite conectarse a servidores externos mediante TCP y UDP sin abrir puertos de escucha."
+      },
+      "http_outbound": {
+        "label": "Solicitudes HTTP y HTTPS salientes",
+        "description": "Permite enviar solicitudes HTTP y HTTPS mediante WASI HTTP."
+      },
+      "fs_read_data": {
+        "label": "Lectura de datos del plugin",
+        "description": "Permite leer archivos del directorio aislado del plugin (plugins/data/<name>/)."
+      },
+      "fs_write_data": {
+        "label": "Lectura y escritura de datos del plugin",
+        "description": "Permite leer, crear y modificar archivos en el directorio aislado del plugin (plugins/data/<name>/)."
+      },
+      "sys_env": {
+        "label": "Todas las variables de entorno del host",
+        "description": "Permite leer todas las variables de entorno del proceso del servidor."
+      },
+      "sys_info": {
+        "label": "Información del sistema del host",
+        "description": "Permite consultar los datos de la CPU, la memoria RAM y el sistema operativo del host."
+      },
+      "sys_info_cpu": {
+        "label": "Información de la CPU del host",
+        "description": "Permite consultar el modelo del procesador del host y su número de núcleos."
+      },
+      "sys_info_ram": {
+        "label": "Información de la RAM del host",
+        "description": "Permite consultar la cantidad de memoria RAM total y disponible en el host."
+      },
+      "sys_info_os": {
+        "label": "Sistema operativo del host",
+        "description": "Permite consultar el nombre del sistema operativo del host y la versión del núcleo."
+      },
+      "server_shutdown": {
+        "label": "Apagado del servidor",
+        "description": "Permite iniciar el apagado del servidor de Minecraft."
+      },
+      "env_variable": {
+        "label": "Variable de entorno ({{name}})",
+        "description": "Permite leer la variable de entorno {{name}} del proceso del servidor."
+      },
+      "other_network": {
+        "label": "Permiso de red ({{id}})",
+        "description": "Permite acceder a la pila de red del host."
+      },
+      "other_filesystem": {
+        "label": "Permiso del sistema de archivos ({{id}})",
+        "description": "Permite acceder al espacio de almacenamiento del plugin en el sistema de archivos."
+      },
+      "custom": {
+        "label": "Permiso personalizado ({{id}})",
+        "description": "El plugin declara este permiso de ejecución personalizado en PluginMetadata."
+      }
     },
     "buy_now": "Comprar ahora",
     "pre_order": "Reservar",

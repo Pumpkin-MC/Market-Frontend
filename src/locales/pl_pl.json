@@ -52,9 +52,101 @@
       "pending_detail": "Uprawnienia będzie można sprawdzić po przesłaniu pliku wtyczki.",
       "not_applicable": "Nie dotyczy",
       "not_applicable_detail": "Podstawowe moduły Wasm nie deklarują uprawnień komponentów. Zakres dostępu jest określany na podstawie importów.",
-      "unknown": "Brak danych",
-      "shutdown": "Wyłączenie serwera",
-      "shutdown_detail": "Ta wtyczka prosi o uprawnienie do wyłączenia serwera."
+      "unknown": "Brak danych"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "Rozwiązywanie nazw DNS",
+        "description": "Pozwala zamieniać nazwy domen na adresy IP za pomocą mechanizmu rozwiązywania nazw DNS hosta."
+      },
+      "network_tcp": {
+        "label": "Pełny dostęp do gniazd TCP",
+        "description": "Pozwala nawiązywać wychodzące połączenia TCP i otwierać lokalne porty do nasłuchiwania połączeń TCP."
+      },
+      "network_tcp_connect": {
+        "label": "Wychodzące połączenia TCP",
+        "description": "Pozwala nawiązywać połączenia TCP ze zdalnymi hostami."
+      },
+      "network_tcp_bind": {
+        "label": "Nasłuchiwanie na portach TCP",
+        "description": "Pozwala powiązać gniazdo z portem hosta i nasłuchiwać przychodzących połączeń TCP."
+      },
+      "network_udp": {
+        "label": "Pełny dostęp do gniazd UDP",
+        "description": "Pozwala wysyłać i odbierać datagramy UDP oraz wiązać gniazda UDP z lokalnymi portami."
+      },
+      "network_udp_connect": {
+        "label": "Połączone gniazda UDP",
+        "description": "Pozwala wysyłać i odbierać datagramy za pośrednictwem połączonych gniazd UDP."
+      },
+      "network_udp_bind": {
+        "label": "Wiązanie z portami UDP",
+        "description": "Pozwala powiązać gniazdo z lokalnym portem UDP w celu odbierania datagramów."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "Wysyłanie datagramów UDP",
+        "description": "Pozwala wysyłać datagramy przez niepołączone gniazdo UDP, ale samo w sobie nie uprawnia do odbierania odpowiedzi."
+      },
+      "network_loopback": {
+        "label": "Tylko pętla zwrotna",
+        "description": "Ogranicza operacje na gniazdach do adresów localhost (127.0.0.1 / ::1)."
+      },
+      "network_outbound": {
+        "label": "Wychodzące połączenia TCP i UDP",
+        "description": "Pozwala łączyć się z zewnętrznymi serwerami TCP i UDP bez otwierania portów nasłuchujących."
+      },
+      "http_outbound": {
+        "label": "Wychodzące żądania HTTP i HTTPS",
+        "description": "Pozwala wysyłać żądania HTTP i HTTPS przez interfejs WASI HTTP."
+      },
+      "fs_read_data": {
+        "label": "Odczyt danych wtyczki",
+        "description": "Pozwala odczytywać pliki w odizolowanym katalogu wtyczki (plugins/data/<name>/)."
+      },
+      "fs_write_data": {
+        "label": "Odczyt i zapis danych wtyczki",
+        "description": "Pozwala odczytywać, tworzyć i modyfikować pliki w odizolowanym katalogu wtyczki (plugins/data/<name>/)."
+      },
+      "sys_env": {
+        "label": "Wszystkie zmienne środowiskowe hosta",
+        "description": "Pozwala odczytywać wszystkie zmienne środowiskowe procesu serwera."
+      },
+      "sys_info": {
+        "label": "Informacje o systemie hosta",
+        "description": "Pozwala odczytywać informacje o procesorze, pamięci RAM i systemie operacyjnym hosta."
+      },
+      "sys_info_cpu": {
+        "label": "Informacje o procesorze hosta",
+        "description": "Pozwala sprawdzić model procesora hosta i liczbę jego rdzeni."
+      },
+      "sys_info_ram": {
+        "label": "Informacje o pamięci RAM hosta",
+        "description": "Pozwala sprawdzić całkowitą i dostępną ilość pamięci RAM hosta."
+      },
+      "sys_info_os": {
+        "label": "System operacyjny hosta",
+        "description": "Pozwala odczytać nazwę systemu operacyjnego hosta i wersję jego jądra."
+      },
+      "server_shutdown": {
+        "label": "Wyłączenie serwera",
+        "description": "Pozwala rozpocząć wyłączanie serwera Minecraft."
+      },
+      "env_variable": {
+        "label": "Zmienna środowiskowa ({{name}})",
+        "description": "Pozwala odczytać zmienną środowiskową {{name}} procesu serwera."
+      },
+      "other_network": {
+        "label": "Uprawnienie sieciowe ({{id}})",
+        "description": "Pozwala uzyskać dostęp do stosu sieciowego hosta."
+      },
+      "other_filesystem": {
+        "label": "Uprawnienie do systemu plików ({{id}})",
+        "description": "Pozwala uzyskać dostęp do obszaru systemu plików przeznaczonego na dane wtyczki."
+      },
+      "custom": {
+        "label": "Niestandardowe uprawnienie ({{id}})",
+        "description": "Wtyczka deklaruje w PluginMetadata to niestandardowe uprawnienie używane podczas działania."
+      }
     },
     "buy_now": "Kup Teraz",
     "pre_order": "Przedsprzedaż",

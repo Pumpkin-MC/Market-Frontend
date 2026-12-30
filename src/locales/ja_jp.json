@@ -52,9 +52,101 @@
       "pending_detail": "プラグインファイルのアップロード後に権限を確認できます。",
       "not_applicable": "対象外",
       "not_applicable_detail": "Wasm コアモジュールはコンポーネントの権限を宣言しません。アクセス範囲はインポートから推定されます。",
-      "unknown": "不明",
-      "shutdown": "サーバーの停止",
-      "shutdown_detail": "このプラグインはサーバーを停止する権限を要求しています。"
+      "unknown": "不明"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS 名前解決",
+        "description": "ホストの DNS リゾルバーを使ってドメイン名を IP アドレスに変換できます。"
+      },
+      "network_tcp": {
+        "label": "TCP ソケットの全機能",
+        "description": "外部への TCP 接続を開始し、ローカルポートをバインドして TCP 接続を待ち受けることができます。"
+      },
+      "network_tcp_connect": {
+        "label": "外向き TCP 接続",
+        "description": "TCP ソケットを使ってリモートホストに接続できます。"
+      },
+      "network_tcp_bind": {
+        "label": "TCP ポートのバインド",
+        "description": "ホストのポートに TCP ソケットをバインドし、着信接続を待ち受けることができます。"
+      },
+      "network_udp": {
+        "label": "UDP ソケットの全機能",
+        "description": "UDP データグラムを送受信し、UDP ソケットをローカルポートにバインドできます。"
+      },
+      "network_udp_connect": {
+        "label": "接続済み UDP ソケット",
+        "description": "接続済みの UDP ソケットを使ってデータグラムを送受信できます。"
+      },
+      "network_udp_bind": {
+        "label": "UDP ポートのバインド",
+        "description": "ローカルの UDP ポートにソケットをバインドして、データグラムを受信できます。"
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "UDP データグラムの送信",
+        "description": "未接続のソケットから UDP パケットを送信できますが、この権限だけでは応答を受信できません。"
+      },
+      "network_loopback": {
+        "label": "ループバック通信のみ",
+        "description": "ソケットの通信先を localhost (127.0.0.1 / ::1) に制限します。"
+      },
+      "network_outbound": {
+        "label": "外向き通信（TCP・UDP）",
+        "description": "待ち受けポートをバインドせずに、外部の TCP サーバーや UDP サーバーに接続できます。"
+      },
+      "http_outbound": {
+        "label": "HTTP・HTTPS リクエストの送信",
+        "description": "WASI HTTP を使って外部に HTTP または HTTPS リクエストを送信できます。"
+      },
+      "fs_read_data": {
+        "label": "プラグインのデータフォルダー（読み取り）",
+        "description": "このプラグイン専用のディレクトリ plugins/data/<name>/ 内のファイルを読み取れます。"
+      },
+      "fs_write_data": {
+        "label": "プラグインのデータフォルダー（読み書き）",
+        "description": "このプラグイン専用のディレクトリ plugins/data/<name>/ 内のファイルを読み取り、作成、変更できます。"
+      },
+      "sys_env": {
+        "label": "ホストのすべての環境変数",
+        "description": "ホスト上のサーバープロセスに設定されたすべての環境変数を読み取れます。"
+      },
+      "sys_info": {
+        "label": "ホストのシステム情報全般",
+        "description": "ホストの CPU、メモリ、OS の情報を取得できます。"
+      },
+      "sys_info_cpu": {
+        "label": "ホストの CPU 情報",
+        "description": "ホストの CPU のモデル名とコア数を取得できます。"
+      },
+      "sys_info_ram": {
+        "label": "ホストのメモリ情報",
+        "description": "ホストのメモリ総容量と利用可能なメモリ容量を取得できます。"
+      },
+      "sys_info_os": {
+        "label": "ホストの OS 情報",
+        "description": "ホストの OS 名とカーネルのバージョンを取得できます。"
+      },
+      "server_shutdown": {
+        "label": "サーバーの停止",
+        "description": "Minecraft サーバーの停止処理を開始できます。"
+      },
+      "env_variable": {
+        "label": "環境変数（{{name}}）",
+        "description": "ホスト上のサーバープロセスから環境変数「{{name}}」の値を読み取れます。"
+      },
+      "other_network": {
+        "label": "ネットワーク権限（{{id}}）",
+        "description": "ホストのネットワークスタックにアクセスできます。"
+      },
+      "other_filesystem": {
+        "label": "ファイルシステム権限（{{id}}）",
+        "description": "プラグイン用のファイルストレージにアクセスできます。"
+      },
+      "custom": {
+        "label": "カスタム権限（{{id}}）",
+        "description": "このプラグインが PluginMetadata で宣言している独自の実行時権限です。"
+      }
     },
     "buy_now": "今すぐ購入",
     "pre_order": "予約注文",

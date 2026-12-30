@@ -52,9 +52,101 @@
       "pending_detail": "Eklenti dosyası yüklendikten sonra izinler kontrol edilebilir.",
       "not_applicable": "Geçerli değil",
       "not_applicable_detail": "Çekirdek Wasm modülleri bileşen izinlerini bildirmez. Erişim kapsamı, içe aktarılan öğelere göre belirlenir.",
-      "unknown": "Bilinmiyor",
-      "shutdown": "Sunucuyu kapatma",
-      "shutdown_detail": "Bu eklenti sunucuyu kapatma izni istiyor."
+      "unknown": "Bilinmiyor"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS çözümlemesi",
+        "description": "Ana sistemin DNS çözümleyicisini kullanarak alan adlarını IP adreslerine dönüştürebilir."
+      },
+      "network_tcp": {
+        "label": "Tam TCP soketi erişimi",
+        "description": "Dışarıya TCP bağlantıları kurabilir ve gelen bağlantıları dinlemek için TCP soketlerini yerel bağlantı noktalarına bağlayabilir."
+      },
+      "network_tcp_connect": {
+        "label": "Giden TCP bağlantıları",
+        "description": "TCP soketleri üzerinden uzak uç noktalara bağlantı kurabilir."
+      },
+      "network_tcp_bind": {
+        "label": "TCP bağlantı noktası bağlama",
+        "description": "Bir TCP soketini ana sistemdeki bir bağlantı noktasına bağlayarak gelen bağlantıları dinleyebilir."
+      },
+      "network_udp": {
+        "label": "Tam UDP soketi erişimi",
+        "description": "UDP datagramları gönderip alabilir ve UDP soketlerini yerel bağlantı noktalarına bağlayabilir."
+      },
+      "network_udp_connect": {
+        "label": "Bağlı UDP soketleri",
+        "description": "Bağlı UDP soketleri üzerinden datagram gönderip alabilir."
+      },
+      "network_udp_bind": {
+        "label": "UDP bağlantı noktası bağlama",
+        "description": "Bir soketi yerel bir UDP bağlantı noktasına bağlayarak gelen datagramları alabilir."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "UDP datagramı gönderme",
+        "description": "Bağlı olmayan bir soket üzerinden UDP paketleri gönderebilir ancak tek başına bu izinle yanıt alamaz."
+      },
+      "network_loopback": {
+        "label": "Yalnızca yerel geri döngü",
+        "description": "Soket işlemlerini localhost (127.0.0.1 / ::1) ile sınırlar."
+      },
+      "network_outbound": {
+        "label": "Giden ağ bağlantıları (TCP ve UDP)",
+        "description": "Dinleme için bağlantı noktası açmadan harici TCP ve UDP sunucularına bağlanabilir."
+      },
+      "http_outbound": {
+        "label": "Giden HTTP ve HTTPS istekleri",
+        "description": "WASI HTTP üzerinden dışarıya HTTP ve HTTPS istekleri gönderebilir."
+      },
+      "fs_read_data": {
+        "label": "Eklenti veri klasörü (okuma)",
+        "description": "Eklentiye ayrılmış plugins/data/<name>/ dizinindeki dosyaları okuyabilir."
+      },
+      "fs_write_data": {
+        "label": "Eklenti veri klasörü (okuma ve yazma)",
+        "description": "Eklentiye ayrılmış plugins/data/<name>/ dizininde dosya okuyabilir, oluşturabilir ve değiştirebilir."
+      },
+      "sys_env": {
+        "label": "Ana sistemin tüm ortam değişkenleri",
+        "description": "Ana sistemde çalışan sunucu işleminin tüm ortam değişkenlerini okuyabilir."
+      },
+      "sys_info": {
+        "label": "Ana sistem bilgileri",
+        "description": "Ana sistemin işlemcisi, belleği ve işletim sistemi hakkında bilgi edinebilir."
+      },
+      "sys_info_cpu": {
+        "label": "Ana sistemin işlemci bilgileri",
+        "description": "Ana sistemdeki işlemcinin modelini ve çekirdek sayısını okuyabilir."
+      },
+      "sys_info_ram": {
+        "label": "Ana sistemin bellek bilgileri",
+        "description": "Ana sistemdeki toplam ve kullanılabilir bellek miktarını okuyabilir."
+      },
+      "sys_info_os": {
+        "label": "Ana sistemin işletim sistemi bilgileri",
+        "description": "Ana sistemdeki işletim sisteminin adını ve çekirdek sürümünü okuyabilir."
+      },
+      "server_shutdown": {
+        "label": "Sunucuyu kapatma",
+        "description": "Minecraft sunucusunun kapanma işlemini başlatabilir."
+      },
+      "env_variable": {
+        "label": "Ortam değişkeni ({{name}})",
+        "description": "Ana sistemde çalışan sunucu işleminin {{name}} adlı ortam değişkenini okuyabilir."
+      },
+      "other_network": {
+        "label": "Ağ izni ({{id}})",
+        "description": "Ana sistemin ağ yığınına erişebilir."
+      },
+      "other_filesystem": {
+        "label": "Dosya sistemi izni ({{id}})",
+        "description": "Eklentinin dosya depolama alanına erişebilir."
+      },
+      "custom": {
+        "label": "Özel izin ({{id}})",
+        "description": "Eklenti bu özel çalışma zamanı iznini PluginMetadata içinde bildirir."
+      }
     },
     "buy_now": "Hemen Satın Al",
     "pre_order": "Ön Sipariş Ver",

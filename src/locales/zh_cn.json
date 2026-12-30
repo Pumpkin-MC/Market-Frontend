@@ -52,9 +52,101 @@
       "pending_detail": "上传插件文件后即可检测权限。",
       "not_applicable": "不适用",
       "not_applicable_detail": "Wasm 核心模块不声明组件权限，系统根据导入项判断其访问能力。",
-      "unknown": "未知",
-      "shutdown": "关闭服务器",
-      "shutdown_detail": "此插件申请了关闭服务器的权限。"
+      "unknown": "未知"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS 解析",
+        "description": "使用宿主机的 DNS 解析器将域名解析为 IP 地址。"
+      },
+      "network_tcp": {
+        "label": "完整 TCP 套接字访问",
+        "description": "连接远程 TCP 服务，并绑定本地端口以监听传入的 TCP 连接。"
+      },
+      "network_tcp_connect": {
+        "label": "TCP 出站连接",
+        "description": "向远程主机发起 TCP 连接。"
+      },
+      "network_tcp_bind": {
+        "label": "绑定 TCP 端口",
+        "description": "绑定宿主机上的端口，监听传入的 TCP 连接。"
+      },
+      "network_udp": {
+        "label": "完整 UDP 套接字访问",
+        "description": "发送和接收 UDP 数据报，并绑定本地 UDP 套接字。"
+      },
+      "network_udp_connect": {
+        "label": "已连接的 UDP 套接字",
+        "description": "通过已连接的 UDP 套接字与指定的远程端点收发数据报。"
+      },
+      "network_udp_bind": {
+        "label": "绑定 UDP 端口",
+        "description": "绑定本地 UDP 端口以接收传入的数据报。"
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "发送 UDP 数据报",
+        "description": "使用未连接的 UDP 套接字发送数据报。仅凭此权限无法接收回复。"
+      },
+      "network_loopback": {
+        "label": "仅限本机回环",
+        "description": "将套接字操作限制在本机回环地址 localhost（127.0.0.1 / ::1）。"
+      },
+      "network_outbound": {
+        "label": "TCP 和 UDP 出站连接",
+        "description": "连接外部 TCP 和 UDP 服务器，无需绑定监听端口。"
+      },
+      "http_outbound": {
+        "label": "HTTP 和 HTTPS 出站请求",
+        "description": "通过 WASI HTTP 向远程服务器发送 HTTP 和 HTTPS 请求。"
+      },
+      "fs_read_data": {
+        "label": "读取插件数据",
+        "description": "读取插件独立数据目录 plugins/data/<name>/ 中的文件。"
+      },
+      "fs_write_data": {
+        "label": "读写插件数据",
+        "description": "读取、创建和修改插件独立数据目录 plugins/data/<name>/ 中的文件。"
+      },
+      "sys_env": {
+        "label": "全部宿主进程环境变量",
+        "description": "读取服务器进程的所有环境变量。"
+      },
+      "sys_info": {
+        "label": "宿主机系统信息",
+        "description": "读取宿主机的 CPU、内存和操作系统信息。"
+      },
+      "sys_info_cpu": {
+        "label": "宿主机 CPU 信息",
+        "description": "读取宿主机的处理器型号和核心数。"
+      },
+      "sys_info_ram": {
+        "label": "宿主机内存信息",
+        "description": "读取宿主机的内存总量和可用内存量。"
+      },
+      "sys_info_os": {
+        "label": "宿主机操作系统信息",
+        "description": "读取宿主机的操作系统名称和内核版本。"
+      },
+      "server_shutdown": {
+        "label": "关闭服务器",
+        "description": "此插件申请了关闭 Minecraft 服务器的权限。"
+      },
+      "env_variable": {
+        "label": "环境变量（{{name}}）",
+        "description": "读取服务器进程中名为 {{name}} 的环境变量。"
+      },
+      "other_network": {
+        "label": "网络权限（{{id}}）",
+        "description": "访问宿主机的网络协议栈。"
+      },
+      "other_filesystem": {
+        "label": "文件系统权限（{{id}}）",
+        "description": "访问插件在文件系统中的存储空间。"
+      },
+      "custom": {
+        "label": "自定义权限（{{id}}）",
+        "description": "此插件在 PluginMetadata 中声明了这项自定义运行时权限。"
+      }
     },
     "buy_now": "立即购买",
     "pre_order": "立即预购",

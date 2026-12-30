@@ -52,9 +52,101 @@
       "pending_detail": "Die Berechtigungen können geprüft werden, sobald die Plugin-Datei hochgeladen wurde.",
       "not_applicable": "Nicht zutreffend",
       "not_applicable_detail": "Wasm-Core-Module deklarieren keine Komponentenberechtigungen. Die Zugriffsrechte werden aus den Importen abgeleitet.",
-      "unknown": "Unbekannt",
-      "shutdown": "Server herunterfahren",
-      "shutdown_detail": "Dieses Plugin fordert die Berechtigung an, den Server herunterzufahren."
+      "unknown": "Unbekannt"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS-Auflösung",
+        "description": "Das Plugin darf über den DNS-Resolver des Hosts Domainnamen in IP-Adressen auflösen."
+      },
+      "network_tcp": {
+        "label": "Voller Zugriff auf TCP-Sockets",
+        "description": "Das Plugin darf ausgehende TCP-Verbindungen aufbauen und lokale Ports für eingehende TCP-Verbindungen öffnen."
+      },
+      "network_tcp_connect": {
+        "label": "Ausgehende TCP-Verbindungen",
+        "description": "Das Plugin darf über TCP-Sockets Verbindungen zu entfernten Endpunkten aufbauen."
+      },
+      "network_tcp_bind": {
+        "label": "TCP-Ports binden",
+        "description": "Das Plugin darf einen TCP-Socket an einen Port des Hosts binden und dort auf eingehende Verbindungen warten."
+      },
+      "network_udp": {
+        "label": "Voller Zugriff auf UDP-Sockets",
+        "description": "Das Plugin darf UDP-Datagramme senden und empfangen sowie UDP-Sockets an lokale Ports binden."
+      },
+      "network_udp_connect": {
+        "label": "Verbundene UDP-Sockets",
+        "description": "Das Plugin darf über verbundene UDP-Sockets Datagramme senden und empfangen."
+      },
+      "network_udp_bind": {
+        "label": "UDP-Ports binden",
+        "description": "Das Plugin darf einen UDP-Socket an einen lokalen Port binden, um eingehende Datagramme zu empfangen."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "Ausgehende UDP-Datagramme",
+        "description": "Diese Berechtigung erlaubt nur das Senden von Datagrammen über einen unverbundenen UDP-Socket."
+      },
+      "network_loopback": {
+        "label": "Nur lokale Verbindungen",
+        "description": "Socket-Operationen sind auf localhost (127.0.0.1 / ::1) beschränkt."
+      },
+      "network_outbound": {
+        "label": "Ausgehender TCP- und UDP-Verkehr",
+        "description": "Das Plugin darf über TCP und UDP externe Server erreichen, ohne Ports für eingehende Verbindungen zu öffnen."
+      },
+      "http_outbound": {
+        "label": "Ausgehende HTTP- und HTTPS-Anfragen",
+        "description": "Das Plugin darf über WASI HTTP Anfragen per HTTP und HTTPS senden."
+      },
+      "fs_read_data": {
+        "label": "Plugin-Datenordner (Lesen)",
+        "description": "Das Plugin darf Dateien in seinem isolierten Datenordner plugins/data/<name>/ lesen."
+      },
+      "fs_write_data": {
+        "label": "Plugin-Datenordner (Lesen und Schreiben)",
+        "description": "Das Plugin darf Dateien in seinem isolierten Datenordner plugins/data/<name>/ lesen, erstellen und ändern."
+      },
+      "sys_env": {
+        "label": "Alle Umgebungsvariablen des Hosts",
+        "description": "Das Plugin darf alle Umgebungsvariablen des Serverprozesses auf dem Host auslesen."
+      },
+      "sys_info": {
+        "label": "Systeminformationen des Hosts",
+        "description": "Das Plugin darf Informationen zu Prozessor, Arbeitsspeicher und Betriebssystem des Hosts auslesen."
+      },
+      "sys_info_cpu": {
+        "label": "Prozessor des Hosts",
+        "description": "Das Plugin darf das Prozessormodell und die Anzahl der Prozessorkerne des Hosts auslesen."
+      },
+      "sys_info_ram": {
+        "label": "Arbeitsspeicher des Hosts",
+        "description": "Das Plugin darf die Gesamtgröße und die verfügbare Menge des Arbeitsspeichers auf dem Host abfragen."
+      },
+      "sys_info_os": {
+        "label": "Betriebssystem des Hosts",
+        "description": "Das Plugin darf den Namen des Betriebssystems und die Kernelversion des Hosts auslesen."
+      },
+      "server_shutdown": {
+        "label": "Server herunterfahren",
+        "description": "Das Plugin darf das Herunterfahren des Minecraft-Servers einleiten."
+      },
+      "env_variable": {
+        "label": "Umgebungsvariable ({{name}})",
+        "description": "Das Plugin darf die Umgebungsvariable „{{name}}“ des Serverprozesses auf dem Host auslesen."
+      },
+      "other_network": {
+        "label": "Netzwerkberechtigung ({{id}})",
+        "description": "Das Plugin darf auf den Netzwerkstack des Hosts zugreifen."
+      },
+      "other_filesystem": {
+        "label": "Dateisystemberechtigung ({{id}})",
+        "description": "Das Plugin darf auf seinen Speicherbereich im Dateisystem zugreifen."
+      },
+      "custom": {
+        "label": "Benutzerdefinierte Berechtigung ({{id}})",
+        "description": "Das Plugin deklariert diese benutzerdefinierte Laufzeitberechtigung in PluginMetadata."
+      }
     },
     "buy_now": "Jetzt kaufen",
     "pre_order": "Vorbestellen",

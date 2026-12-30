@@ -6,7 +6,7 @@ import { categoryLabel } from '../../lib/categories';
 import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
 import { pluginDescription } from '../../lib/pluginDescription';
-import { permissionScanLabel, reportPermissionScan } from '../../lib/wasmPermissions';
+import { hostPermissionText, permissionScanLabel, reportPermissionScan } from '../../lib/wasmPermissions';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useNavigate } from 'react-router-dom';
@@ -1279,7 +1279,8 @@ const PluginPage = () => {
 
               {activeTab === 'security' && (() => {
                 const runtimePerms = scan.permissions;
-                const shutdown = runtimePerms?.some(rp => rp.id === 'server.shutdown');
+                const shutdown = runtimePerms?.some(rp => rp.id === 'server.shutdown')
+                  ? hostPermissionText('server.shutdown', t) : null;
                 const hostInfo = runtimePerms?.some(rp => rp.id.startsWith('sys.'));
                 const cmdPerms = sec?.command_permissions ?? [];
                 const metaAuthors = sec?.authors ?? sec?.plugin_metadata?.authors ?? [];
@@ -1362,12 +1363,12 @@ const PluginPage = () => {
                         <div className="pd-cap-head">
                           <span className="pd-cap-title"><Terminal /> {t('storeUi.system_commands')}</span>
                           <span className={`tag ${shutdown ? 'tag-danger' : sec.system_access ? 'tag-warning' : 'tag-fg'}`}>
-                            {shutdown ? t('plugin.permission_scan.shutdown')
+                            {shutdown ? shutdown.label
                               : sec.system_access ? t('storeUi.host_info') : t('storeUi.commands', { count: commandCount })}
                           </span>
                         </div>
                         <p className="small muted">
-                          {shutdown && t('plugin.permission_scan.shutdown_detail')}{' '}
+                          {shutdown?.description}{' '}
                           {sec.system_access
                             ? hostInfo && t('storeUi.host_requested')
                             : commandCount > 0
@@ -1407,6 +1408,7 @@ const PluginPage = () => {
                             </p>
                             <div className="stack" style={{ gap: 8 }}>
                               {runtimePerms.map(rp => {
+                                const { label, description } = hostPermissionText(rp.id, t);
                                 const riskTone = rp.risk === 'high' ? 'tag-danger' : rp.risk === 'medium' ? 'tag-warning' : 'tag-fg';
                                 const riskLabel = rp.risk === 'high' ? t('storeUi.risk_high')
                                   : rp.risk === 'medium' ? t('storeUi.risk_medium')
@@ -1419,7 +1421,7 @@ const PluginPage = () => {
                                   >
                                     <div className="pd-cap-head">
                                       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                                        <strong>{rp.id === 'server.shutdown' ? t('plugin.permission_scan.shutdown') : rp.label}</strong>
+                                        <strong>{label}</strong>
                                         <code className="pd-chip">{rp.id}</code>
                                       </div>
                                       <div className="row" style={{ gap: 6 }}>
@@ -1438,7 +1440,7 @@ const PluginPage = () => {
                                         </button>
                                       </div>
                                     </div>
-                                    <p className="small muted">{rp.id === 'server.shutdown' ? t('plugin.permission_scan.shutdown_detail') : rp.description}</p>
+                                    <p className="small muted">{description}</p>
                                   </div>
                                 );
                               })}

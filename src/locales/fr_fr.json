@@ -52,9 +52,101 @@
       "pending_detail": "Les permissions pourront être vérifiées une fois le fichier du plugin envoyé.",
       "not_applicable": "Sans objet",
       "not_applicable_detail": "Les modules Wasm de base ne déclarent pas de permissions de composant. Les droits d’accès sont déduits des imports.",
-      "unknown": "Inconnu",
-      "shutdown": "Arrêt du serveur",
-      "shutdown_detail": "Ce plugin demande la permission d’arrêter le serveur."
+      "unknown": "Inconnu"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "Résolution DNS",
+        "description": "Le plugin peut utiliser le résolveur DNS de l’hôte pour convertir les noms de domaine en adresses IP."
+      },
+      "network_tcp": {
+        "label": "Accès complet aux sockets TCP",
+        "description": "Le plugin peut établir des connexions TCP sortantes et ouvrir des ports d’écoute TCP locaux."
+      },
+      "network_tcp_connect": {
+        "label": "Connexions TCP sortantes",
+        "description": "Le plugin peut établir des connexions TCP vers des destinations distantes à l’aide de sockets."
+      },
+      "network_tcp_bind": {
+        "label": "Liaison à un port TCP",
+        "description": "Le plugin peut lier un socket TCP à un port de l’hôte et y écouter les connexions entrantes."
+      },
+      "network_udp": {
+        "label": "Accès complet aux sockets UDP",
+        "description": "Le plugin peut envoyer et recevoir des datagrammes UDP et lier des sockets UDP à des ports locaux."
+      },
+      "network_udp_connect": {
+        "label": "Sockets UDP connectés",
+        "description": "Le plugin peut envoyer et recevoir des datagrammes via des sockets UDP connectés."
+      },
+      "network_udp_bind": {
+        "label": "Liaison à un port UDP",
+        "description": "Le plugin peut lier un socket UDP à un port local pour recevoir des datagrammes entrants."
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "Datagrammes UDP sortants",
+        "description": "Cette permission autorise uniquement l’envoi de datagrammes via un socket UDP non connecté."
+      },
+      "network_loopback": {
+        "label": "Boucle locale uniquement",
+        "description": "Les opérations sur les sockets sont limitées à localhost (127.0.0.1 / ::1)."
+      },
+      "network_outbound": {
+        "label": "Trafic TCP et UDP sortant",
+        "description": "Le plugin peut se connecter à des serveurs externes en TCP et en UDP sans ouvrir de port d’écoute."
+      },
+      "http_outbound": {
+        "label": "Requêtes HTTP et HTTPS sortantes",
+        "description": "Le plugin peut envoyer des requêtes HTTP et HTTPS via WASI HTTP."
+      },
+      "fs_read_data": {
+        "label": "Dossier de données du plugin (lecture)",
+        "description": "Le plugin peut lire les fichiers de son dossier de données isolé plugins/data/<name>/."
+      },
+      "fs_write_data": {
+        "label": "Dossier de données du plugin (lecture et écriture)",
+        "description": "Le plugin peut lire, créer et modifier des fichiers dans son dossier de données isolé plugins/data/<name>/."
+      },
+      "sys_env": {
+        "label": "Toutes les variables d’environnement de l’hôte",
+        "description": "Le plugin peut lire toutes les variables d’environnement du processus serveur sur l’hôte."
+      },
+      "sys_info": {
+        "label": "Informations système de l’hôte",
+        "description": "Le plugin peut consulter les informations sur le processeur, la mémoire vive et le système d’exploitation de l’hôte."
+      },
+      "sys_info_cpu": {
+        "label": "Processeur de l’hôte",
+        "description": "Le plugin peut consulter le modèle du processeur de l’hôte et son nombre de cœurs."
+      },
+      "sys_info_ram": {
+        "label": "Mémoire vive de l’hôte",
+        "description": "Le plugin peut consulter les quantités de mémoire vive totale et disponible sur l’hôte."
+      },
+      "sys_info_os": {
+        "label": "Système d’exploitation de l’hôte",
+        "description": "Le plugin peut consulter le nom du système d’exploitation de l’hôte et la version de son noyau."
+      },
+      "server_shutdown": {
+        "label": "Arrêt du serveur",
+        "description": "Le plugin peut déclencher l’arrêt du serveur Minecraft."
+      },
+      "env_variable": {
+        "label": "Variable d’environnement ({{name}})",
+        "description": "Le plugin peut lire la variable d’environnement « {{name}} » du processus serveur sur l’hôte."
+      },
+      "other_network": {
+        "label": "Permission réseau ({{id}})",
+        "description": "Le plugin peut accéder à la pile réseau de l’hôte."
+      },
+      "other_filesystem": {
+        "label": "Permission d’accès au système de fichiers ({{id}})",
+        "description": "Le plugin peut accéder à son espace de stockage dans le système de fichiers."
+      },
+      "custom": {
+        "label": "Permission personnalisée ({{id}})",
+        "description": "Le plugin déclare cette permission d’exécution personnalisée dans PluginMetadata."
+      }
     },
     "buy_now": "Acheter maintenant",
     "pre_order": "Précommander",

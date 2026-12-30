@@ -52,9 +52,101 @@
       "pending_detail": "上傳外掛程式檔案後即可偵測權限。",
       "not_applicable": "不適用",
       "not_applicable_detail": "Wasm 核心模組不會宣告元件權限，系統會根據匯入項目判斷其存取能力。",
-      "unknown": "未知",
-      "shutdown": "關閉伺服器",
-      "shutdown_detail": "此外掛程式要求關閉伺服器的權限。"
+      "unknown": "未知"
+    },
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS 解析",
+        "description": "使用主機的 DNS 解析器將網域名稱轉換為 IP 位址。"
+      },
+      "network_tcp": {
+        "label": "完整 TCP 通訊端存取權",
+        "description": "連線至遠端 TCP 服務，並繫結本機連接埠以接聽傳入的 TCP 連線。"
+      },
+      "network_tcp_connect": {
+        "label": "TCP 輸出連線",
+        "description": "主動向遠端主機建立 TCP 連線。"
+      },
+      "network_tcp_bind": {
+        "label": "繫結 TCP 連接埠",
+        "description": "繫結主機上的連接埠，接聽傳入的 TCP 連線。"
+      },
+      "network_udp": {
+        "label": "完整 UDP 通訊端存取權",
+        "description": "傳送及接收 UDP 資料包，並繫結本機 UDP 通訊端。"
+      },
+      "network_udp_connect": {
+        "label": "已連線的 UDP 通訊端",
+        "description": "使用已連線的 UDP 通訊端，與指定的遠端端點收發資料包。"
+      },
+      "network_udp_bind": {
+        "label": "繫結 UDP 連接埠",
+        "description": "繫結本機 UDP 連接埠以接收傳入的資料包。"
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "傳送 UDP 資料包",
+        "description": "使用未連線的 UDP 通訊端傳送資料包。僅有此權限無法接收回覆。"
+      },
+      "network_loopback": {
+        "label": "僅限本機回送位址",
+        "description": "將通訊端操作限制在本機回送位址 localhost（127.0.0.1 / ::1）。"
+      },
+      "network_outbound": {
+        "label": "TCP 和 UDP 輸出連線",
+        "description": "連線至外部 TCP 和 UDP 伺服器，無須繫結接聽用的連接埠。"
+      },
+      "http_outbound": {
+        "label": "HTTP 和 HTTPS 輸出要求",
+        "description": "透過 WASI HTTP 向遠端伺服器傳送 HTTP 和 HTTPS 要求。"
+      },
+      "fs_read_data": {
+        "label": "讀取外掛程式資料",
+        "description": "讀取外掛程式獨立資料目錄 plugins/data/<name>/ 中的檔案。"
+      },
+      "fs_write_data": {
+        "label": "讀寫外掛程式資料",
+        "description": "讀取、建立及修改外掛程式獨立資料目錄 plugins/data/<name>/ 中的檔案。"
+      },
+      "sys_env": {
+        "label": "主機的所有環境變數",
+        "description": "讀取伺服器處理程序的所有環境變數。"
+      },
+      "sys_info": {
+        "label": "主機系統資訊",
+        "description": "讀取主機的 CPU、記憶體和作業系統資訊。"
+      },
+      "sys_info_cpu": {
+        "label": "主機 CPU 資訊",
+        "description": "讀取主機的處理器型號與核心數。"
+      },
+      "sys_info_ram": {
+        "label": "主機記憶體資訊",
+        "description": "讀取主機的記憶體總量與可用記憶體容量。"
+      },
+      "sys_info_os": {
+        "label": "主機作業系統資訊",
+        "description": "讀取主機的作業系統名稱與核心版本。"
+      },
+      "server_shutdown": {
+        "label": "關閉伺服器",
+        "description": "此外掛程式要求關閉 Minecraft 伺服器的權限。"
+      },
+      "env_variable": {
+        "label": "環境變數（{{name}}）",
+        "description": "讀取伺服器處理程序中名為 {{name}} 的環境變數。"
+      },
+      "other_network": {
+        "label": "網路權限（{{id}}）",
+        "description": "存取主機的網路通訊協定堆疊。"
+      },
+      "other_filesystem": {
+        "label": "檔案系統權限（{{id}}）",
+        "description": "存取外掛程式在檔案系統中的儲存空間。"
+      },
+      "custom": {
+        "label": "自訂權限（{{id}}）",
+        "description": "此外掛程式在 PluginMetadata 中宣告了這項自訂執行階段權限。"
+      }
     },
     "buy_now": "立即購買",
     "pre_order": "立即預購",
