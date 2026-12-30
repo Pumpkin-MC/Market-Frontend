@@ -42,6 +42,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../../lib/api';
 import { categoryLabel } from '../../lib/categories';
 import { createPluginMatcher } from '../../lib/pluginListSearch';
+import { permissionScanLabel, staffPermissionScan } from '../../lib/wasmPermissions';
 import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
 import { SERVER_TAG_MAP } from '../servers/constants';
 import { useAuth } from '../../app/auth';
@@ -886,6 +887,8 @@ const StaffPage = () => {
         adwall: 'tag-info',
     };
 
+    const inspection = selectedItem?.type === 'plugin' ? selectedItem.data.wasm_capabilities : null;
+    const scan = selectedItem?.type === 'plugin' ? staffPermissionScan(selectedItem.data) : null;
     const details: [string, any][] = !selectedItem
         ? []
         : selectedItem.type === 'user'
@@ -903,7 +906,7 @@ const StaffPage = () => {
                 [t('staff.inspection.fields.created'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
                 [t('staff.inspection.fields.status'), selectedItem.data.deleted_at ? t('staff.inspection.deleted_at', { date: new Date(selectedItem.data.deleted_at).toLocaleString(i18n.language) }) : t('staff.status.active')],
             ]
-          : selectedItem.type === 'plugin'
+          : selectedItem.type === 'plugin' && scan
             ? [
                   [t('staff.inspection.fields.id_public_id'), `${selectedItem.data.id} (${selectedItem.data.public_id || '—'})`],
                   [t('staff.inspection.fields.name'), selectedItem.data.name],
@@ -912,26 +915,22 @@ const StaffPage = () => {
                   [t('staff.inspection.fields.file_size'), formatBytes(selectedItem.data.file_size, i18n.language)],
                   [t('staff.inspection.fields.sha256'), selectedItem.data.sha256 ? <code className="mono">{selectedItem.data.sha256}</code> : t('staff.inspection.no_binary')],
                   [
-                      t('staff.inspection.fields.permissions'),
-                      selectedItem.data.wasm_capabilities?.permissions?.length
-                          ? selectedItem.data.wasm_capabilities.permissions.join(', ')
-                          : selectedItem.data.has_binary
-                            ? t('staff.inspection.none')
-                            : '—',
+                      t('plugin.permission_scan.title'),
+                      scan.permissions?.length ? scan.permissions.join(', ') : permissionScanLabel(scan, t),
                   ],
                   [
                       t('staff.inspection.fields.dependencies'),
-                      selectedItem.data.wasm_capabilities?.dependencies?.length
-                          ? selectedItem.data.wasm_capabilities.dependencies.join(', ')
-                          : t('staff.inspection.none'),
+                      scan.status === 'extracted' && Array.isArray(inspection?.dependencies)
+                          ? inspection.dependencies.join(', ') || t('staff.inspection.none')
+                          : t('plugin.permission_scan.unknown'),
                   ],
                   [
                       t('staff.inspection.fields.wasm_capabilities'),
-                      selectedItem.data.wasm_capabilities?.capabilities?.length
-                          ? selectedItem.data.wasm_capabilities.capabilities.join(', ')
-                          : selectedItem.data.has_binary
+                      inspection?.capabilities?.length
+                          ? inspection.capabilities.join(', ')
+                          : scan.status === 'extracted'
                             ? t('staff.inspection.standard_sandbox')
-                            : '—',
+                            : t('plugin.permission_scan.unknown'),
                   ],
                   [t('staff.inspection.fields.developer'), `@${selectedItem.data.dev_name}${selectedItem.data.dev_verified ? ` (${t('staff.table.verified')})` : ''}`],
                   [t('staff.inspection.fields.dev_security'), selectedItem.data.dev_secure_auth ? t('staff.inspection.mfa_active') : t('staff.inspection.mfa_none')],
@@ -2483,7 +2482,7 @@ const StaffPage = () => {
                                 </div>
                             )}
 
-                            <dl className="specs">
+                            <dl className={selectedItem.type === 'plugin' ? 'specs sf-plugin-specs' : 'specs'}>
                                 {details.map(([label, value]) => (
                                     <Fragment key={label}>
                                         <dt>{label}</dt>
@@ -2495,7 +2494,7 @@ const StaffPage = () => {
                             {selectedItem.type === 'plugin' && (
                                 <div className="row" style={{ justifyContent: 'flex-end', marginTop: 8 }}>
                                     <Link
-                                        className="button button-sm"
+                                        className="button button-sm sf-plugin-link"
                                         to={getPluginUrl(selectedItem.data)}
                                         target="_blank"
                                         rel="noreferrer"

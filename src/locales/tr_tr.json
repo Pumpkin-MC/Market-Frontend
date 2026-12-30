@@ -40,6 +40,22 @@
     "no_plugins": "Kriterlerinize uygun eklenti bulunamadı."
   },
   "plugin": {
+    "permission_scan": {
+      "title": "Ana sistem izinleri",
+      "count": "Ana sistem izinleri ({{count}})",
+      "empty": "Eklenti herhangi bir ana sistem izni bildirmiyor.",
+      "failed": "İzin taraması başarısız",
+      "failed_detail": "Tarama başarısız oldu. Eklentinin hangi ana sistem izinlerini istediği bilinmiyor.",
+      "unavailable": "İzinler taranamıyor",
+      "unavailable_detail": "Bu eklentinin izinlerini belirlemek için kullanılabilecek meta veri yok.",
+      "pending": "Yükleme bekleniyor",
+      "pending_detail": "Eklenti dosyası yüklendikten sonra izinler kontrol edilebilir.",
+      "not_applicable": "Geçerli değil",
+      "not_applicable_detail": "Çekirdek Wasm modülleri bileşen izinlerini bildirmez. Erişim kapsamı, içe aktarılan öğelere göre belirlenir.",
+      "unknown": "Bilinmiyor",
+      "shutdown": "Sunucuyu kapatma",
+      "shutdown_detail": "Bu eklenti sunucuyu kapatma izni istiyor."
+    },
     "buy_now": "Hemen Satın Al",
     "pre_order": "Ön Sipariş Ver",
     "in_library": "Kütüphanenizde",
@@ -492,7 +508,7 @@
     "rescan_wasm": "WASM Meta Verilerini Yeniden Tara",
     "rescan_wasm_tooltip": "Mevcut tüm eklenti .wasm dosyalarını korumalı WIT get-metadata çıkarıcısından yeniden geçir",
     "refresh_console": "Konsolu Yenile",
-    "rescan_notice": "{{scanned}} eklenti ikili dosyası yeniden tarandı ({{updated}} tanesi WIT meta verileriyle güncellendi).",
+    "rescan_notice": "{{scanned}} eklenti dosyası yeniden tarandı ve {{updated}} inceleme raporu güncellendi.",
     "loading": "Yetkili konsolu yükleniyor…",
     "mfa_warning": "Yetkili hesaplarının moderasyon ve yönetici uç noktalarına erişebilmesi için İki Faktörlü Kimlik Doğrulama (2FA) veya bir Passkey gereklidir.",
     "enable_mfa": "2FA / Passkey Etkinleştir",

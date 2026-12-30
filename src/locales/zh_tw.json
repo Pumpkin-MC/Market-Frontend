@@ -40,6 +40,22 @@
     "no_plugins": "沒有找到符合條件的外掛程式。"
   },
   "plugin": {
+    "permission_scan": {
+      "title": "主機權限",
+      "count": "{{count}} 項主機權限",
+      "empty": "已確認此外掛程式未要求任何主機權限。",
+      "failed": "權限偵測失敗",
+      "failed_detail": "偵測時發生錯誤，無法確認此外掛程式要求了哪些主機權限。",
+      "unavailable": "無法偵測權限",
+      "unavailable_detail": "此外掛程式沒有可用於偵測權限的中繼資料。",
+      "pending": "等待上傳",
+      "pending_detail": "上傳外掛程式檔案後即可偵測權限。",
+      "not_applicable": "不適用",
+      "not_applicable_detail": "Wasm 核心模組不會宣告元件權限，系統會根據匯入項目判斷其存取能力。",
+      "unknown": "未知",
+      "shutdown": "關閉伺服器",
+      "shutdown_detail": "此外掛程式要求關閉伺服器的權限。"
+    },
     "buy_now": "立即購買",
     "pre_order": "立即預購",
     "in_library": "已在您的外掛程式庫中",
@@ -492,7 +508,7 @@
     "rescan_wasm": "重新掃描 WASM 中繼資料",
     "rescan_wasm_tooltip": "透過沙箱化的 WIT get-metadata 提取器重新執行所有現有外掛程式的 .wasm 二進位檔案",
     "refresh_console": "重新整理控制台",
-    "rescan_notice": "已重新掃描 {{scanned}} 個外掛程式二進位檔案（{{updated}} 個已更新 WIT 中繼資料）。",
+    "rescan_notice": "已重新掃描 {{scanned}} 個外掛程式檔案，更新了 {{updated}} 份偵測報告。",
     "loading": "正在載入管理控制台…",
     "mfa_warning": "工作人員帳號需要啟用雙重身分驗證 (2FA) 或通行金鑰 才能存取審核與管理介面。",
     "enable_mfa": "啟用 2FA / 通行金鑰",

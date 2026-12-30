@@ -40,6 +40,22 @@
     "no_plugins": "Geen plugins gevonden die voldoen aan je zoekopdracht."
   },
   "plugin": {
+    "permission_scan": {
+      "title": "Hostrechten",
+      "count": "Hostrechten ({{count}})",
+      "empty": "De plugin declareert geen hostrechten.",
+      "failed": "Controle van rechten mislukt",
+      "failed_detail": "De controle is mislukt. Het is onbekend welke hostrechten de plugin aanvraagt.",
+      "unavailable": "Controle niet beschikbaar",
+      "unavailable_detail": "Er zijn geen bruikbare metagegevens over de rechten van deze plugin beschikbaar.",
+      "pending": "Wachten op upload",
+      "pending_detail": "De rechten kunnen worden gecontroleerd zodra het pluginbestand is geüpload.",
+      "not_applicable": "Niet van toepassing",
+      "not_applicable_detail": "Wasm-kernmodules declareren geen componentrechten. De toegangsrechten worden afgeleid uit de imports.",
+      "unknown": "Onbekend",
+      "shutdown": "Server afsluiten",
+      "shutdown_detail": "Deze plugin vraagt toestemming om de server af te sluiten."
+    },
     "buy_now": "Nu Kopen",
     "pre_order": "Pre-Orderen",
     "in_library": "In je bibliotheek",
@@ -492,7 +508,7 @@
     "rescan_wasm": "WASM-metadata opnieuw scannen",
     "rescan_wasm_tooltip": "Voer alle bestaande .wasm-pluginbestanden opnieuw uit via de gesandboxte WIT get-metadata-extractor",
     "refresh_console": "Console vernieuwen",
-    "rescan_notice": "{{scanned}} plugin-binaries opnieuw gescand ({{updated}} bijgewerkt met WIT-metadata).",
+    "rescan_notice": "{{scanned}} plug-inbestanden opnieuw gescand en {{updated}} inspectierapporten bijgewerkt.",
     "loading": "Beheerconsole laden…",
     "mfa_warning": "Beheerdersaccounts vereisen tweefactorauthenticatie (2FA) of een Passkey voor toegang tot moderatie- en beheerfuncties.",
     "enable_mfa": "2FA / Passkey inschakelen",

@@ -40,6 +40,22 @@
     "no_plugins": "No plugins found matching your criteria."
   },
   "plugin": {
+    "permission_scan": {
+      "title": "Host permissions",
+      "count": "Host permissions ({{count}})",
+      "empty": "The plugin declares no host permissions.",
+      "failed": "Permission scan failed",
+      "failed_detail": "The scan failed. The plugin’s requested host permissions are unknown.",
+      "unavailable": "Permission scan unavailable",
+      "unavailable_detail": "No usable permission metadata is available for this plugin.",
+      "pending": "Awaiting upload",
+      "pending_detail": "Permissions can be checked once the plugin file is uploaded.",
+      "not_applicable": "Not applicable",
+      "not_applicable_detail": "Core Wasm modules do not declare component permissions. Access is inferred from imports.",
+      "unknown": "Unknown",
+      "shutdown": "Server shutdown",
+      "shutdown_detail": "This plugin requests permission to shut down the server."
+    },
     "buy_now": "Buy Now",
     "pre_order": "Pre-Order",
     "in_library": "In Your Library",
@@ -492,7 +508,7 @@
     "rescan_wasm": "Rescan WASM Metadata",
     "rescan_wasm_tooltip": "Re-run all existing plugin .wasm binaries through the sandboxed WIT get-metadata extractor",
     "refresh_console": "Refresh Console",
-    "rescan_notice": "Rescanned {{scanned}} plugin binaries ({{updated}} updated with WIT metadata).",
+    "rescan_notice": "Rescanned {{scanned}} plugin binaries and updated {{updated}} inspection reports.",
     "loading": "Loading staff console…",
     "mfa_warning": "Staff accounts require Two-Factor Authentication (2FA) or a Passkey to access moderation and admin endpoints.",
     "enable_mfa": "Enable 2FA / Passkey",

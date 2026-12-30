@@ -1117,9 +1117,14 @@
   font-size: var(--t-13);
 }
 
+.pd-inspector {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .pd-safety-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: var(--s-4);
 }
 
@@ -1134,6 +1139,7 @@
 
 .pd-cap-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);

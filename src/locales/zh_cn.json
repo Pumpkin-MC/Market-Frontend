@@ -40,6 +40,22 @@
     "no_plugins": "没有找到符合条件的插件。"
   },
   "plugin": {
+    "permission_scan": {
+      "title": "宿主权限",
+      "count": "{{count}} 项宿主权限",
+      "empty": "已确认此插件未申请任何宿主权限。",
+      "failed": "权限检测失败",
+      "failed_detail": "检测过程中出现错误，无法确认此插件申请了哪些宿主权限。",
+      "unavailable": "无法检测权限",
+      "unavailable_detail": "此插件没有可用于检测权限的元数据。",
+      "pending": "等待上传",
+      "pending_detail": "上传插件文件后即可检测权限。",
+      "not_applicable": "不适用",
+      "not_applicable_detail": "Wasm 核心模块不声明组件权限，系统根据导入项判断其访问能力。",
+      "unknown": "未知",
+      "shutdown": "关闭服务器",
+      "shutdown_detail": "此插件申请了关闭服务器的权限。"
+    },
     "buy_now": "立即购买",
     "pre_order": "立即预购",
     "in_library": "已在您的插件库中",
@@ -492,7 +508,7 @@
     "rescan_wasm": "重新扫描 WASM 元数据",
     "rescan_wasm_tooltip": "通过沙盒化的 WIT get-metadata 提取器重新运行所有现有插件的 .wasm 二进制文件",
     "refresh_console": "刷新控制台",
-    "rescan_notice": "已重新扫描 {{scanned}} 个插件二进制文件（{{updated}} 个已更新 WIT 元数据）。",
+    "rescan_notice": "已重新扫描 {{scanned}} 个插件文件，更新了 {{updated}} 份检测报告。",
     "loading": "正在加载管理控制台…",
     "mfa_warning": "工作人员账号需要启用双重身份验证 (2FA) 或通行密钥 才能访问审核与管理接口。",
     "enable_mfa": "启用 2FA / 通行密钥",
