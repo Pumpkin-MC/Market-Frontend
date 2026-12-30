@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/auth';
 import api from '../../lib/api';
+import { formErrorText, type FormError } from './formError';
 import {
     IS_ACCOUNTS_SURFACE,
     completePostAuthNavigation,
@@ -16,7 +17,7 @@ import '../../styles/account.css';
 const VerifyEmailPage: React.FC = () => {
     const { t } = useTranslation();
     const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<FormError | null>(null);
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { login, refreshUser } = useAuth();
@@ -36,7 +37,7 @@ const VerifyEmailPage: React.FC = () => {
     useEffect(() => {
         if (!token) {
             setStatus('error');
-            setError(null);
+            setError({ key: 'accountUi.missing_token' });
             return;
         }
 
@@ -66,7 +67,7 @@ const VerifyEmailPage: React.FC = () => {
                     return;
                 }
                 setStatus('error');
-                setError(err.response?.data?.error || null);
+                setError({ key: 'accountUi.verification_error', detail: err.response?.data?.error });
             }
         };
 
@@ -120,7 +121,7 @@ const VerifyEmailPage: React.FC = () => {
                     <div className="ac-card-head">
                         <span className="ac-badge ac-badge-danger"><AlertCircle /></span>
                         <h1 className="h1"><Trans i18nKey="accountUi.verify_failed" components={{ accent: <span className="mark ac-mark-danger" /> }} /></h1>
-                        <p className="small">{error || (token ? t('accountUi.verification_error') : t('accountUi.missing_token'))}</p>
+                        <p className="small">{error && formErrorText(error, t)}</p>
                     </div>
                     <button
                         className="button button-primary button-block"

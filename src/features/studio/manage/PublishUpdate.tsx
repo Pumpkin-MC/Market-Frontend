@@ -1,8 +1,10 @@
+import type { ParseKeys } from 'i18next';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Upload, FileCode, Send, CheckCircle, AlertTriangle, Clock, ShieldAlert, ShieldCheck, Lock } from 'lucide-react';
 import api from '../../../lib/api';
+import { studioError, useStudioMessage } from '../useStudioMessage';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
 import { validateWasmFile } from '../../../lib/fileValidation';
@@ -24,7 +26,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
         { key: 'alpha',  label: t('studio.update.track_alpha_label'),  desc: t('studio.update.track_alpha_desc') },
     ] as const;
     const [wasmFile, setWasmFile] = useState<File | null>(null);
-    const [wasmValidationErr, setWasmValidationErr] = useState<string | null>(null);
+    const [wasmValidationErr, setWasmValidationErr] = useStudioMessage(t);
     const [wasmFormatInfo, setWasmFormatInfo]       = useState<string | null>(null);
     const [detectedApiVersion, setDetectedApiVersion] = useState<string | null>(null);
     const [validatingWasm, setValidatingWasm]       = useState(false);
@@ -34,7 +36,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
     const [dragOver, setDragOver] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [published, setPublished] = useState(false);
-    const [publishError, setPublishError] = useState<string | null>(null);
+    const [publishError, setPublishError] = useState<ParseKeys | null>(null);
 
     const trackLabel = t(`storeUi.track_${track}`);
     const formatLabel = wasmFormatInfo === 'Core Module (v1)' ? t('studioUi.wasm_core')
@@ -54,7 +56,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
         try {
             const res = await validateWasmFile(file);
             if (!res.valid) {
-                setWasmValidationErr(res.error || t('studioUi.invalid_wasm'));
+                setWasmValidationErr(res.error ?? 'studioUi.invalid_wasm');
                 setWasmFile(null);
                 setWasmFormatInfo(null);
                 setDetectedApiVersion(null);
@@ -67,8 +69,8 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                 setVersion(res.details.pluginVersion);
             }
             setWasmValidationErr(null);
-        } catch (err: any) {
-            setWasmValidationErr(err.message || t('studioUi.inspect_failed'));
+        } catch {
+            setWasmValidationErr('studioUi.inspect_failed');
             setWasmFile(null);
             setWasmFormatInfo(null);
             setDetectedApiVersion(null);
@@ -108,15 +110,14 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                 setVersion('');
                 setReleaseNotes('');
             }, 3000);
-        } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.publish_failed');
-            setPublishError(msg);
+        } catch (err) {
+            setPublishError(studioError(err, 'studioUi.publish_failed'));
         } finally {
             setUploading(false);
         }
     };
 
-    const twoFaError = publishError ? (publishError.toLowerCase().includes('2fa') || publishError.toLowerCase().includes('two-factor')) : false;
+    const twoFaError = publishError === 'studio.readiness.check_security_missing';
 
     if (published) {
         return (
@@ -293,7 +294,6 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                                             {t('studio.update.api_outdated_title', {
                                                 pumpkin: CURRENT_PUMPKIN_VERSION,
                                                 required: REQUIRED_PUMPKIN_API_VERSION,
-                                                defaultValue: 'Older Pumpkin API detected (Pumpkin {{pumpkin}} requires API v{{required}})',
                                             })}
                                         </strong>
                                         <span className="ledger-sub">
@@ -302,14 +302,10 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                                                       current: detectedApiVersion,
                                                       pumpkin: CURRENT_PUMPKIN_VERSION,
                                                       required: REQUIRED_PUMPKIN_API_VERSION,
-                                                      defaultValue:
-                                                          'This .wasm targets API v{{current}}. Servers running Pumpkin {{pumpkin}} require API v{{required}} and will reject older builds.',
                                                   })
                                                 : t('studio.update.api_unknown_desc', {
                                                       pumpkin: CURRENT_PUMPKIN_VERSION,
                                                       required: REQUIRED_PUMPKIN_API_VERSION,
-                                                      defaultValue:
-                                                          'No Pumpkin API version metadata was detected in this .wasm. Make sure it was built against Pumpkin API v{{required}} for Pumpkin {{pumpkin}}.',
                                                   })}
                                         </span>
                                     </p>
@@ -325,7 +321,7 @@ const PublishUpdate = ({ plugin, onSaved }: Props) => {
                     <span className="mark-box mark-box-danger"><Lock /></span>
                     <p className="notice-text">
                         <strong>{twoFaError ? t('studio.listing.tfa_required') : t('studio.update.publish_failed')}</strong>
-                        <span className="ledger-sub">{publishError}</span>
+                        <span className="ledger-sub">{t(publishError)}</span>
                     </p>
                     {(twoFaError || !user?.totp_enabled) && (
                         <button

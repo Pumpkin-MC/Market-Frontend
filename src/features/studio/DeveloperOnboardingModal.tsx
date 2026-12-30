@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import type { ParseKeys } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
 import { getCountryOptions } from '../../lib/regions';
 import {
@@ -6,6 +7,7 @@ import {
   AlertCircle, CreditCard, Gift, User, Building2, X, Upload, Trash2,
 } from 'lucide-react';
 import api from '../../lib/api';
+import { developerNameError, studioError, useStudioMessage } from './useStudioMessage';
 import { useAuth } from '../../app/auth';
 import { validateAndSanitizeImage } from '../../lib/fileValidation';
 import { SecuritySetupCards } from '../../components/SecuritySetupCards';
@@ -33,7 +35,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
   const [orgType, setOrgType] = useState<string>('');
   const [displayName, setDisplayName] = useState(user?.username || '');
   const [nameChecking, setNameChecking] = useState(false);
-  const [nameError, setNameError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<ParseKeys | null>(null);
   const [isSellingPaid, setIsSellingPaid] = useState<boolean | null>(null);
 
   const [legalName, setLegalName] = useState('');
@@ -50,7 +52,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useStudioMessage(t);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const avatarInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -70,7 +72,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
         quality: 0.88,
       });
       if (!validation.valid || !validation.file) {
-        setError(validation.error || t('accountUi.invalid_image'));
+        setError(validation.error ?? 'accountUi.invalid_image');
         return;
       }
 
@@ -83,11 +85,8 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
         login(res.data.token);
       }
       refreshUser?.();
-    } catch (err: any) {
-      const msg = typeof err.response?.data === 'string'
-        ? err.response.data
-        : err.response?.data?.error || t('accountUi.avatar_upload_failed');
-      setError(msg);
+    } catch {
+      setError('accountUi.avatar_upload_failed');
     } finally {
       setAvatarBusy(false);
     }
@@ -102,11 +101,8 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
         login(res.data.token);
       }
       refreshUser?.();
-    } catch (err: any) {
-      const msg = typeof err.response?.data === 'string'
-        ? err.response.data
-        : err.response?.data?.error || t('accountUi.avatar_remove_failed');
-      setError(msg);
+    } catch {
+      setError('accountUi.avatar_remove_failed');
     } finally {
       setAvatarBusy(false);
     }
@@ -115,29 +111,33 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
   useEffect(() => {
     const trimmed = displayName.trim();
     if (!trimmed) {
+      setNameChecking(false);
       setNameError(null);
       return;
     }
+    let active = true;
     const timer = setTimeout(async () => {
       setNameChecking(true);
       try {
         const res = await api.get(`/user/developer/check-name?name=${encodeURIComponent(trimmed)}`);
+        if (!active) return;
         if (res.data?.available === false) {
-          setNameError(res.data.message || t('developer.onboarding.name_taken_error'));
+          setNameError(developerNameError(res.data.message));
         } else {
           setNameError(null);
         }
-      } catch (err: any) {
-        if (err.response?.data?.error) {
-          setNameError(err.response.data.error);
-        }
+      } catch {
+        if (active) setNameError('studioUi.verify_name_failed');
       } finally {
-        setNameChecking(false);
+        if (active) setNameChecking(false);
       }
     }, 400);
 
-    return () => clearTimeout(timer);
-  }, [displayName, t]);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [displayName]);
 
   const hasSecureAuth = Boolean(user?.totp_enabled || (user?.passkey_count && user.passkey_count > 0) || user?.has_passkey);
   const dialog = useDialog<HTMLDivElement>(!embedded && isOpen, embedded ? undefined : onClose);
@@ -146,7 +146,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
 
   const handleCompleteOnboarding = async (connectStripe: boolean) => {
     if (!acceptedTerms) {
-      setError(t('studioUi.require_agreement'));
+      setError('studioUi.require_agreement');
       return;
     }
     setLoading(true);
@@ -182,8 +182,8 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
 
       onSuccess?.();
       onClose?.();
-    } catch (err: any) {
-      setError(err.response?.data?.error || t('studioUi.onboarding_failed'));
+    } catch (err) {
+      setError(studioError(err, 'studioUi.onboarding_failed'));
     } finally {
       setLoading(false);
     }
@@ -204,19 +204,19 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
     try {
       const res = await api.get(`/user/developer/check-name?name=${encodeURIComponent(trimmed)}`);
       if (res.data?.available === false) {
-        setNameError(res.data.message || t('developer.onboarding.name_taken_error'));
+        setNameError(developerNameError(res.data.message));
         return;
       }
       setNameError(null);
       nextStep();
-    } catch (err: any) {
-      setNameError(err.response?.data?.error || t('studioUi.verify_name_failed'));
+    } catch (err) {
+      setNameError(studioError(err, 'studioUi.verify_name_failed'));
     } finally {
       setNameChecking(false);
     }
   };
 
-  const isStep2Valid = Boolean(displayName.trim() && !nameError && !nameChecking);
+  const isStep2Valid = Boolean(displayName.trim() && !nameChecking && (!nameError || nameError === 'studioUi.verify_name_failed'));
 
   const isStep3Valid = Boolean(
     isSellingPaid !== null &&
@@ -418,7 +418,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                 />
               </span>
               {nameError ? (
-                <span className="field-error"><AlertCircle size={14} />{nameError}</span>
+                <span className="field-error"><AlertCircle size={14} />{t(nameError)}</span>
               ) : (
                 <span className="field-hint">{t('developer.onboarding.display_name_hint')}</span>
               )}

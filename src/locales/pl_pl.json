@@ -532,7 +532,7 @@
         "desc": "Funkcje zaprojektowane w celu ułatwiania doxxingu, stalkingu lub celowego nękania graczy na serwerze."
       },
       "1_2_1": {
-        "title": "Złośliwe oprogramowanie (Malware)",
+        "title": "Złośliwe oprogramowanie",
         "desc": "Wtyczki nie mogą zawierać złośliwego kodu, w tym wirusów, backdoorów, ukrytych komend „OP” ani kodu działającego bez wiedzy właściciela serwera."
       },
       "1_2_2": {
@@ -548,7 +548,7 @@
         "desc": "Jeśli wtyczka wysyła dane do zewnętrznego serwera (np. w celach analitycznych lub licencyjnych), należy to wyraźnie ujawnić w opisie."
       },
       "1_3_2": {
-        "title": "Możliwość rezygnacji (Opt-out)",
+        "title": "Możliwość rezygnacji",
         "desc": "Wszelka telemetria lub zewnętrzne raportowanie musi posiadać opcję wyłączenia w konfiguracji."
       },
       "1_3_3": {
@@ -592,7 +592,7 @@
         "desc": "Wtyczki nie mogą odblokowywać funkcji za pomocą zewnętrznych „kluczy” lub „kodów” kupowanych poza rynkiem."
       },
       "3_2_1": {
-        "title": "Nieuczciwa zmiana funkcji (Bait and Switch)",
+        "title": "Nieuczciwa zmiana funkcji",
         "desc": "Wtyczki nie mogą zmieniać swojego głównego przeznaczenia po zatwierdzeniu ani ukrywać kluczowych funkcji za nieoczekiwanymi opłatami."
       },
       "3_2_2": {
@@ -600,7 +600,7 @@
         "desc": "Twórcy przyłapani na sztucznym zawyżaniu własnych ocen lub recenzji zostaną trwale zablokowani."
       },
       "3_2_3": {
-        "title": "Oszustwa (Scamming)",
+        "title": "Oszustwa",
         "desc": "Każda wtyczka będąca oszustwem lub „vaporware” skutkuje natychmiastową trwałą blokadą i możliwym zwrotem środków poszkodowanym użytkownikom."
       },
       "4_1_1": {
@@ -1523,47 +1523,47 @@
       "no_plugins": "Ten autor nie opublikował jeszcze żadnych pluginów."
     },
     "crashes": {
-      "title": "Crashlytics & Stability",
-      "subtitle": "Monitor Wasmtime traps, guest panics, and version stability reported via injected WASM metadata for {{name}}.",
-      "loading": "Loading crash telemetry…",
-      "kpi_crash_free": "Crash-Free Servers",
-      "kpi_crash_free_hint": "{{healthy}} of {{total}} active server(s)",
-      "kpi_open_issues": "Open Issues",
-      "kpi_open_issues_hint": "{{resolved}} resolved • {{ignored}} ignored",
-      "kpi_total_events": "Crash Events",
-      "kpi_total_events_hint": "Deduplicated traps in period",
-      "kpi_affected_servers": "Affected Servers",
-      "kpi_affected_servers_hint": "Unique Ed25519 server instances",
-      "filter_all_versions": "All Versions",
-      "status_all": "All",
-      "status_open": "Open",
-      "status_resolved": "Resolved",
-      "status_ignored": "Ignored",
-      "chart_title": "Crash Event Velocity",
-      "chart_events": "Crash Events",
-      "issues_title": "Grouped Crash Signatures",
-      "empty_title": "Zero crashes recorded",
-      "empty_desc": "No Wasmtime traps or guest panics match the selected filters. Crash reports are automatically linked via your plugin's injected pumpkin.metadata section.",
-      "verified_badge": "Signed Binary",
-      "events_count": "{{count}} events",
-      "servers_count": "{{count}} server(s)",
-      "last_seen": "Last seen {{date}}",
-      "first_seen": "First seen {{date}}",
-      "resolved_in": "Resolved in v{{version}}",
-      "hook_label": "Hook / Command",
-      "location_label": "Source Location",
-      "fingerprint_label": "Issue Fingerprint",
-      "stacktrace_title": "WASM Stack Trace",
-      "no_stacktrace": "No symbolicated stack frames captured for this trap.",
-      "env_breakdown": "Affected Runtime Environments",
-      "btn_resolve": "Mark Resolved",
-      "btn_ignore": "Ignore",
-      "btn_reopen": "Reopen",
-      "btn_copy_trace": "Copy Trace",
-      "copied": "Copied",
-      "confirm_delete": "Delete this crash group and its event history?",
-      "how_it_works_title": "Zero-Config WASM Crash Attribution",
-      "how_it_works_desc": "Every .wasm binary downloaded from PumpkinMarket automatically includes an Ed25519-signed pumpkin.metadata custom section. When a plugin traps or panics inside Wasmtime, the Pumpkin host extracts this embedded metadata to attribute the crash to the exact plugin release while filtering out tampered or revoked copies."
+      "title": "Analiza awarii i stabilność",
+      "subtitle": "Monitoruj pułapki Wasmtime, paniki w kodzie gościa i stabilność wersji zgłaszane przez osadzone metadane WASM wtyczki {{name}}.",
+      "loading": "Wczytywanie telemetrii awarii…",
+      "kpi_crash_free": "Serwery bez awarii",
+      "kpi_crash_free_hint": "{{healthy}} z {{total}} aktywnych serwerów",
+      "kpi_open_issues": "Otwarte problemy",
+      "kpi_open_issues_hint": "Rozwiązane: {{resolved}} • Zignorowane: {{ignored}}",
+      "kpi_total_events": "Zdarzenia awarii",
+      "kpi_total_events_hint": "Pułapki bez powtórzeń w tym okresie",
+      "kpi_affected_servers": "Serwery dotknięte problemem",
+      "kpi_affected_servers_hint": "Unikalne instancje serwerów Ed25519",
+      "filter_all_versions": "Wszystkie wersje",
+      "status_all": "Wszystkie",
+      "status_open": "Otwarte",
+      "status_resolved": "Rozwiązane",
+      "status_ignored": "Zignorowane",
+      "chart_title": "Częstotliwość awarii",
+      "chart_events": "Zdarzenia awarii",
+      "issues_title": "Pogrupowane sygnatury awarii",
+      "empty_title": "Nie odnotowano awarii",
+      "empty_desc": "Żadne pułapki Wasmtime ani paniki w kodzie gościa nie pasują do filtrów. Raporty o awariach są automatycznie przypisywane dzięki osadzonej we wtyczce sekcji pumpkin.metadata.",
+      "verified_badge": "Podpisany plik binarny",
+      "events_count": "Zdarzenia: {{count}}",
+      "servers_count": "Serwery: {{count}}",
+      "last_seen": "Ostatnio: {{date}}",
+      "first_seen": "Po raz pierwszy: {{date}}",
+      "resolved_in": "Rozwiązano w wersji {{version}}",
+      "hook_label": "Zaczep / polecenie",
+      "location_label": "Miejsce w kodzie źródłowym",
+      "fingerprint_label": "Odcisk problemu",
+      "stacktrace_title": "Ślad stosu WASM",
+      "no_stacktrace": "Nie zarejestrowano ramek stosu z rozpoznanymi symbolami dla tej pułapki.",
+      "env_breakdown": "Środowiska wykonawcze dotknięte problemem",
+      "btn_resolve": "Oznacz jako rozwiązane",
+      "btn_ignore": "Ignoruj",
+      "btn_reopen": "Otwórz ponownie",
+      "btn_copy_trace": "Kopiuj ślad stosu",
+      "copied": "Skopiowano",
+      "confirm_delete": "Usunąć tę grupę awarii i jej historię zdarzeń?",
+      "how_it_works_title": "Przypisywanie awarii WASM bez konfiguracji",
+      "how_it_works_desc": "Każdy plik .wasm pobrany z PumpkinMarket automatycznie zawiera niestandardową sekcję pumpkin.metadata podpisaną za pomocą Ed25519. Gdy wtyczka w Wasmtime zgłasza pułapkę lub panikę, host Pumpkin odczytuje te osadzone metadane, aby przypisać awarię do konkretnego wydania wtyczki i odfiltrować kopie zmodyfikowane lub unieważnione."
     },
     "team": {
       "badge": "Zespół",

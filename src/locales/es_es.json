@@ -548,7 +548,7 @@
         "desc": "Si tu plugin envía datos a un servidor externo (por ejemplo, para analíticas o licencias), debes indicarlo claramente en la descripción."
       },
       "1_3_2": {
-        "title": "Opción de exclusión (Opt-out)",
+        "title": "Opción de exclusión",
         "desc": "Toda telemetría o informe externo debe ofrecer una opción de configuración para desactivarse."
       },
       "1_3_3": {
@@ -592,7 +592,7 @@
         "desc": "Los plugins no deben desbloquear funciones mediante «claves» o «códigos» externos adquiridos fuera del mercado."
       },
       "3_2_1": {
-        "title": "Publicidad engañosa (Bait and Switch)",
+        "title": "Publicidad engañosa",
         "desc": "Los plugins no deben cambiar su propósito principal tras su aprobación ni ocultar funciones esenciales tras muros de pago inesperados."
       },
       "3_2_2": {
@@ -600,7 +600,7 @@
         "desc": "Los desarrolladores que inflen artificialmente sus propias valoraciones o reseñas serán suspendidos de forma permanente."
       },
       "3_2_3": {
-        "title": "Estafas (Scamming)",
+        "title": "Estafas",
         "desc": "Cualquier plugin fraudulento o «vaporware» supondrá una expulsión permanente inmediata y el posible reembolso a todos los usuarios afectados."
       },
       "4_1_1": {
@@ -1167,7 +1167,7 @@
       "api_outdated_badge": "API v{{required}} requerida",
       "api_outdated_desc": "Pumpkin {{pumpkin}} requiere Pumpkin API v{{required}}. Este plugin apunta actualmente a API v{{current}} y no cargará en servidores Pumpkin {{pumpkin}} hasta que subas un binario .wasm actualizado.",
       "api_unknown_desc": "Pumpkin {{pumpkin}} requiere Pumpkin API v{{required}}. No se detectó API v{{required}} en este plugin — recompila y sube un binario .wasm actualizado.",
-      "api_outdated_cta": "Subir build API v{{required}}"
+      "api_outdated_cta": "Subir versión para la API v{{required}}"
     },
     "readiness": {
       "badge_publish": "Publicar",
@@ -1523,47 +1523,47 @@
       "no_plugins": "Este autor aún no ha publicado ningún plugin."
     },
     "crashes": {
-      "title": "Crashlytics & Stability",
-      "subtitle": "Monitor Wasmtime traps, guest panics, and version stability reported via injected WASM metadata for {{name}}.",
-      "loading": "Loading crash telemetry…",
-      "kpi_crash_free": "Crash-Free Servers",
-      "kpi_crash_free_hint": "{{healthy}} of {{total}} active server(s)",
-      "kpi_open_issues": "Open Issues",
-      "kpi_open_issues_hint": "{{resolved}} resolved • {{ignored}} ignored",
-      "kpi_total_events": "Crash Events",
-      "kpi_total_events_hint": "Deduplicated traps in period",
-      "kpi_affected_servers": "Affected Servers",
-      "kpi_affected_servers_hint": "Unique Ed25519 server instances",
-      "filter_all_versions": "All Versions",
-      "status_all": "All",
-      "status_open": "Open",
-      "status_resolved": "Resolved",
-      "status_ignored": "Ignored",
-      "chart_title": "Crash Event Velocity",
-      "chart_events": "Crash Events",
-      "issues_title": "Grouped Crash Signatures",
-      "empty_title": "Zero crashes recorded",
-      "empty_desc": "No Wasmtime traps or guest panics match the selected filters. Crash reports are automatically linked via your plugin's injected pumpkin.metadata section.",
-      "verified_badge": "Signed Binary",
-      "events_count": "{{count}} events",
-      "servers_count": "{{count}} server(s)",
-      "last_seen": "Last seen {{date}}",
-      "first_seen": "First seen {{date}}",
-      "resolved_in": "Resolved in v{{version}}",
-      "hook_label": "Hook / Command",
-      "location_label": "Source Location",
-      "fingerprint_label": "Issue Fingerprint",
-      "stacktrace_title": "WASM Stack Trace",
-      "no_stacktrace": "No symbolicated stack frames captured for this trap.",
-      "env_breakdown": "Affected Runtime Environments",
-      "btn_resolve": "Mark Resolved",
-      "btn_ignore": "Ignore",
-      "btn_reopen": "Reopen",
-      "btn_copy_trace": "Copy Trace",
-      "copied": "Copied",
-      "confirm_delete": "Delete this crash group and its event history?",
-      "how_it_works_title": "Zero-Config WASM Crash Attribution",
-      "how_it_works_desc": "Every .wasm binary downloaded from PumpkinMarket automatically includes an Ed25519-signed pumpkin.metadata custom section. When a plugin traps or panics inside Wasmtime, the Pumpkin host extracts this embedded metadata to attribute the crash to the exact plugin release while filtering out tampered or revoked copies."
+      "title": "Fallos y estabilidad",
+      "subtitle": "Supervisa las interrupciones de Wasmtime, los errores de pánico del código invitado y la estabilidad de las versiones que indican los metadatos WASM insertados en {{name}}.",
+      "loading": "Cargando telemetría de fallos…",
+      "kpi_crash_free": "Servidores sin fallos",
+      "kpi_crash_free_hint": "{{healthy}} de {{total}} servidores activos",
+      "kpi_open_issues": "Problemas abiertos",
+      "kpi_open_issues_hint": "{{resolved}} resueltos • {{ignored}} ignorados",
+      "kpi_total_events": "Fallos",
+      "kpi_total_events_hint": "Interrupciones sin duplicados en el periodo",
+      "kpi_affected_servers": "Servidores afectados",
+      "kpi_affected_servers_hint": "Instancias de servidor Ed25519 únicas",
+      "filter_all_versions": "Todas las versiones",
+      "status_all": "Todos",
+      "status_open": "Abierto",
+      "status_resolved": "Resuelto",
+      "status_ignored": "Ignorado",
+      "chart_title": "Frecuencia de fallos",
+      "chart_events": "Fallos",
+      "issues_title": "Firmas de fallos agrupadas",
+      "empty_title": "No se han registrado fallos",
+      "empty_desc": "Ninguna interrupción de Wasmtime ni error de pánico del código invitado coincide con los filtros seleccionados. Los informes de fallos se vinculan automáticamente mediante la sección pumpkin.metadata insertada en tu plugin.",
+      "verified_badge": "Binario firmado",
+      "events_count": "{{count}} eventos",
+      "servers_count": "{{count}} servidores",
+      "last_seen": "Última aparición el {{date}}",
+      "first_seen": "Primera aparición el {{date}}",
+      "resolved_in": "Resuelto en la v{{version}}",
+      "hook_label": "Punto de enlace / Comando",
+      "location_label": "Ubicación en el código fuente",
+      "fingerprint_label": "Huella del problema",
+      "stacktrace_title": "Traza de pila WASM",
+      "no_stacktrace": "No se capturaron marcos de pila con símbolos para esta interrupción.",
+      "env_breakdown": "Entornos de ejecución afectados",
+      "btn_resolve": "Marcar como resuelto",
+      "btn_ignore": "Ignorar",
+      "btn_reopen": "Reabrir",
+      "btn_copy_trace": "Copiar traza",
+      "copied": "Copiado",
+      "confirm_delete": "¿Eliminar este grupo de fallos y su historial de eventos?",
+      "how_it_works_title": "Atribución de fallos WASM sin configuración",
+      "how_it_works_desc": "Cada binario .wasm descargado de PumpkinMarket incluye automáticamente una sección personalizada pumpkin.metadata firmada con Ed25519. Cuando un plugin sufre una interrupción o un error de pánico dentro de Wasmtime, el anfitrión Pumpkin extrae esos metadatos para atribuir el fallo a la versión exacta del plugin y descartar las copias manipuladas o revocadas."
     },
     "team": {
       "badge": "Equipo",

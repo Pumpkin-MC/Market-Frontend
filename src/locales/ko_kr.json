@@ -532,11 +532,11 @@
         "desc": "신상 털기(독싱), 스토킹 또는 서버 플레이어에 대한 표적 괴롭힘을 용이하게 하도록 설계된 기능."
       },
       "1_2_1": {
-        "title": "악성코드 (Malware)",
+        "title": "악성코드",
         "desc": "플러그인에는 바이러스, 백도어, 숨겨진 \"OP\" 명령어 또는 서버 소유자의 동의 없이 작업을 수행하는 악성 코드가 포함될 수 없습니다."
       },
       "1_2_2": {
-        "title": "피싱 (Phishing)",
+        "title": "피싱",
         "desc": "플러그인은 서버 호스트에서 사용자 자격 증명, 토큰(예: Discord 토큰) 또는 민감한 설정 파일을 탈취하려 시도해서는 안 됩니다."
       },
       "1_2_3": {
@@ -548,7 +548,7 @@
         "desc": "플러그인이 외부 서버로 데이터를 전송하는 경우(예: 분석 또는 라이선스 확인), 설명에 이를 명확히 공개해야 합니다."
       },
       "1_3_2": {
-        "title": "수집 거부 (Opt-out)",
+        "title": "수집 거부",
         "desc": "모든 텔레메트리 또는 외부 보고 기능은 설정에서 비활성화할 수 있는 옵션을 제공해야 합니다."
       },
       "1_3_3": {
@@ -592,7 +592,7 @@
         "desc": "마켓 외부에서 구매한 외부 \"키\"나 \"코드\"를 통해 기능을 잠금 해제해서는 안 됩니다."
       },
       "3_2_1": {
-        "title": "기만적 변경 (Bait and Switch)",
+        "title": "기만적 변경",
         "desc": "승인 후 플러그인의 주요 목적을 변경하거나 필수 기능을 예고 없는 유료 결제 뒤에 숨겨서는 안 됩니다."
       },
       "3_2_2": {
@@ -600,7 +600,7 @@
         "desc": "자신의 평점이나 리뷰를 인위적으로 조작하는 개발자는 영구 정지됩니다."
       },
       "3_2_3": {
-        "title": "사기 행위 (Scamming)",
+        "title": "사기 행위",
         "desc": "사기 또는 \"베이퍼웨어\"로 밝혀진 플러그인은 즉시 영구 정지되며 피해 사용자에게 환불 조치될 수 있습니다."
       },
       "4_1_1": {
@@ -1523,47 +1523,47 @@
       "no_plugins": "이 제작자는 아직 출시한 플러그인이 없습니다."
     },
     "crashes": {
-      "title": "Crashlytics & Stability",
-      "subtitle": "Monitor Wasmtime traps, guest panics, and version stability reported via injected WASM metadata for {{name}}.",
-      "loading": "Loading crash telemetry…",
-      "kpi_crash_free": "Crash-Free Servers",
-      "kpi_crash_free_hint": "{{healthy}} of {{total}} active server(s)",
-      "kpi_open_issues": "Open Issues",
-      "kpi_open_issues_hint": "{{resolved}} resolved • {{ignored}} ignored",
-      "kpi_total_events": "Crash Events",
-      "kpi_total_events_hint": "Deduplicated traps in period",
-      "kpi_affected_servers": "Affected Servers",
-      "kpi_affected_servers_hint": "Unique Ed25519 server instances",
-      "filter_all_versions": "All Versions",
-      "status_all": "All",
-      "status_open": "Open",
-      "status_resolved": "Resolved",
-      "status_ignored": "Ignored",
-      "chart_title": "Crash Event Velocity",
-      "chart_events": "Crash Events",
-      "issues_title": "Grouped Crash Signatures",
-      "empty_title": "Zero crashes recorded",
-      "empty_desc": "No Wasmtime traps or guest panics match the selected filters. Crash reports are automatically linked via your plugin's injected pumpkin.metadata section.",
-      "verified_badge": "Signed Binary",
-      "events_count": "{{count}} events",
-      "servers_count": "{{count}} server(s)",
-      "last_seen": "Last seen {{date}}",
-      "first_seen": "First seen {{date}}",
-      "resolved_in": "Resolved in v{{version}}",
-      "hook_label": "Hook / Command",
-      "location_label": "Source Location",
-      "fingerprint_label": "Issue Fingerprint",
-      "stacktrace_title": "WASM Stack Trace",
-      "no_stacktrace": "No symbolicated stack frames captured for this trap.",
-      "env_breakdown": "Affected Runtime Environments",
-      "btn_resolve": "Mark Resolved",
-      "btn_ignore": "Ignore",
-      "btn_reopen": "Reopen",
-      "btn_copy_trace": "Copy Trace",
-      "copied": "Copied",
-      "confirm_delete": "Delete this crash group and its event history?",
-      "how_it_works_title": "Zero-Config WASM Crash Attribution",
-      "how_it_works_desc": "Every .wasm binary downloaded from PumpkinMarket automatically includes an Ed25519-signed pumpkin.metadata custom section. When a plugin traps or panics inside Wasmtime, the Pumpkin host extracts this embedded metadata to attribute the crash to the exact plugin release while filtering out tampered or revoked copies."
+      "title": "충돌 분석 및 안정성",
+      "subtitle": "{{name}}에 삽입된 WASM 메타데이터를 통해 보고되는 Wasmtime 트랩, 게스트 패닉 및 버전별 안정성을 확인하세요.",
+      "loading": "충돌 원격 측정 데이터 불러오는 중…",
+      "kpi_crash_free": "충돌 없는 서버",
+      "kpi_crash_free_hint": "활성 서버 {{total}}개 중 {{healthy}}개",
+      "kpi_open_issues": "미해결 문제",
+      "kpi_open_issues_hint": "해결 {{resolved}}건 • 무시 {{ignored}}건",
+      "kpi_total_events": "충돌 이벤트",
+      "kpi_total_events_hint": "기간 내 중복을 제외한 트랩",
+      "kpi_affected_servers": "영향받은 서버",
+      "kpi_affected_servers_hint": "Ed25519 키로 구분한 고유 서버 인스턴스",
+      "filter_all_versions": "모든 버전",
+      "status_all": "전체",
+      "status_open": "미해결",
+      "status_resolved": "해결됨",
+      "status_ignored": "무시됨",
+      "chart_title": "충돌 발생 빈도 추이",
+      "chart_events": "충돌 이벤트",
+      "issues_title": "유형별 충돌 시그니처",
+      "empty_title": "기록된 충돌이 없습니다",
+      "empty_desc": "선택한 필터에 맞는 Wasmtime 트랩이나 게스트 패닉이 없습니다. 플러그인에 삽입된 pumpkin.metadata 섹션을 통해 충돌 보고서가 자동으로 연결됩니다.",
+      "verified_badge": "서명된 바이너리",
+      "events_count": "이벤트 {{count}}건",
+      "servers_count": "서버 {{count}}개",
+      "last_seen": "마지막 발생 · {{date}}",
+      "first_seen": "최초 발생 · {{date}}",
+      "resolved_in": "v{{version}}에서 해결됨",
+      "hook_label": "훅 / 명령어",
+      "location_label": "소스 위치",
+      "fingerprint_label": "문제 지문",
+      "stacktrace_title": "WASM 스택 추적",
+      "no_stacktrace": "이 트랩에서 기호 정보가 있는 스택 프레임이 수집되지 않았습니다.",
+      "env_breakdown": "영향받은 실행 환경",
+      "btn_resolve": "해결됨으로 표시",
+      "btn_ignore": "무시",
+      "btn_reopen": "다시 열기",
+      "btn_copy_trace": "추적 정보 복사",
+      "copied": "복사됨",
+      "confirm_delete": "이 충돌 그룹과 이벤트 기록을 삭제할까요?",
+      "how_it_works_title": "별도 설정 없이 WASM 충돌 원인 플러그인 식별",
+      "how_it_works_desc": "PumpkinMarket에서 다운로드하는 모든 .wasm 바이너리에는 Ed25519로 서명된 사용자 지정 pumpkin.metadata 섹션이 자동으로 포함됩니다. Wasmtime에서 플러그인에 트랩이나 패닉이 발생하면 Pumpkin 호스트가 내장 메타데이터를 추출하여 변조되거나 폐기된 사본을 걸러 내고 충돌이 발생한 플러그인의 정확한 릴리스를 식별합니다."
     },
     "team": {
       "badge": "팀",

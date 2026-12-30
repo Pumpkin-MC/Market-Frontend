@@ -1900,6 +1900,11 @@ textarea.input {
 
 .blank .button {
   margin-top: var(--s-2);
+  max-width: 100%;
+  min-height: var(--h);
+  height: auto;
+  padding-block: var(--s-2);
+  white-space: normal;
 }
 
 .overlay {
@@ -2149,7 +2154,7 @@ textarea.input {
   font-weight: 600;
 }
 
-.language-select .dropdown-list {
+.colophon .language-select .dropdown-list {
   top: auto;
   bottom: calc(100% + 8px);
 }

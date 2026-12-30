@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { UserPlus, X, LogOut, AlertTriangle } from 'lucide-react';
 import api from '../../lib/api';
+import { useStudioMessage } from './useStudioMessage';
 import { useAuth } from '../../app/auth';
 import { Select } from '../../components/Select';
 import { useDialog } from '../../hooks/useDialog';
@@ -54,9 +55,6 @@ const PERMISSION_ORDER = [
     'manage_team',
 ];
 
-const errorMessage = (err: any, fallback: string) =>
-    err?.response?.data?.error || err?.response?.data?.message || fallback;
-
 const TeamPage = () => {
     const { t, i18n } = useTranslation();
     const dynamicT = t as unknown as (key: string) => string;
@@ -69,7 +67,7 @@ const TeamPage = () => {
     const [roles, setRoles] = useState<RoleInfo[]>([]);
     const [memberships, setMemberships] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useStudioMessage(t);
     const [busyId, setBusyId] = useState<number | null>(null);
 
     const [inviteOpen, setInviteOpen] = useState(false);
@@ -78,14 +76,14 @@ const TeamPage = () => {
     const [scopeAll, setScopeAll] = useState(true);
     const [scopeIds, setScopeIds] = useState<number[]>([]);
     const [inviting, setInviting] = useState(false);
-    const [inviteError, setInviteError] = useState<string | null>(null);
+    const [inviteError, setInviteError] = useStudioMessage(t);
 
     const [editing, setEditing] = useState<Member | null>(null);
     const [editRole, setEditRole] = useState('developer');
     const [editAll, setEditAll] = useState(true);
     const [editIds, setEditIds] = useState<number[]>([]);
     const [saving, setSaving] = useState(false);
-    const [editError, setEditError] = useState<string | null>(null);
+    const [editError, setEditError] = useStudioMessage(t);
 
     const refreshRef = useRef(refreshUser);
     refreshRef.current = refreshUser;
@@ -112,7 +110,7 @@ const TeamPage = () => {
             setError(null);
         } catch (err: any) {
             setTeam(null);
-            setError(errorMessage(err, t('studio.team.load_failed')));
+            setError('studio.team.load_failed');
             if (err?.response?.status === 403) {
                 refreshRef.current();
                 navigate('/dashboard/team', { replace: true });
@@ -120,7 +118,7 @@ const TeamPage = () => {
         } finally {
             setLoading(false);
         }
-    }, [ownerId, t, navigate]);
+    }, [ownerId, navigate, setError]);
 
     useEffect(() => {
         setLoading(true);
@@ -169,8 +167,8 @@ const TeamPage = () => {
             });
             setInviteOpen(false);
             await load();
-        } catch (err: any) {
-            setInviteError(errorMessage(err, t('studio.team.invite_failed')));
+        } catch {
+            setInviteError('studio.team.invite_failed');
         } finally {
             setInviting(false);
         }
@@ -181,8 +179,8 @@ const TeamPage = () => {
         try {
             await api.delete(`/team/accounts/${ownerId}/invitations/${invite.id}`);
             await load();
-        } catch (err: any) {
-            alert(errorMessage(err, t('studio.team.action_failed')));
+        } catch {
+            alert(t('studio.team.action_failed'));
         } finally {
             setBusyId(null);
         }
@@ -208,8 +206,8 @@ const TeamPage = () => {
             });
             setEditing(null);
             await load();
-        } catch (err: any) {
-            setEditError(errorMessage(err, t('studio.team.action_failed')));
+        } catch {
+            setEditError('studio.team.action_failed');
         } finally {
             setSaving(false);
         }
@@ -226,8 +224,8 @@ const TeamPage = () => {
                 keep_access: keepAccess,
             });
             await load();
-        } catch (err: any) {
-            alert(errorMessage(err, t('studio.team.transfer_failed')));
+        } catch {
+            alert(t('studio.team.transfer_failed'));
         } finally {
             setTransferBusy(false);
         }
@@ -238,8 +236,8 @@ const TeamPage = () => {
         try {
             await api.delete(`/team/accounts/${ownerId}/transfer`);
             await load();
-        } catch (err: any) {
-            alert(errorMessage(err, t('studio.team.action_failed')));
+        } catch {
+            alert(t('studio.team.action_failed'));
         } finally {
             setTransferBusy(false);
         }
@@ -260,8 +258,8 @@ const TeamPage = () => {
                 return;
             }
             await load();
-        } catch (err: any) {
-            alert(errorMessage(err, t('studio.team.action_failed')));
+        } catch {
+            alert(t('studio.team.action_failed'));
         } finally {
             setBusyId(null);
         }
@@ -548,7 +546,7 @@ const TeamPage = () => {
                                 <div className="stack st-sheet-title">
                                     <h2 className="h1" id="inviteTitle">{t('studio.team.invite_title')}</h2>
                                 </div>
-                                <button type="button" className="button button-ghost button-icon" onClick={closeInvite} aria-label={t('common.close', 'Close')}>
+                                <button type="button" className="button button-ghost button-icon" onClick={closeInvite} aria-label={t('common.close')}>
                                     <X />
                                 </button>
                             </div>
@@ -584,7 +582,7 @@ const TeamPage = () => {
                             </div>
                             <div className="sheet-foot">
                                 <button type="button" className="button button-ghost" onClick={closeInvite}>
-                                    {t('common.cancel', 'Cancel')}
+                                    {t('common.cancel')}
                                 </button>
                                 <button
                                     type="submit"
@@ -608,7 +606,7 @@ const TeamPage = () => {
                                 <div className="stack st-sheet-title">
                                     <h2 className="h1" id="editTitle">{t('studio.team.edit_title', { name: editing.username })}</h2>
                                 </div>
-                                <button type="button" className="button button-ghost button-icon" onClick={closeEdit} aria-label={t('common.close', 'Close')}>
+                                <button type="button" className="button button-ghost button-icon" onClick={closeEdit} aria-label={t('common.close')}>
                                     <X />
                                 </button>
                             </div>
@@ -630,7 +628,7 @@ const TeamPage = () => {
                             </div>
                             <div className="sheet-foot">
                                 <button type="button" className="button button-ghost" onClick={closeEdit}>
-                                    {t('common.cancel', 'Cancel')}
+                                    {t('common.cancel')}
                                 </button>
                                 <button
                                     type="submit"

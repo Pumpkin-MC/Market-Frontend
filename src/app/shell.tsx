@@ -157,6 +157,7 @@ const StudioMasthead = ({ user }: any) => {
   );
   const actions = (
     <>
+      <LanguageSelector />
       <Link to="/" className="button button-sm" onClick={menu.close}><Store />{t('nav.store', 'Store')}</Link>
       {user && <UserChip user={user} onNavigate={menu.close} />}
     </>

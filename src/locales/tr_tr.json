@@ -529,14 +529,14 @@
       },
       "1_1_4": {
         "title": "Taciz",
-        "desc": "Sunucu oyuncularına yönelik ifşa (doxxing), takip veya hedefli tacizi kolaylaştırmak için tasarlanmış özellikler."
+        "desc": "Sunucu oyuncularına yönelik ifşa, takip veya hedefli tacizi kolaylaştırmak için tasarlanmış özellikler."
       },
       "1_2_1": {
-        "title": "Kötü Amaçlı Yazılım (Malware)",
+        "title": "Kötü Amaçlı Yazılım",
         "desc": "Eklentiler virüs, arka kapı, gizli \"OP\" komutları veya sunucu sahibinin bilgisi dışında işlem yapan kötü amaçlı kodlar içeremez."
       },
       "1_2_2": {
-        "title": "Kimlik Avı (Phishing)",
+        "title": "Kimlik Avı",
         "desc": "Eklentiler kullanıcı kimlik bilgilerini, belirteçleri (Discord tokenleri gibi) veya sunucu üzerindeki hassas yapılandırma dosyalarını çalmaya çalışamaz."
       },
       "1_2_3": {
@@ -548,7 +548,7 @@
         "desc": "Eklentiniz harici bir sunucuya veri gönderiyorsa (ör. analiz veya lisanslama için), bunu açıklamada açıkça belirtmelisiniz."
       },
       "1_3_2": {
-        "title": "Devre Dışı Bırakma (Opt-out)",
+        "title": "Devre Dışı Bırakma",
         "desc": "Tüm telemetri veya harici raporlama özellikleri, yapılandırma üzerinden devre dışı bırakılabilmelidir."
       },
       "1_3_3": {
@@ -577,11 +577,11 @@
       },
       "2_3_1": {
         "title": "CPU Kullanımı",
-        "desc": "Ana sunucu iş parçacığını (main thread) kilitlemekten kaçının. Mümkün olduğunca asenkron görevler kullanın."
+        "desc": "Ana sunucu iş parçacığını kilitlemekten kaçının. Mümkün olduğunca asenkron görevler kullanın."
       },
       "2_3_2": {
         "title": "Bellek Sızıntıları",
-        "desc": "WASM derlemenizin uzun çalışma sürelerinde bellek sızıntısına (memory leak) yol açmadığından emin olun."
+        "desc": "WASM derlemenizin uzun çalışma sürelerinde bellek sızıntısına yol açmadığından emin olun."
       },
       "3_1_1": {
         "title": "Entegre Ödemeler",
@@ -592,7 +592,7 @@
         "desc": "Eklentiler, mağaza dışından satın alınan harici \"anahtarlar\" veya \"kodlar\" aracılığıyla özellik kilidi açamaz."
       },
       "3_2_1": {
-        "title": "Yanıltıcı Değişiklik (Bait and Switch)",
+        "title": "Yanıltıcı Değişiklik",
         "desc": "Eklentiler onaylandıktan sonra ana amacını değiştiremez veya temel özellikleri beklenmedik ödeme duvarlarının arkasına gizleyemez."
       },
       "3_2_2": {
@@ -600,7 +600,7 @@
         "desc": "Kendi puanlarını veya yorumlarını yapay olarak şişirdiği tespit edilen geliştiriciler kalıcı olarak yasaklanır."
       },
       "3_2_3": {
-        "title": "Dolandırıcılık (Scamming)",
+        "title": "Dolandırıcılık",
         "desc": "Dolandırıcılık veya \"vaporware\" olduğu tespit edilen herhangi bir eklenti, derhal kalıcı yasaklama ve etkilenen kullanıcılara olası geri ödeme ile sonuçlanır."
       },
       "4_1_1": {
@@ -644,12 +644,12 @@
       "before_submit_2": "Çökmelere ve sunucu performansı üzerindeki etkilerine karşı test yapın.",
       "before_submit_3": "Tüm bağlantıların, simgelerin ve meta verilerin doğru ve nihai olduğundan emin olun.",
       "before_submit_4": "Eklentinizin tüm güvenlik en iyi uygulamalarına uyduğunu doğrulayın.",
-      "safety_lead": "Kullanıcılar PumpkinMarket'ten bir eklenti indirdiklerinde, bunun güvenli olduğundan emin olabilmelidir. Eklentiniz kendi kendini kopyalayan kodlar, arka kapılar (backdoor) veya bir sunucuya ya da verilerine zarar verebilecek herhangi bir özellik içermemelidir.",
+      "safety_lead": "Kullanıcılar PumpkinMarket'ten bir eklenti indirdiklerinde, bunun güvenli olduğundan emin olabilmelidir. Eklentiniz kendi kendini kopyalayan kodlar, arka kapılar veya bir sunucuya ya da verilerine zarar verebilecek herhangi bir özellik içermemelidir.",
       "group_1_1_lead": "Eklentiler saldırgan, duyarsız, rahatsız edici, tiksindirmeyi amaçlayan veya son derece yakışıksız içerikler barındırmamalıdır. Bu tür içerik örnekleri şunlardır:",
       "group_1_2_lead": "PumpkinMarket, platform düzeyinde \"griefing\" ve kötü amaçlı istismarın önlenmesine kendini adamıştır.",
       "group_1_3_lead": "Veri gizliliği temel bir haktır. Eklentiler veri toplama konusunda şeffaf olmalıdır.",
-      "performance_lead": "Kullanıcılar eklentilerin güvenilir ve verimli olmasını bekler. Optimize edilmemiş eklentiler sunucuları çökertebilir veya ciddi gecikmelere (lag) neden olarak kötü bir kullanıcı deneyimine yol açabilir.",
-      "group_2_1_lead": "PumpkinMarket henüz tamamlanmamış eklentileri reddedecektir. \"Yer tutucu\" (placeholder) eklentileri veya çalışmayan sürümleri kabul etmiyoruz.",
+      "performance_lead": "Kullanıcılar eklentilerin güvenilir ve verimli olmasını bekler. Optimize edilmemiş eklentiler sunucuları çökertebilir veya ciddi gecikmelere neden olarak kötü bir kullanıcı deneyimine yol açabilir.",
+      "group_2_1_lead": "PumpkinMarket henüz tamamlanmamış eklentileri reddedecektir. \"Yer tutucu\" eklentileri veya çalışmayan sürümleri kabul etmiyoruz.",
       "group_2_2_lead": "Eklentiniz hakkında sağladığınız bilgiler doğru ve dürüst olmalıdır.",
       "group_2_3_lead": "PumpkinMC sunucuları yüksek eşzamanlılık ortamlarında çalışır. Performans kritik öneme sahiptir.",
       "business_lead": "PumpkinMarket üzerindeki gelir modelleri şeffaf olmalı ve kullanıcıya net bir değer sunmalıdır.",
@@ -1128,9 +1128,9 @@
       "meta_display": "Görünen Ad:",
       "meta_email": "E-posta:",
       "security_verified_title": "Güvenlik Doğrulandı:",
-      "security_verified_desc": "Hesabınızda 2FA / Passkey koruması aktif.",
+      "security_verified_desc": "Hesabınızda iki faktörlü kimlik doğrulama veya geçiş anahtarı etkin.",
       "security_req_title": "Geliştirici Güvenlik Gereksinimi",
-      "security_req_desc": "Eklenti yayınlamak için tamamlamadan önce Passkey veya 2FA kimlik doğrulayıcı kurun.",
+      "security_req_desc": "Eklenti yayımlamak için bir geçiş anahtarı veya iki faktörlü kimlik doğrulama uygulaması ayarlayın.",
       "terms_prefix": "Şunları kabul ediyorum:",
       "terms_dda": "Geliştirici Dağıtım Sözleşmesi",
       "terms_tos": "Hizmet Koşulları",
@@ -1198,8 +1198,8 @@
       "check_pricing_ok": "Geçerli fiyatlandırma yapılandırması",
       "check_pricing_missing": "Ücretli eklenti için 0'dan büyük bir fiyat ve bağlı bir ödeme hesabı gereklidir",
       "check_security_title": "Hesap Güvenliği",
-      "check_security_ok": "2FA veya Passkey doğrulandı",
-      "check_security_missing": "Kullanıcı ayarlarında 2FA veya Passkey gereklidir",
+      "check_security_ok": "2FA veya geçiş anahtarı doğrulandı",
+      "check_security_missing": "Kullanıcı ayarlarında 2FA veya geçiş anahtarı gereklidir",
       "fix_listing": "Sayfada Düzelt",
       "fix_icon": "Simge Yükle",
       "fix_binary": "İkili Dosya Yükle",
@@ -1523,47 +1523,47 @@
       "no_plugins": "Bu yazar henüz herhangi bir eklenti yayınlamadı."
     },
     "crashes": {
-      "title": "Crashlytics & Stability",
-      "subtitle": "Monitor Wasmtime traps, guest panics, and version stability reported via injected WASM metadata for {{name}}.",
-      "loading": "Loading crash telemetry…",
-      "kpi_crash_free": "Crash-Free Servers",
-      "kpi_crash_free_hint": "{{healthy}} of {{total}} active server(s)",
-      "kpi_open_issues": "Open Issues",
-      "kpi_open_issues_hint": "{{resolved}} resolved • {{ignored}} ignored",
-      "kpi_total_events": "Crash Events",
-      "kpi_total_events_hint": "Deduplicated traps in period",
-      "kpi_affected_servers": "Affected Servers",
-      "kpi_affected_servers_hint": "Unique Ed25519 server instances",
-      "filter_all_versions": "All Versions",
-      "status_all": "All",
-      "status_open": "Open",
-      "status_resolved": "Resolved",
-      "status_ignored": "Ignored",
-      "chart_title": "Crash Event Velocity",
-      "chart_events": "Crash Events",
-      "issues_title": "Grouped Crash Signatures",
-      "empty_title": "Zero crashes recorded",
-      "empty_desc": "No Wasmtime traps or guest panics match the selected filters. Crash reports are automatically linked via your plugin's injected pumpkin.metadata section.",
-      "verified_badge": "Signed Binary",
-      "events_count": "{{count}} events",
-      "servers_count": "{{count}} server(s)",
-      "last_seen": "Last seen {{date}}",
-      "first_seen": "First seen {{date}}",
-      "resolved_in": "Resolved in v{{version}}",
-      "hook_label": "Hook / Command",
-      "location_label": "Source Location",
-      "fingerprint_label": "Issue Fingerprint",
-      "stacktrace_title": "WASM Stack Trace",
-      "no_stacktrace": "No symbolicated stack frames captured for this trap.",
-      "env_breakdown": "Affected Runtime Environments",
-      "btn_resolve": "Mark Resolved",
-      "btn_ignore": "Ignore",
-      "btn_reopen": "Reopen",
-      "btn_copy_trace": "Copy Trace",
-      "copied": "Copied",
-      "confirm_delete": "Delete this crash group and its event history?",
-      "how_it_works_title": "Zero-Config WASM Crash Attribution",
-      "how_it_works_desc": "Every .wasm binary downloaded from PumpkinMarket automatically includes an Ed25519-signed pumpkin.metadata custom section. When a plugin traps or panics inside Wasmtime, the Pumpkin host extracts this embedded metadata to attribute the crash to the exact plugin release while filtering out tampered or revoked copies."
+      "title": "Çökme analizi ve kararlılık",
+      "subtitle": "{{name}} için eklenen WASM meta verileriyle bildirilen Wasmtime yürütme hatalarını, konuk modül paniklerini ve sürüm kararlılığını izleyin.",
+      "loading": "Çökme telemetrisi yükleniyor…",
+      "kpi_crash_free": "Çökme yaşamayan sunucular",
+      "kpi_crash_free_hint": "{{total}} etkin sunucunun {{healthy}} tanesi",
+      "kpi_open_issues": "Açık sorunlar",
+      "kpi_open_issues_hint": "{{resolved}} çözüldü • {{ignored}} yok sayıldı",
+      "kpi_total_events": "Çökme olayları",
+      "kpi_total_events_hint": "Dönemdeki yinelenmeyen yürütme hataları",
+      "kpi_affected_servers": "Etkilenen sunucular",
+      "kpi_affected_servers_hint": "Benzersiz Ed25519 sunucu örnekleri",
+      "filter_all_versions": "Tüm sürümler",
+      "status_all": "Tümü",
+      "status_open": "Açık",
+      "status_resolved": "Çözüldü",
+      "status_ignored": "Yok sayıldı",
+      "chart_title": "Çökme sıklığı",
+      "chart_events": "Çökme olayları",
+      "issues_title": "Gruplanmış çökme imzaları",
+      "empty_title": "Kayıtlı çökme yok",
+      "empty_desc": "Seçilen filtrelerle eşleşen Wasmtime yürütme hatası veya konuk modül paniği yok. Çökme raporları eklentiye eklenen pumpkin.metadata bölümü aracılığıyla otomatik ilişkilendirilir.",
+      "verified_badge": "İmzalı ikili dosya",
+      "events_count": "{{count}} olay",
+      "servers_count": "{{count}} sunucu",
+      "last_seen": "Son görülme: {{date}}",
+      "first_seen": "İlk görülme: {{date}}",
+      "resolved_in": "Çözüldüğü sürüm: v{{version}}",
+      "hook_label": "Kanca / Komut",
+      "location_label": "Kaynak konumu",
+      "fingerprint_label": "Sorun parmak izi",
+      "stacktrace_title": "WASM yığın izi",
+      "no_stacktrace": "Bu hata için sembolleri çözümlenmiş yığın çerçevesi yakalanmadı.",
+      "env_breakdown": "Etkilenen çalışma ortamları",
+      "btn_resolve": "Çözüldü olarak işaretle",
+      "btn_ignore": "Yok say",
+      "btn_reopen": "Yeniden aç",
+      "btn_copy_trace": "İzi kopyala",
+      "copied": "Kopyalandı",
+      "confirm_delete": "Bu çökme grubu ve olay geçmişi silinsin mi?",
+      "how_it_works_title": "Yapılandırmasız WASM çökme kaynağı tespiti",
+      "how_it_works_desc": "PumpkinMarket’ten indirilen her .wasm ikili dosyası otomatik olarak Ed25519 imzalı özel bir pumpkin.metadata bölümü içerir. Wasmtime içinde bir eklentide yürütme hatası veya panik oluştuğunda Pumpkin ana makinesi bu gömülü meta verileri çıkararak çökmenin tam olarak hangi eklenti sürümüne ait olduğunu belirler ve değiştirilmiş veya iptal edilmiş kopyaları eler."
     },
     "team": {
       "badge": "Ekip",

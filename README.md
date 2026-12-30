@@ -56,6 +56,6 @@ The design system lives in `src/styles/system.css`.
 
 The shared catalog lives in `src/locales/`. The `ui/` catalog holds interface
 text that previously appeared inline in components. The `legal/` namespace is
-loaded on demand. Languages without an additional catalog use English for
-those strings. Run `bun run test` to check the catalogs, interpolation variables,
+loaded on demand. Each language must include all three catalogs.
+Run `bun run test` to check the catalogs, interpolation variables,
 rich text tags, and TypeScript.
