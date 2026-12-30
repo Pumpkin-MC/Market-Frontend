@@ -1938,6 +1938,7 @@ textarea.input {
 .sheet-head {
   display: flex;
   align-items: flex-start;
+  overflow-wrap: anywhere;
   gap: var(--s-3);
   padding: 22px 24px 0;
 }
@@ -2209,6 +2210,7 @@ textarea.input {
   display: grid;
   gap: 14px;
   align-content: start;
+  overflow-wrap: anywhere;
 }
 
 .colophon-grid ul {

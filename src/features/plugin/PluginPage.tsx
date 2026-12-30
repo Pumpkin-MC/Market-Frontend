@@ -42,10 +42,13 @@ const getYoutubeVideoId = (url: string) => {
 };
 
 const MAX_REVIEW_LENGTH = 2000;
-type CouponMessage = {
-  key: 'storeUi.coupon_invalid' | 'storeUi.coupon_error' | 'storeUi.coupon_applied';
-  detail?: string;
-};
+const couponErrors = {
+  'This coupon is no longer active': 'storeUi.coupon_inactive',
+  'This coupon has reached its maximum redemptions limit': 'storeUi.coupon_limit',
+  'This coupon has expired': 'storeUi.coupon_expired',
+} as const;
+type CouponMessage = typeof couponErrors[keyof typeof couponErrors]
+  | 'storeUi.coupon_invalid' | 'storeUi.coupon_error' | 'storeUi.coupon_applied';
 
 const safeMarkdownComponents = {
   a: ({ href, children, ...props }: any) => {
@@ -249,16 +252,18 @@ const PluginPage = () => {
       if (res.data.valid) {
         setAppliedCoupon(couponCode.trim().toUpperCase());
         setCouponDiscount(res.data.discount_percent);
-        setCouponMessage({ key: 'storeUi.coupon_applied' });
+        setCouponMessage('storeUi.coupon_applied');
       } else {
         setAppliedCoupon(null);
         setCouponDiscount(0);
-        setCouponMessage({ key: 'storeUi.coupon_invalid', detail: res.data.message });
+        const reason = res.data.message;
+        setCouponMessage(Object.hasOwn(couponErrors, reason)
+          ? couponErrors[reason as keyof typeof couponErrors] : 'storeUi.coupon_invalid');
       }
     } catch {
       setAppliedCoupon(null);
       setCouponDiscount(0);
-      setCouponMessage({ key: 'storeUi.coupon_error' });
+      setCouponMessage('storeUi.coupon_error');
     } finally {
       setValidatingCoupon(false);
     }
@@ -565,8 +570,8 @@ const PluginPage = () => {
       setReplyOpen(null);
       setReplyText('');
       fetchPlugin();
-    } catch (err: any) {
-      alert(err.response?.data?.error || t('storeUi.reply_failed'));
+    } catch {
+      alert(t('storeUi.reply_failed'));
     } finally {
       setReplySubmitting(false);
     }
@@ -665,8 +670,8 @@ const PluginPage = () => {
     try {
       await api.post(`/admin/plugins/${plugin.id}/claim`);
       fetchPlugin();
-    } catch (err: any) {
-      alert(err?.response?.data || t('storeUi.claim_failed'));
+    } catch {
+      alert(t('storeUi.claim_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -678,8 +683,8 @@ const PluginPage = () => {
     try {
       await api.post(`/admin/plugins/${plugin.id}/unclaim`);
       fetchPlugin();
-    } catch (err: any) {
-      alert(err?.response?.data || t('storeUi.unclaim_failed'));
+    } catch {
+      alert(t('storeUi.unclaim_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -691,8 +696,8 @@ const PluginPage = () => {
     try {
       await api.post(`/admin/plugins/${plugin.id}/approve`, { reason: 'Approved during page inspection' });
       fetchPlugin();
-    } catch (err: any) {
-      alert(err?.response?.data || t('storeUi.approve_failed'));
+    } catch {
+      alert(t('storeUi.approve_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -724,8 +729,8 @@ const PluginPage = () => {
       setStaffRejectOtherChecked(false);
       setStaffRejectReason('');
       fetchPlugin();
-    } catch (err: any) {
-      alert(err?.response?.data || t('storeUi.reject_failed'));
+    } catch {
+      alert(t('storeUi.reject_failed'));
     } finally {
       setStaffBusy(false);
     }
@@ -1814,8 +1819,8 @@ const PluginPage = () => {
                     )}
                   </div>
                   {couponMessage && (
-                    <p className={couponMessage.key === 'storeUi.coupon_applied' ? 'small pd-ok' : 'field-error'}>
-                      {couponMessage.detail || t(couponMessage.key)}
+                    <p className={couponMessage === 'storeUi.coupon_applied' ? 'small pd-ok' : 'field-error'}>
+                      {t(couponMessage)}
                     </p>
                   )}
                 </div>

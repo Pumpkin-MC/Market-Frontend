@@ -120,7 +120,10 @@
     "approve_log": "Passed pre-launch & policy review",
     "inspection_log": "Approved during page inspection",
     "server_action": "Moderate Server",
-    "release_claim": "Release Review Claim"
+    "release_claim": "Release Review Claim",
+    "system": "System",
+    "email_campaign": "Email campaign",
+    "send_api_update_notice": "Send API update notice"
   },
   "studioUi": {
     "require_agreement": "You must accept the Developer Distribution Agreement to continue.",
@@ -344,7 +347,11 @@
     "expanded_view": "Expanded view",
     "previous_screenshot": "Previous screenshot",
     "next_screenshot": "Next screenshot",
-    "go_screenshot": "Go to screenshot {{index}}"
+    "go_screenshot": "Go to screenshot {{index}}",
+    "coupon_inactive": "This coupon is no longer active.",
+    "coupon_limit": "This coupon has reached its redemption limit.",
+    "coupon_expired": "This coupon has expired.",
+    "category_uncategorized": "Uncategorized"
   },
   "accountUi": {
     "check_inbox": "Check Your <accent>Inbox</accent>",

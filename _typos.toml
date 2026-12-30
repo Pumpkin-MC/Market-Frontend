@@ -12,6 +12,7 @@ extend-exclude = [
   "src/locales/ru_ru.json",
   "src/locales/tr_tr.json",
   "src/locales/zh_cn.json",
+  "src/locales/ui/{de_de,es_es,fr_fr,it_it,ja_jp,ko_kr,nl_nl,pl_pl,pt_br,ru_ru,tr_tr}.json",
   "dist/**",
   "bun.lock"
 ]

@@ -14,8 +14,17 @@
 
 .pd-notices {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
   margin-block: var(--s-2) var(--s-3);
+}
+
+.pd-notices .sticker {
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .pd-notice-body {

@@ -60,8 +60,18 @@ function placeholders(value) {
   return (value.match(/{{[^{}]+}}|<\/?[\w-]+\s*\/?>/g) ?? []).sort().join(' ');
 }
 
-// Validate each catalog separately. Languages without a UI or legal catalog
-// inherit the original English copy through i18next's fallback language.
+// Every language ships the marketplace UI. Some have additional account,
+// studio and server pages. Staff also use server labels and directory tags.
+const staffServerKeys = new Set(
+  fs.readFileSync(path.join(srcDir, 'features/staff/StaffPage.tsx'), 'utf8').match(/serversUi\.\w+/g)
+);
+
+function requiredUiKey(lang, key) {
+  if (lang === 'en_us' || lang.startsWith('zh_')) return true;
+  if (key.startsWith('serversUi.')) return key.startsWith('serversUi.tag_') || staffServerKeys.has(key);
+  return !key.startsWith('accountUi.') && !key.startsWith('studioUi.');
+}
+
 function validateCatalog(folder) {
   const dir = path.join(localesDir, folder);
   const locales = {};
@@ -82,6 +92,12 @@ function validateCatalog(folder) {
     process.exit(1);
   }
 
+  if (folder === 'ui/') {
+    for (const file of fs.readdirSync(localesDir).filter(name => name.endsWith('.json'))) {
+      if (!locales[path.basename(file, '.json')]) logError(`Missing UI catalog: ui/${file}`);
+    }
+  }
+
   const reference = flattenKeys(locales.en_us);
   const keys = Object.keys(reference).filter(key => reference[key].type === 'string');
   logSuccess(`Reference locale ${folder}en_us.json has ${keys.length} string keys.`);
@@ -92,6 +108,7 @@ function validateCatalog(folder) {
     for (const key of keys) {
       const entry = flat[key];
       if (!entry) {
+        if (folder === 'ui/' && !requiredUiKey(lang, key)) continue;
         logError(`[${file}] Missing translation key: "${key}"`);
       } else if (entry.type !== 'string' || !entry.value.trim()) {
         logError(`[${file}] Expected a non-empty string for "${key}"`);

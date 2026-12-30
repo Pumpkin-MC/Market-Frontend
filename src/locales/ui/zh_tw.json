@@ -120,7 +120,10 @@
     "approve_log": "已通過發布前檢查和政策審核",
     "inspection_log": "檢視頁面時已核准",
     "server_action": "審核伺服器",
-    "release_claim": "取消認領審核"
+    "release_claim": "取消認領審核",
+    "system": "系統",
+    "email_campaign": "群組郵件",
+    "send_api_update_notice": "傳送 API 更新通知"
   },
   "studioUi": {
     "require_agreement": "請先接受《開發者分發協議》再繼續。",
@@ -344,7 +347,11 @@
     "expanded_view": "查看大圖",
     "previous_screenshot": "上一張螢幕截圖",
     "next_screenshot": "下一張螢幕截圖",
-    "go_screenshot": "檢視第 {{index}} 張螢幕截圖"
+    "go_screenshot": "檢視第 {{index}} 張螢幕截圖",
+    "coupon_inactive": "此優惠碼已停用。",
+    "coupon_limit": "此優惠碼的使用次數已達上限。",
+    "coupon_expired": "此優惠碼已過期。",
+    "category_uncategorized": "未分類"
   },
   "accountUi": {
     "check_inbox": "請查看<accent>收件匣</accent>",
