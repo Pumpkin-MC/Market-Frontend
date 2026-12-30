@@ -1,0 +1,233 @@
+{
+  "terms": {
+    "sections": {
+      "acceptance": {
+        "title": "1. Annahme der Bedingungen",
+        "content": "Durch den Zugriff auf den PumpkinMC-Plugin-Marktplatz („Marktplatz“) oder dessen Nutzung akzeptierst du diese Nutzungsbedingungen („Bedingungen“) als verbindlich. Wenn du ihnen nicht zustimmst, darfst du weder auf den Marktplatz zugreifen noch ihn nutzen. Die Bedingungen gelten für alle Besucher, Käufer, Verkäufer und Entwickler, die auf den Marktplatz zugreifen.\n\nPumpkinMC behält sich vor, diese Bedingungen jederzeit zu aktualisieren oder zu ändern. Mit der weiteren Nutzung nach einer Änderung akzeptierst du die neuen Bedingungen. Über wesentliche Änderungen informieren wir registrierte Nutzer per E-Mail oder durch einen gut sichtbaren Hinweis auf der Plattform."
+      },
+      "eligibility": {
+        "title": "2. Teilnahmeberechtigung",
+        "content": "Um den Marktplatz zu nutzen, musst du mindestens 13 Jahre alt sein. Unter 18 Jahren benötigst du die Zustimmung eines Elternteils oder gesetzlichen Vertreters. Mit der Nutzung des Marktplatzes erklärst du und sicherst zu, diese Voraussetzungen zu erfüllen.\n\nDu darfst den Marktplatz nicht nutzen, wenn du bereits von PumpkinMC oder einem zugehörigen Dienst ausgeschlossen oder gesperrt wurdest oder deine Nutzung gegen geltende Gesetze oder Vorschriften verstoßen würde."
+      },
+      "accounts": {
+        "title": "3. Konten und Registrierung",
+        "content": "Für bestimmte Funktionen des Marktplatzes musst du ein Konto registrieren. Du verpflichtest dich, bei der Registrierung richtige, aktuelle und vollständige Angaben zu machen und deine Kontodaten aktuell zu halten.\n\nDu bist für den Schutz deines Passworts und alle Aktivitäten unter deinem Konto verantwortlich. Jede unbefugte Nutzung musst du PumpkinMC unverzüglich melden. PumpkinMC haftet nicht für Verluste oder Schäden, die aus einem unzureichenden Schutz deiner Zugangsdaten entstehen.\n\nKonten sind persönlich und nicht übertragbar. Du darfst keine Mehrfachkonten erstellen, um Sperren, Kaufgrenzen oder sonstige Beschränkungen zu umgehen."
+      },
+      "plugins": {
+        "title": "4. Plugin-Einträge und Inhalte",
+        "content": "Verkäufer können Minecraft-Plugins und zugehörige digitale Güter („Plugins“) zur Aufnahme in den Marktplatz einreichen. Die Aufnahme setzt Prüfung und Genehmigung voraus. Mit der Einreichung erklärst du und sicherst Folgendes zu:\n\n• Du bist Urheber oder rechtlich zum Verkauf des Plugins befugt.\n• Das Plugin verletzt keine geistigen Eigentumsrechte Dritter, auch nicht die von Mojang Studios oder Microsoft.\n• Das Plugin enthält weder Schadcode, Hintertüren oder Exploits noch Funktionen, die Servern, Spielern oder Endnutzern schaden sollen.\n• Alle Beschreibungen, Screenshots und Metadaten des Plugins sind korrekt und nicht irreführend.\n• Das Plugin entspricht dem Endbenutzer-Lizenzvertrag (EULA) von Mojang und allen geltenden Minecraft-Nutzungsrichtlinien.\n\nPumpkinMC behält sich vor, jeden Plugin-Eintrag jederzeit ohne Vorankündigung aus beliebigen Gründen zu entfernen, insbesondere bei Verstößen gegen diese Bedingungen, Meldungen der Community oder Verdacht auf schädliche Aktivitäten."
+      },
+      "prohibited": {
+        "title": "5. Verbotene Inhalte",
+        "content": "Auf dem Marktplatz sind folgende Inhalte streng verboten:\n\n• Plugins mit Malware, Ransomware, Spyware oder sonstigem Schadcode.\n• Plugins, die Spielerdaten, Zugangsdaten oder personenbezogene Daten stehlen.\n• Ohne Zustimmung des ursprünglichen Urhebers eingereichte Kopien oder Plagiate von Plugins.\n• Plugins, die Griefing, Cheating oder das Ausnutzen fremder Server oder unbeteiligter Spieler ermöglichen.\n• Inhalte für Erwachsene, explizite oder anderweitig nicht am Arbeitsplatz geeignete Inhalte jeder Art.\n• Plugins, die gegen die EULA von Mojang verstoßen, einschließlich solcher, die in unzulässiger Weise Spielvorteile gegen Echtgeld gewähren.\n• Inhalte, die Hassrede, Belästigung oder Diskriminierung fördern.\n• Plugins, die fälschlich als offizielles Produkt von PumpkinMC, Mojang oder Microsoft dargestellt werden.\n\nVerstöße können zur sofortigen Kontoschließung und gegebenenfalls zur Meldung an die zuständigen Behörden führen."
+      },
+      "transactions": {
+        "title": "6. Käufe und Zahlungen",
+        "content": "Alle Käufe über den Marktplatz sind endgültig, soweit nichts anderes angegeben oder gesetzlich vorgeschrieben ist. Mit Abschluss eines Kaufs ermächtigst du PumpkinMC, das gewählte Zahlungsmittel mit dem angegebenen Preis zu belasten.\n\nDie Preise werden in EUR angezeigt. Je nach Rechtsordnung können Steuern anfallen. PumpkinMC ist nicht für Währungsumrechnungsgebühren deiner Bank oder deines Zahlungsdienstleisters verantwortlich.\n\nBei strittigen Abbuchungen wende dich vor einer Rückbuchung über deinen Zahlungsdienstleister an support@pumpkinmc.org. Rückbuchungen ohne vorherige Kontaktaufnahme können zur Kontosperrung führen."
+      },
+      "refunds": {
+        "title": "7. Digitale Inhalte, Widerruf und Erstattungen",
+        "content": "Widerrufsrecht bei digitalen Inhalten\nSoweit die EU-Verbraucherrechterichtlinie (2011/83/EU) gilt, kannst du einen Vertrag über kostenpflichtige digitale Inhalte grundsätzlich binnen 14 Tagen widerrufen. Beginnt die Bereitstellung während dieser Frist, erlischt das Widerrufsrecht nur, wenn du zuvor ausdrücklich der vorzeitigen Bereitstellung zugestimmt und den Verlust deines Widerrufsrechts bestätigt hast und der Unternehmer die erforderliche Vertragsbestätigung bereitgestellt hat. Die folgende Erstattungsregelung schränkt deine gesetzlichen Rechte nicht ein.\n\nVoraussetzungen für Erstattungen:\nWir wünschen allen Käufern eine sichere und faire Erfahrung. Erstattungen können unter folgenden Voraussetzungen genehmigt werden:\n• Technischer Mangel: Das Plugin weist auf unterstützter Serversoftware einen nachweisbaren schwerwiegenden Mangel auf und der Entwickler liefert innerhalb von 5 Werktagen nach deiner Supportanfrage keine funktionierende Korrektur oder Aktualisierung.\n• Wesentliche Falschangaben: Dem Plugin fehlen ausdrücklich auf der Shopseite beworbene Kernfunktionen.\n• Versehentlicher Doppelkauf: Du hast dasselbe Plugin versehentlich zweimal innerhalb von 24 Stunden gekauft.\n• Sicherheits- oder Richtlinienverstoß: Das Plugin enthält nachweislich unbefugte Hintertüren oder Malware oder verstößt gegen unsere Sicherheitsrichtlinien.\n\nKeine Erstattung in folgenden Fällen:\n• Meinungsänderung („Kaufreue“): Nach dem Download entscheidest du, dass du das Plugin nicht mehr brauchst oder irrtümlich gekauft hast.\n• Inkompatibilität mit nicht unterstützten Versionen: Du versuchst, das Plugin auf einer inkompatiblen Server-Engine oder Minecraft-Version auszuführen, die im Shop ausdrücklich als nicht unterstützt gekennzeichnet ist.\n• Konfigurations- oder Verwaltungsprobleme: Dir fehlen die Möglichkeit oder die technischen Kenntnisse, YAML-/JSON-Dateien oder Serverumgebungen zu konfigurieren.\n\nAblauf bei Streitigkeiten und Erstattungen:\n1. Entwickler kontaktieren: Wende dich über die auf der Plugin-Seite angegebene Support-E-Mail oder per Discord direkt an den Entwickler.\n2. Fünftägige Lösungsfrist: Gib dem Entwickler 5 Werktage, um dir zu helfen oder den Mangel zu beheben.\n3. PumpkinMarket einschalten: Reagiert der Entwickler nicht oder kann er den nachgewiesenen Mangel nicht beheben, leite deinen Kaufbeleg und die Korrespondenz an support@pumpkinmc.org weiter.\n\nLizenzwiderruf:\nBei jeder genehmigten Erstattung oder Rückbuchung wird der zugehörige kryptografische Lizenzschlüssel sofort widerrufen und der Download aus deiner Bibliothek deaktiviert."
+      },
+      "sellers": {
+        "title": "8. Pflichten der Verkäufer",
+        "content": "Verkäufer müssen ihre Plugins nach dem Verkauf für einen angemessenen Zeitraum pflegen und unterstützen. Dazu gehören gegebenenfalls Aktualisierungen zur Wahrung der Kompatibilität mit hinreichend aktuellen Versionen von Minecraft und der Spigot-/Paper-API.\n\nVerkäufer erhalten Auszahlungen nach der bei der Verkäuferregistrierung mitgeteilten PumpkinMC-Vereinbarung zur Umsatzbeteiligung. PumpkinMC kann die Beteiligungssätze mit einer Ankündigungsfrist von 30 Tagen gegenüber aktiven Verkäufern ändern.\n\nVerkäufer müssen Supportanfragen von Käufern innerhalb von 5 Werktagen beantworten. Unzureichender Support kann zur Entfernung des Plugin-Eintrags oder zur Überprüfung des Verkäuferkontos führen.\n\nVerkäufer dürfen Käufer nicht zu Geschäften außerhalb des Marktplatzes auffordern, um Gebühren oder Schutzmaßnahmen zu umgehen."
+      },
+      "ip": {
+        "title": "9. Geistiges Eigentum",
+        "content": "Verkäufer behalten die Rechte am Quellcode ihrer Plugins und an zugehörigen Ressourcen. Mit der Aufnahme eines Plugins in den Marktplatz erteilen Verkäufer PumpkinMC eine nicht ausschließliche, gebührenfreie Lizenz, das Plugin ausschließlich zum Betrieb des Marktplatzes anzuzeigen, zu vervielfältigen und zu verbreiten.\n\nKäufer erhalten eine beschränkte, nicht ausschließliche, nicht übertragbare Lizenz zur Nutzung gekaufter Plugins auf ihren eigenen Minecraft-Servern. Sie dürfen Plugins weder weiterverkaufen noch weiterverbreiten, dekompilieren, zurückentwickeln oder unterlizenzieren, soweit die angegebenen Lizenzbedingungen des Verkäufers dies nicht ausdrücklich erlauben.\n\nName, Logo und Markenauftritt von PumpkinMC gehören ausschließlich PumpkinMC und dürfen ohne vorherige schriftliche Zustimmung nicht verwendet werden."
+      },
+      "privacy": {
+        "title": "10. Datenschutz",
+        "content": "Für die Nutzung des Marktplatzes gilt auch unsere Datenschutzerklärung, die durch Verweis Bestandteil dieser Bedingungen ist. Durch Nutzung des Marktplatzes stimmst du der dort beschriebenen Erhebung und Verwendung deiner Daten zu.\n\nWir erheben Daten, die für den Betrieb des Marktplatzes, die Abwicklung von Transaktionen und den Support erforderlich sind. Wir verkaufen deine personenbezogenen Daten nicht an Dritte. Auszahlungsdaten von Verkäufern können zur Abwicklung von Transaktionen im erforderlichen Umfang an Zahlungsabwickler weitergegeben werden."
+      },
+      "disclaimer": {
+        "title": "11. Gewährleistungsausschluss",
+        "content": "Der Marktplatz wird in seinem jeweiligen Zustand und nach Verfügbarkeit ohne ausdrückliche oder stillschweigende Gewährleistung jeglicher Art bereitgestellt. PumpkinMC gewährleistet keinen unterbrechungs- oder fehlerfreien Betrieb und keine Freiheit von Viren oder anderen schädlichen Bestandteilen.\n\nPumpkinMC empfiehlt oder überprüft keine von Drittanbietern eingestellten Plugins und übernimmt dafür keine Verantwortung. Download und Installation erfolgen auf eigene Gefahr. PumpkinMC empfiehlt dringend, vor dem Einsatz auf einem produktiven Server den Plugin-Quellcode zu prüfen und Tests in einer nicht produktiven Umgebung durchzuführen."
+      },
+      "liability": {
+        "title": "12. Haftungsbeschränkung",
+        "content": "Soweit gesetzlich zulässig, haften PumpkinMC und seine verbundenen Unternehmen, Führungskräfte, Beschäftigten und Beauftragten nicht für mittelbare, beiläufig entstandene, besondere oder Folgeschäden oder für Strafschadensersatz, die sich aus der Nutzung des Marktplatzes ergeben oder damit zusammenhängen, insbesondere für Serverschäden, Datenverlust oder entgangenen Gewinn.\n\nDie Gesamthaftung von PumpkinMC dir gegenüber für alle Ansprüche übersteigt keinesfalls den höheren der beiden Beträge aus deinen Zahlungen an PumpkinMC in den zwölf Monaten vor dem Anspruch und 50 USD."
+      },
+      "termination": {
+        "title": "13. Beendigung",
+        "content": "PumpkinMC kann dein Konto jederzeit mit oder ohne Vorankündigung sperren oder schließen, wenn du gegen diese Bedingungen verstößt, anderen Nutzern, PumpkinMC oder Dritten schadest oder aus einem anderen Grund nach alleinigem Ermessen von PumpkinMC.\n\nMit der Beendigung erlischt dein Recht zur Nutzung des Marktplatzes sofort. Bestimmungen, die ihrer Natur nach fortgelten sollen, insbesondere zum geistigen Eigentum, zu Haftungsausschlüssen und Haftungsbeschränkungen, bleiben wirksam.\n\nDu kannst dein Konto jederzeit durch Kontaktaufnahme mit support@pumpkinmc.org schließen. Die Kontoschließung begründet keinen Anspruch auf Erstattung von Käufen."
+      },
+      "governing": {
+        "title": "14. Anwendbares Recht",
+        "content": "Diese Bedingungen unterliegen dem geltenden Recht und werden danach ausgelegt. Streitigkeiten aus oder im Zusammenhang mit diesen Bedingungen werden durch ein verbindliches Schiedsverfahren beigelegt. Beide Parteien können jedoch vor einem zuständigen Gericht Unterlassungsanordnungen oder andere Billigkeitsrechtsbehelfe beantragen.\n\nIst eine Bestimmung dieser Bedingungen nicht durchsetzbar, bleiben die übrigen Bestimmungen uneingeschränkt wirksam."
+      },
+      "contact": {
+        "title": "15. Kontakt",
+        "content": "Bei Fragen zu diesen Bedingungen oder zum Marktplatz erreichst du uns unter:\n\nE-Mail: support@pumpkinmc.org\nDiscord: discord.gg/pumpkinmc\nWebsite: pumpkinmc.org\n\nWir bemühen uns, alle Anfragen innerhalb von 3 Werktagen zu beantworten."
+      }
+    },
+    "seo": "Nutzungsbedingungen",
+    "heading": "Plugin-Marktplatz",
+    "lede": "Lies diese Bedingungen sorgfältig durch, bevor du auf PumpkinMC Plugins kaufst oder verkaufst.",
+    "updated": "Zuletzt aktualisiert am 3. März 2026 · Sofort wirksam",
+    "questions": "Fragen zu diesen Bedingungen? Schreib uns an",
+    "join": "oder besuche unseren",
+    "discord": "Discord-Server",
+    "period": ".",
+    "register": "Konto erstellen"
+  },
+  "privacy": {
+    "sections": {
+      "overview": {
+        "title": "1. Überblick und Verantwortlicher",
+        "content": "PumpkinMC („wir“, „uns“ oder „unser“) betreibt den PumpkinMC-Plugin-Marktplatz und zugehörige Dienste (den „Dienst“). Diese Datenschutzerklärung erläutert, wie wir deine Daten erheben, verwenden, speichern und schützen, wenn du unsere Website besuchst, Plugins veröffentlichst oder Käufe tätigst.\n\nWir setzen auf Datenschutz durch Technikgestaltung. Wir verkaufen deine personenbezogenen Daten weder an Werbetreibende noch an Dritte und erheben nur die für Betrieb, Verbesserung und Sicherheit unseres Marktplatzes erforderlichen Daten.\n\nKontaktdaten des Verantwortlichen:\n• Stelle: PumpkinMC Data Protection\n• E-Mail: privacy@pumpkinmc.org\n• Support: support@pumpkinmc.org\n• Website: https://pumpkinmc.org"
+      },
+      "information-collected": {
+        "title": "2. Welche Daten wir erheben",
+        "content": "Wir erheben die folgenden Datenkategorien:\n\nKontodaten\nBei der Kontoerstellung erfassen wir deinen Nutzernamen, deine E-Mail-Adresse, deinen Passwort-Hash (mit Salt mittels bcrypt), dein Wohnsitzland, deine bevorzugte Währung und den Status der Zwei-Faktor-Authentifizierung (TOTP).\n\nEntwickler- und Verkäuferprofil\nWenn du dich als Urheber registrierst oder Plugins veröffentlichst, erfassen wir deinen öffentlichen Anzeigenamen, die Art des Rechtsträgers (Privatperson oder Organisation) und gegebenenfalls Auszahlungs- und Steuerdaten (amtlicher Name, Anschrift, USt-IdNr., Support-E-Mail, Website und GitHub-Link).\n\nTransaktionen und Lizenzen\nBeim Kauf oder Verkauf von Plugins erfassen wir Transaktionsdaten wie Plugin-ID, Betrag, Datum und erzeugte Lizenzschlüssel. Stripe wickelt Zahlungen direkt ab. Wir speichern keine vollständigen Kreditkartennummern auf unseren Servern.\n\nTechnische Daten und Sicherheitsdaten\nZur Abwehr automatisierter Bots, von Betrug und Angriffen verarbeiten wir grundlegende Verbindungsheader, den ungefähren Standort auf Landesebene (über Cloudflare-Edge-Header, ohne unveränderte IP-Adressen in Anwendungsdatenbanken zu speichern) und Sicherheitstoken von Cloudflare Turnstile.\n\nNutzerinhalte und Rezensionen\nRezensionen, Bewertungen, Antworten und Plugin-Einträge, die du auf der Plattform öffentlich bereitstellst."
+      },
+      "how-we-use": {
+        "title": "3. Wie und warum wir deine Daten verarbeiten",
+        "content": "Wir verarbeiten deine Daten nach folgenden rechtlichen Maßstäben und zu folgenden Zwecken:\n\nBereitstellung unserer Marktplatzdienste\n• Erstellung und Verwaltung deines Kontos.\n• Bereitstellung gekaufter Plugins und Prüfung von Lizenzschlüsseln.\n• Auszahlungen an Entwickler und Verkaufsverwaltung.\n• Versand erforderlicher Transaktions-E-Mails (E-Mail-Bestätigung, Passwortzurücksetzung, Sicherheitswarnungen).\n\nSicherheit und Missbrauchsprävention\n• Abwehr von Spam, Bots und Brute-Force-Angriffen (über Cloudflare Turnstile).\n• Verhinderung betrügerischer Zahlungen und Rückbuchungen.\n• Bearbeitung von Supportanfragen und Durchsetzung der Marktplatzregeln.\n\nMit deiner Einwilligung\n• Anonyme, zusammengefasste Analysen zur Beliebtheit von Plugins und zum Website-Traffic (Google Analytics 4 mit IP-Anonymisierung).\n• Optionale Produktankündigungen. Du kannst deine Einstellungen jederzeit ändern oder dich abmelden.\n\nErfüllung gesetzlicher Pflichten\n• Aufbewahrung von Transaktionsbelegen und Rechnungen entsprechend finanz-, handels- und steuerrechtlichen Vorgaben."
+      },
+      "service-providers": {
+        "title": "4. Externe Dienstleister",
+        "content": "Wir arbeiten mit vertrauenswürdigen Drittanbietern zusammen, die Daten auf Grundlage strenger Datenschutzvereinbarungen in unserem Auftrag verarbeiten:\n\nStripe (Zahlungen und Auszahlungen)\nWickelt Zahlungen und die Einrichtung von Auszahlungen an Urheber sicher gemäß PCI-DSS Level 1 ab.\n\nCloudflare (Sicherheit und CDN)\nBietet schnelle Inhaltsauslieferung, DDoS-Schutz und datenschutzfreundliche Bot-Erkennung (Turnstile).\n\nGoogle Analytics (Analyse nur mit Einwilligung)\nErfasst zusammengefasste Besuchskennzahlen nur bei aktivierten Analyse-Cookies. Die IP-Anonymisierung ist verbindlich aktiviert.\n\nE-Mail-Versanddienst\nÜbermittelt wesentliche Kontohinweise, Sicherheitsinformationen und Bestätigungs-E-Mails.\n\nWir verkaufen, vermieten oder tauschen deine personenbezogenen Daten niemals mit externen Werbetreibenden oder Datenhändlern."
+      },
+      "international-transfers": {
+        "title": "5. Internationale Datenübermittlungen",
+        "content": "PumpkinMC ist weltweit tätig. Bei grenzüberschreitender Übermittlung sorgen wir für geeignete Garantien wie Standardvertragsklauseln (SCC) und überprüfte Regelwerke zur Einhaltung von Vorschriften, damit deine Daten durchgehend gut geschützt sind."
+      },
+      "retention": {
+        "title": "6. Speicherdauer",
+        "content": "Wir speichern deine personenbezogenen Daten nur so lange, wie es für die in dieser Erklärung genannten Zwecke notwendig ist:\n\n• Aktive Konten: für die Dauer des Bestehens deines Kontos.\n• Gelöschte Konten: sofortige Entfernung bei Kontolöschung. Sicherungsarchive werden innerhalb von 30 Tagen bereinigt.\n• Rechnungen und Finanzunterlagen: bis zu 7 bis 10 Jahre zur Einhaltung gesetzlicher Buchführungs- und Steuervorschriften.\n• Analyseprotokolle: zusammengefasst und anonymisiert ohne persönliche Kennungen."
+      },
+      "cookies": {
+        "title": "7. Cookies und lokaler Speicher",
+        "content": "Wir setzen Cookies und Browserspeicher verantwortungsvoll ein:\n\nUnbedingt erforderliche Speicherung (immer aktiv)\nUnverzichtbar für die Sitzungsauthentifizierung, Sicherheitsprüfung und das Speichern deiner Sprache oder Währung. Ohne sie funktioniert der Marktplatz nicht.\n\nAnalyse-Cookies (optional)\nSie helfen uns, die Interaktion mit der Website zu verstehen, damit wir die Leistung und Auffindbarkeit von Funktionen verbessern können. Sie sind standardmäßig deaktiviert und werden nur mit deiner Einwilligung aktiviert.\n\nDu kannst deine Cookie-Auswahl jederzeit über die unten stehende Schaltfläche oder in der Fußzeile der Website anpassen."
+      },
+      "rights": {
+        "title": "8. Deine Rechte und Wahlmöglichkeiten",
+        "content": "Unabhängig von deinem Standort hast du umfassende Kontrolle über deine personenbezogenen Daten:\n\n• Auskunft und Übertragbarkeit: Du kannst in den Kontoeinstellungen jederzeit einen vollständigen, maschinenlesbaren JSON-Export deiner Kontodaten anfordern und herunterladen.\n• Berichtigung und Aktualisierung: Du kannst E-Mail-Adresse, Nutzernamen, Land und Entwicklerprofil direkt in deinen Einstellungen ändern.\n• Kontolöschung: Im Tab „Gefahrenbereich“ kannst du dein Konto und alle zugehörigen personenbezogenen Daten jederzeit dauerhaft löschen.\n• Einwilligung verwalten: Du kannst deine Cookie-Einstellungen jederzeit mit sofortiger Wirkung ändern oder die Analyseverfolgung deaktivieren.\n• Anfragen und Beschwerden: Wenn du glaubst, dass deine Daten unsachgemäß behandelt wurden, darfst du uns kontaktieren oder dich bei deiner örtlichen Datenschutzaufsichtsbehörde beschweren.\n\nUm deine Rechte auszuüben, nutze die Werkzeuge in deinen Kontoeinstellungen oder schreibe uns an privacy@pumpkinmc.org."
+      },
+      "security": {
+        "title": "9. Datensicherheit",
+        "content": "Zum Schutz deiner Daten setzen wir umfassende Sicherheitsmaßnahmen um:\n\n• Starkes Einweg-Hashing von Passwörtern mit bcrypt.\n• Ende-zu-Ende-verschlüsselter Webverkehr mit TLS 1.3.\n• Unterstützung der Zwei-Faktor-Authentifizierung (TOTP) für alle Konten.\n• Strenge rollenbasierte Zugriffskontrollen, die den internen Datenzugriff auf autorisierte Systeme beschränken."
+      },
+      "children": {
+        "title": "10. Datenschutz für Kinder",
+        "content": "Der Dienst richtet sich nicht an Kinder unter 16 Jahren. Die Altersvorgaben und Regeln zur elterlichen Zustimmung für Marktplatzkonten stehen in Abschnitt 2 der Nutzungsbedingungen. Wir erheben wissentlich keine personenbezogenen Daten Minderjähriger. Wenn du glaubst, dass ein Minderjähriger ohne erforderliche elterliche Zustimmung ein Konto registriert hat, kontaktiere uns unter privacy@pumpkinmc.org. Wir entfernen das Konto umgehend."
+      },
+      "contact": {
+        "title": "11. Kontakt",
+        "content": "Bei Fragen oder Anliegen zu dieser Datenschutzerklärung oder deinen Daten wende dich an unser Team:\n\nE-Mail: privacy@pumpkinmc.org\nSupport: support@pumpkinmc.org\nDiscord: https://discord.gg/pumpkinmc\nWebsite: https://pumpkinmc.org\n\nWir beantworten alle Datenschutzanfragen innerhalb von 5 Werktagen."
+      }
+    },
+    "seo": "Datenschutzerklärung",
+    "heading": "Deine Privatsphäre,",
+    "mark": "unser Versprechen",
+    "lede": "Erfahre, wie wir deine personenbezogenen Daten erheben, verwenden und schützen und welche Wahlmöglichkeiten du hast.",
+    "updated": "Zuletzt aktualisiert im August 2026 · Sofort wirksam",
+    "questions": "Fragen zu deiner Privatsphäre oder deinen Daten? Du erreichst uns jederzeit unter",
+    "manage": "Cookie-Einstellungen verwalten",
+    "register": "Konto erstellen"
+  },
+  "notice": {
+    "sections": {
+      "operator": {
+        "title": "1. Diensteanbieter und Betreiberangaben (§ 5 DDG)",
+        "content": "Angaben gemäß § 5 des deutschen Digitale-Dienste-Gesetzes (DDG):\n\nBetreiber des Dienstes:\nAleksandr Medvedev\nKastanienweg 20\n40723 Hilden\nDeutschland\n\nKontaktdaten:\n• Direkte E-Mail: lilalexmed@proton.me\n• Plattform-Support: support@pumpkinmc.org\n• Datenschutz: privacy@pumpkinmc.org\n• Offizielle Website: https://pumpkinmc.org\n• Discord-Community: https://discord.gg/pumpkinmc"
+      },
+      "editorial": {
+        "title": "2. Inhaltlich Verantwortlicher (§ 18 Abs. 2 MStV)",
+        "content": "Verantwortlich für journalistisch-redaktionelle Inhalte gemäß § 18 Abs. 2 des deutschen Medienstaatsvertrags (MStV):\n\nAleksandr Medvedev\nKastanienweg 20\n40723 Hilden\nDeutschland"
+      },
+      "dispute-resolution": {
+        "title": "3. Verbraucherstreitigkeiten und Schlichtung",
+        "content": "Unsere Kontaktadresse für Verbraucherstreitigkeiten: lilalexmed@proton.me\n\nVerbraucherstreitbeilegung:\nWir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle gemäß dem deutschen Verbraucherstreitbeilegungsgesetz (VSBG) teilzunehmen."
+      },
+      "liability-content": {
+        "title": "4. Haftung für Inhalte (§ 7 Abs. 1 DDG)",
+        "content": "Als Diensteanbieter sind wir gemäß § 7 Abs. 1 des deutschen Digitale-Dienste-Gesetzes (DDG) für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich.\n\nNach §§ 8 bis 10 DDG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen (etwa eingereichte Plugins, Rezensionen oder Kommentare) dauerhaft zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.\n\nVerpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben unberührt. Eine diesbezügliche Haftung ist jedoch erst ab Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden entsprechender Rechtsverletzungen entfernen wir diese Inhalte unverzüglich."
+      },
+      "liability-links": {
+        "title": "5. Haftung für externe Links",
+        "content": "Unser Dienst enthält Links zu externen Websites Dritter (etwa Plugin-Repositories, Dokumentation von Urhebern und Discord), auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte keine Haftung übernehmen.\n\nFür die Inhalte verlinkter Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf mögliche Rechtsverstöße geprüft. Rechtswidrige Inhalte waren zu diesem Zeitpunkt nicht erkennbar.\n\nEine dauerhafte inhaltliche Kontrolle verlinkter Seiten ist ohne konkrete Hinweise auf eine Rechtsverletzung nicht zumutbar. Bei Bekanntwerden von Rechtsverletzungen entfernen wir derartige Links unverzüglich."
+      },
+      "copyright": {
+        "title": "6. Urheberrecht und geistiges Eigentum",
+        "content": "Die vom Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung des jeweiligen Autors oder Urhebers.\n\nDownloads und Kopien dieser Website sind nur für den privaten, nicht kommerziellen Gebrauch gestattet, sofern die Open-Source- oder kommerzielle Lizenz des jeweiligen Plugins nicht ausdrücklich anderes erlaubt.\n\nSoweit die Inhalte dieser Website nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter (etwa von Plugin-Urhebern und mitwirkenden Entwicklern) beachtet. Insbesondere werden Inhalte Dritter als solche gekennzeichnet. Solltest du dennoch eine Urheberrechtsverletzung feststellen, benachrichtige uns unter support@pumpkinmc.org. Bei Bekanntwerden von Rechtsverletzungen entfernen wir solche Inhalte unverzüglich."
+      }
+    },
+    "seo": "Impressum und Anbieterkennzeichnung",
+    "kicker": "Rechtliche Hinweise / Impressum",
+    "heading": "Impressum und",
+    "mark": "Anbieterkennzeichnung",
+    "lede": "Angaben und Anbieterkennzeichnung gemäß § 5 des deutschen Digitale-Dienste-Gesetzes (DDG) und § 18 Abs. 2 MStV.",
+    "updated": "Zuletzt aktualisiert im August 2026 · Sofort wirksam",
+    "contact": "Offizielle Anbieterkennzeichnung des PumpkinMC-Plugin-Marktplatzes · Kontakt:"
+  },
+  "developer": {
+    "sections": {
+      "definitions": {
+        "title": "1. Begriffsbestimmungen und Vertragsumfang",
+        "content": "Dieser Vertriebsvertrag für Entwickler („Vertrag“) ist ein rechtsverbindlicher Vertrag zwischen dir (als Einzelentwickler oder bevollmächtigter Vertreter eines Unternehmens oder Rechtsträgers, „Entwickler“ oder „du“) und Aleksandr Medvedev („Betreiber“, „Pumpkin Marketplace“, „wir“ oder „uns“). Er regelt deinen Vertrieb, deine Veröffentlichung, deinen Verkauf und deine Lizenzierung von Minecraft-Plugins, WebAssembly-Modulen und zugehörigen digitalen Ressourcen („Plugins“) über die Plattform Pumpkin Marketplace.\n\nMit Abschluss der Entwicklerregistrierung oder Einreichung eines Plugins bei Pumpkin Marketplace erkennst du diesen Vertrag, unsere allgemeinen Nutzungsbedingungen, die Datenschutzerklärung und die Prüfrichtlinien des Marktplatzes ausdrücklich als verbindlich an. Wenn du nicht allen Vertragsbedingungen zustimmst, darfst du dich weder als Entwickler registrieren noch Plugins einreichen."
+      },
+      "license-grant": {
+        "title": "2. Einräumung einer weltweiten Vertriebs- und Verarbeitungslizenz",
+        "content": "2.1 Vertriebslizenz:\nDu behältst die geistigen Eigentumsrechte an deinem ursprünglichen Plugin-Quellcode. Du gewährst Pumpkin Marketplace hiermit jedoch eine weltweite, nicht ausschließliche, gebührenfreie, übertragbare und unterlizenzierbare Lizenz für folgende Handlungen:\n• Plugin-Binärdatei (.wasm) und Metadaten hosten, vervielfältigen, speichern, zwischenspeichern, formatieren, signieren, kompilieren und an Endnutzer vertreiben.\n• Deine Plugin-Dateien analysieren, prüfen, in einer Sandbox ausführen, Leistungstests unterziehen, dekompilieren und auf schädliches Verhalten, Stabilität und Richtlinienkonformität prüfen.\n• Plugin-Namen, Symbol, Screenshots, Videotrailer und deinen Entwickler-Anzeigenamen für Marketing, Werbekampagnen, Präsentationsvideos und die Katalogisierung auf dem Marktplatz verwenden.\n\n2.2 Unterlizenz für Endnutzer:\nDu ermächtigst Pumpkin Marketplace, Endnutzern, die dein Plugin kostenlos, werbefinanziert oder gegen Entgelt erwerben, Lizenzen zur Installation und Ausführung auf ihren Minecraft-Servern nach deinen Lizenzbedingungen zu erteilen."
+      },
+      "platform-control": {
+        "title": "3. Vollständige Plattformkontrolle, Moderation und Entfernung nach Ermessen",
+        "content": "3.1 Alleiniges Ermessen über den Vertrieb:\nPumpkin Marketplace betreibt ein kuratiertes, sicheres Ökosystem. Der Betreiber entscheidet jederzeit nach freiem und alleinigem Ermessen, ob Plugins, Updates oder Entwicklerkonten zugelassen, abgelehnt, hervorgehoben, isoliert, aus dem Angebot genommen, deaktiviert oder von der Plattform entfernt werden.\n\n3.2 Entfernung ohne Haftung:\nDer Betreiber kann Plugins ohne Vorankündigung und ohne Haftung dir gegenüber sofort entfernen, deaktivieren oder unter Quarantäne stellen, insbesondere in folgenden Fällen:\n• Sicherheitslücken: Entdeckung von Exploits, Hintertüren, Absturzauslösern, Speicherlecks oder unbefugter Remote-Codeausführung.\n• Schädliche Funktionen: versteckte „OP“-Befehle, Ransomware, Programme zum Token-Diebstahl, Botnetze oder nicht offengelegte Spyware.\n• Streit um Urheberrechte oder geistiges Eigentum: glaubhafte DMCA-Meldung, geltend gemachte Urheberrechtsverletzung oder Markenrechtsverletzung.\n• Verstöße gegen die Minecraft-/Mojang-EULA: Verstöße gegen die Richtlinien zur kommerziellen Nutzung oder die EULA von Mojang Studios.\n• Täuschung: irreführende Shopbeschreibungen, falsche Werbung, vorgetäuschte Bewertungen oder manipulierte Rezensionen.\n• Aufgabe durch Entwickler: längerfristig keine Reaktion auf kritische Fehlerberichte oder schwerwiegende Kompatibilitätsprobleme.\n\n3.3 Fernabschaltung im Notfall und Widerruf von Binärdateien:\nBei einer bestätigten kritischen Sicherheitsbedrohung oder einer Zero-Day-Schwachstelle, die das weitere Minecraft-Serverökosystem gefährdet, darf Pumpkin Marketplace die kryptografische Lizenzprüfung deaktivieren, Downloadlinks widerrufen oder Client-Laufzeiten anweisen, die betroffene Binärdatei sofort zu blockieren."
+      },
+      "developer-warranties": {
+        "title": "4. Zusicherungen des Entwicklers, Sicherheit und verbotenes Verhalten",
+        "content": "Mit der Veröffentlichung eines Plugins erklärst du und sicherst Folgendes zu:\n• Originalität und Eigentum: Du bist ursprünglicher Urheber des Plugins oder besitzt alle erforderlichen kommerziellen Lizenzen, geistigen Eigentumsrechte und Erlaubnisse zur Verbreitung sämtlicher enthaltener Codes, Bibliotheken und Ressourcen.\n• Keine schädlichen Nutzlasten: Das Plugin enthält keine Malware, Trojaner, Kryptominer, Spyware, Keylogger oder versteckten administrativen Hintertüren.\n• Transparente Telemetrie: Jede Telemetrie, externe Lizenzprüfung oder Analyse deines Plugins muss ausdrücklich in der Shopbeschreibung angegeben und über die Konfiguration abschaltbar sein.\n• Keine Umgehung: Du versuchst weder Prüfverfahren der Plattform noch Sandbox-Beschränkungen zu umgehen und verbreitest keinen verschleierten Code, der regelwidrige Funktionen verbergen soll.\n• Wahrheitsgemäße Angaben: Sämtliche Dokumentationen, Änderungsprotokolle, Systemanforderungen und Werbematerialien sind korrekt und nicht irreführend."
+      },
+      "mojang-compliance": {
+        "title": "5. Einhaltung der Vorgaben von Mojang Studios und der Minecraft-EULA",
+        "content": "5.1 Strikte Einhaltung der EULA:\nDu erkennst an, dass alle Minecraft-bezogenen Werke den Endbenutzer-Lizenzvertrag (EULA), die Marken- und Ressourcenrichtlinien und die Richtlinien zur kommerziellen Nutzung von Mojang Studios strikt einhalten müssen.\n\n5.2 Monetarisierung im Spiel:\nÜber Pumpkin Marketplace vertriebene Plugins dürfen keine „Pay-to-win“-Mechanismen oder Spielfunktionen ermöglichen, die Mojangs kommerzielle Regeln zur Servermonetarisierung verletzen. Du bist allein dafür verantwortlich, dass die Funktionen deines Plugins den sich wandelnden Richtlinien von Mojang entsprechen.\n\n5.3 Keine offizielle Unterstützung:\nDu darfst weder behaupten noch andeuten oder damit werben, dein Plugin oder Studio sei offiziell mit Mojang Studios, Microsoft oder PumpkinMC verbunden oder werde von diesen unterstützt oder gesponsert."
+      },
+      "commercial-terms": {
+        "title": "6. Geschäftsbedingungen, Umsatzbeteiligung (70/30) und Auszahlungen",
+        "content": "6.1 Umsatzaufteilung:\nFür alle über den Marktplatz abgewickelten Verkäufe und Vorbestellungen kostenpflichtiger Plugins gilt folgende Standardverteilung:\n• 70 % des Nettoumsatzes für den Entwickler.\n• 30 % Plattformgebühr für Pumpkin Marketplace für Hosting, kryptografische Lizenzinfrastruktur, Bandbreite, Katalogvertrieb und Wartung.\n\n6.2 Auszahlungen über Stripe Connect:\nVerkäufer müssen ein aktives, vollständig verifiziertes verbundenes Stripe-Konto in einer zugelassenen Rechtsordnung unterhalten. Stripe überweist Auszahlungen automatisch gemäß deinem regionalen Stripe-Auszahlungsplan.\n\n6.3 Zahlungsabwicklung und Währung:\nTransaktionen erfolgen in EUR. Die üblichen Gebühren des Zahlungsdienstes (z. B. Stripe-Bearbeitungsgebühren) und gesetzlich vorgeschriebene Steuern (etwa gegebenenfalls die Umsatzsteuer) werden vor der Nettoverteilung von den Bruttoeinnahmen abgezogen.\n\n6.4 Verrechnung von Erstattungen und Rückbuchungen (Rückforderungen):\nBei einer Erstattung nach unseren Richtlinien zum Widerrufsverzicht bei digitalen Inhalten und zu Erstattungen oder einer vom Käufer eingeleiteten betrügerischen Rückbuchung werden der erstattete Betrag und zugehörige Streitfallgebühren von deinem Entwicklerguthaben abgezogen oder mit künftigen Einnahmen verrechnet."
+      },
+      "support-sla": {
+        "title": "7. Kundensupport und Wartungspflichten",
+        "content": "7.1 Supportpflicht:\nAls Entwickler, der Software über Pumpkin Marketplace verkauft oder vertreibt, bist du allein für den technischen Endnutzersupport deiner Plugins verantwortlich. Du musst eine gültige, betreute Support-E-Mail-Adresse oder einen betreuten Discord-Supportserver unterhalten und in deinem Profil sowie in deinen Plugin-Einträgen angeben.\n\n7.2 Vereinbarte Reaktionszeit:\nDu verpflichtest dich, dich nach Treu und Glauben angemessen zu bemühen, Supportanfragen und Fehlermeldungen innerhalb von 5 Werktagen zu beantworten. Bleiben Käuferanfragen zu nachgewiesenen technischen Mängeln wiederholt unbeantwortet, kann der Eintrag gesperrt oder eine Erstattung angeordnet werden."
+      },
+      "anti-circumvention": {
+        "title": "8. Verbot der Abwerbung und Umgehung",
+        "content": "Entwickler dürfen Einträge, Beschreibungen, Meldungen aus Binärdateien oder Community-Funktionen von Pumpkin Marketplace nicht verwenden, um Nutzer von der Plattform wegzuleiten, damit Plattformgebühren umgangen oder digitale Güter außerhalb unserer sicheren Kaufabwicklung erworben werden. Jeder Versuch, die Zahlungssysteme des Marktplatzes zu umgehen, führt zum sofortigen Entzug der Entwicklerrechte und zum endgültigen Verfall ausstehender Auszahlungen."
+      },
+      "indemnification": {
+        "title": "9. Freistellung durch den Entwickler und Haftungsschutz des Betreibers",
+        "content": "Soweit gesetzlich zulässig, verpflichtest du dich, Aleksandr Medvedev (Betreiber), Pumpkin Marketplace, seine verbundenen Unternehmen, Mitwirkenden und Beauftragten gegen sämtliche Ansprüche, Forderungen, Verbindlichkeiten, Schäden, Verluste, Kosten, Ausgaben und Rechtsverfolgungskosten zu VERTEIDIGEN, sie davon FREIZUSTELLEN und SCHADLOS ZU HALTEN, soweit diese aus folgenden Umständen entstehen oder damit zusammenhängen:\n• Verletzung dieses Vertrags, deiner Gewährleistungen oder Zusicherungen durch dich.\n• Behauptung, dein Plugin verletze Patente, Urheberrechte, Marken, Geschäftsgeheimnisse oder Persönlichkeitsrechte Dritter oder eigne sie sich widerrechtlich an.\n• Jegliche durch dein Plugin bei Endnutzern oder Dritten verursachte Beeinträchtigungen, Serverabstürze, Datenverluste, finanzielle Verluste oder Schäden.\n• Verstöße deines Plugins gegen die Minecraft-/Mojang-EULA oder geltende regionale Gesetze und Vorschriften."
+      },
+      "termination": {
+        "title": "10. Laufzeit, Sperrung und Rechte nach Vertragsende",
+        "content": "10.1 Freiwillige Beendigung:\nDu kannst dein Entwicklerkonto jederzeit schließen, indem du deine Plugins aus dem Angebot nimmst und support@pumpkinmc.org kontaktierst.\n\n10.2 Fortbestand der Käuferlizenzen:\nBei Entfernung eines Eintrags oder Schließung des Entwicklerkontos behalten bisherige Käufer, die dein Plugin bereits gekauft oder erworben haben, ihre zeitlich unbegrenzte Lizenz zum Zugriff, Download und zur Nutzung der erworbenen Versionen.\n\n10.3 Fortgeltende Vertragsbestimmungen:\nDie Abschnitte 2.1 (für bestehende Installationen), 3, 4, 5, 6.4, 9, 10 und 11 gelten über jede Beendigung dieses Vertrags hinaus."
+      },
+      "governing-law": {
+        "title": "11. Anwendbares Recht und Betreiberkontakt",
+        "content": "11.1 Anwendbares Recht:\nDieser Vertrag und alle daraus oder im Zusammenhang damit entstehenden Streitigkeiten unterliegen dem materiellen Recht der Bundesrepublik Deutschland unter Ausschluss des Kollisionsrechts und sind danach auszulegen.\n\n11.2 Rechtlicher Kontakt des Betreibers:\nAleksandr Medvedev\nKastanienweg 20\n40723 Hilden, Deutschland\nKontakt: lilalexmed@proton.me / support@pumpkinmc.org"
+      }
+    },
+    "seo": "Vertriebsvertrag für Entwickler",
+    "description": "Rechtliche Bedingungen und Vertriebsvertrag für Entwickler, die Plugins auf Pumpkin Marketplace veröffentlichen.",
+    "heading": "Entwickler-",
+    "mark": "Vertriebsvertrag",
+    "lede": "Bedingungen, Vertriebsrechte und Plattformregeln für Urheber auf Pumpkin Marketplace.",
+    "updated": "Gültig ab Juni 2026 • Version 2026.1",
+    "summary": "Zusammenfassung für Urheber",
+    "ownershipLabel": "Dein Code gehört dir:",
+    "ownership": "Du behältst die Rechte an deinem ursprünglichen Plugin-Quellcode und deinen Ressourcen.",
+    "distributionLabel": "Vertriebslizenz:",
+    "distribution": "Du räumst Pumpkin Marketplace eine weltweite Lizenz ein, deine Binärdateien zu hosten, zwischenzuspeichern, auf Sicherheit zu prüfen, zu signieren und an Käufer zu vertreiben.",
+    "controlLabel": "Vollständige Plattformkontrolle:",
+    "control": "Pumpkin Marketplace wahrt strenge Qualitäts- und Sicherheitsstandards und behält sich vor, regelwidrige, unsichere oder aufgegebene Plugins aus dem Angebot zu nehmen oder zu isolieren.",
+    "revenueLabel": "Umsatz und Auszahlungen:",
+    "revenue": "Bei kostenpflichtigen Plugins gilt die übliche Aufteilung von 70/30 zwischen Entwickler und Plattform mit automatischen Auszahlungen.",
+    "securityLabel": "Sicherheit und EULA:",
+    "security": "Der Code darf keine Hintertüren, Spyware oder schädlichen Nutzlasten enthalten und muss Mojangs Minecraft-EULA entsprechen.",
+    "general": "Allgemeine Nutzungsbedingungen",
+    "guidelines": "Prüfrichtlinien des Marktplatzes"
+  }
+}

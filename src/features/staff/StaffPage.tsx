@@ -41,6 +41,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import api from '../../lib/api';
 import { categoryLabel } from '../../lib/categories';
+import { DEFAULT_LANGUAGE, languageTag } from '../../lib/languages';
 import { createPluginMatcher } from '../../lib/pluginListSearch';
 import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
 import { SERVER_TAG_MAP } from '../servers/constants';
@@ -57,11 +58,8 @@ import { getPluginUrl } from '../../lib/url';
 import '../../styles/store.css';
 import '../../styles/studio.css';
 
-const extractErrorMessage = (err: any, fallback: string) => {
-    if (err?.response?.data?.error) return err.response.data.error;
-    if (typeof err?.response?.data === 'string' && err.response.data.trim()) return err.response.data;
-    return fallback;
-};
+const removalPresets = ['malware', 'dmca', 'spam', 'dev'] as const;
+type RemovalPreset = typeof removalPresets[number];
 
 // API values are used for filtering, moderation actions and audit trails.
 // Translate their display labels only, retaining unknown values for inspection.
@@ -69,6 +67,10 @@ const STAFF_LABELS = {
     user: 'staff.table.user',
     plugin: 'staff.table.plugin',
     server: 'serversUi.server',
+    system: 'staffUi.system',
+    email_campaign: 'staffUi.email_campaign',
+    send_api_update_notice: 'staffUi.send_api_update_notice',
+    rescan_wasm_metadata: 'staff.rescan_wasm',
     review: 'staffUi.review',
     report: 'staffUi.report',
     log: 'staffUi.log',
@@ -167,14 +169,35 @@ const StaffPage = () => {
         label: t(`staff.roles.${value}`),
     }));
     const roleLabel = (role: string) => roleOptions.find(option => option.value === role)?.label ?? role;
-    const staffLabel = (value: string) => Object.hasOwn(STAFF_LABELS, value)
-        ? t(STAFF_LABELS[value as keyof typeof STAFF_LABELS])
-        : value;
+    // Audit entries store the preset text, without a separate preset identifier.
+    const removalMessages = useMemo(() => new Map(removalPresets.map(preset => {
+        const key = `staff.modal.preset_${preset}_text` as const;
+        return [t(key, { lng: languageTag(DEFAULT_LANGUAGE) }), t(key)];
+    })), [t]);
+    const staffLabel = (value: string) => {
+        const role = value?.match(/^role_change_to_(Admin|Moderator|Reviewer|User)$/);
+        if (role) return t('staffUi.role_log', { role: roleLabel(role[1].toLowerCase()) });
+        return Object.hasOwn(STAFF_LABELS, value) ? t(STAFF_LABELS[value as keyof typeof STAFF_LABELS]) : value;
+    };
     const reportReason = (reason: string) => {
         const preset = reportReasons.find(entry => entry.value === reason);
         return preset ? t(preset.key) : reason;
     };
     const auditReason = (reason?: string | null) => {
+        if (reason === 'No reason provided') return t('staff.inspection.no_reason');
+        const preset = reason && removalMessages.get(reason);
+        if (preset) return preset;
+        const scan = reason?.match(/^Rescanned WASM metadata across (\d+) plugins \((\d+) updated\)$/);
+        if (scan) return t('staff.rescan_notice', { scanned: scan[1], updated: scan[2] });
+        const campaign = reason?.match(/^campaign=(.+), pumpkin=([^,]+), required_api=([^,]+), queued_recipients=(\d+), affected_plugins=(\d+)$/);
+        if (campaign) {
+            return [
+                t('staff.notifications.queued_notice', { campaign: campaign[1], count: Number(campaign[4]) }),
+                `Pumpkin ${campaign[2]}`,
+                `${t('staff.notifications.required_api')} ${campaign[3]}`,
+                `${t('staff.notifications.affected_plugins')} (${campaign[5]})`,
+            ].join(' · ');
+        }
         if (reason === 'Restored by Pumpkin Staff') return t('staffUi.restore_log');
         if (reason === 'Passed pre-launch & policy review') return t('staffUi.approve_log');
         if (reason === 'Approved during page inspection') return t('staffUi.inspection_log');
@@ -203,25 +226,6 @@ const StaffPage = () => {
         return t('staff.time_y_ago', { count: Math.floor(diffMonths / 12) });
     };
 
-    const REMOVAL_POLICY_PRESETS = [
-        {
-            label: t('staff.modal.preset_malware_label'),
-            text: t('staff.modal.preset_malware_text'),
-        },
-        {
-            label: t('staff.modal.preset_dmca_label'),
-            text: t('staff.modal.preset_dmca_text'),
-        },
-        {
-            label: t('staff.modal.preset_spam_label'),
-            text: t('staff.modal.preset_spam_text'),
-        },
-        {
-            label: t('staff.modal.preset_dev_label'),
-            text: t('staff.modal.preset_dev_text'),
-        },
-    ];
-
     const [activeTab, setActiveTab] = useState<StaffTab>('queue');
     const [users, setUsers] = useState<any[]>([]);
     const [plugins, setPlugins] = useState<any[]>([]);
@@ -230,7 +234,7 @@ const StaffPage = () => {
     const [logs, setLogs] = useState<any[]>([]);
     const [adminAnalytics, setAdminAnalytics] = useState<any | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<'staffUi.dashboard_failed' | 'staffUi.refresh_failed' | null>(null);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [queueFilter, setQueueFilter] = useState('under_review');
@@ -248,15 +252,16 @@ const StaffPage = () => {
 
     // Structured Moderation Action Modal state (replaces raw window.prompt)
     const [actionModal, setActionModal] = useState<ActionModalState | null>(null);
-    const [actionReason, setActionReason] = useState('');
-    const [actionPreset, setActionPreset] = useState('');
+    const [customReason, setActionReason] = useState('');
+    const [actionPreset, setActionPreset] = useState<RemovalPreset | null>(null);
+    const actionReason = actionPreset ? t(`staff.modal.preset_${actionPreset}_text`) : customReason;
     const [rejectGuidelineCodes, setRejectGuidelineCodes] = useState<string[]>([]);
     const [rejectOtherChecked, setRejectOtherChecked] = useState(false);
     const [actionDeleteReview, setActionDeleteReview] = useState(false);
     const [actionResolutionStatus, setActionResolutionStatus] = useState<'resolved' | 'dismissed'>('resolved');
     const [actionBusy, setActionBusy] = useState(false);
     const [rescanBusy, setRescanBusy] = useState(false);
-    const [rescanNotice, setRescanNotice] = useState<string | null>(null);
+    const [rescanNotice, setRescanNotice] = useState<{ scanned: number; updated: number } | 'failed' | null>(null);
 
     const handleRescanWasmMetadata = async () => {
         if (rescanBusy) return;
@@ -267,10 +272,10 @@ const StaffPage = () => {
             const res = await api.post('/admin/plugins/rescan-wasm', { force_all: true });
             const scanned = res.data?.scanned ?? 0;
             const updated = res.data?.updated ?? 0;
-            setRescanNotice(t('staff.rescan_notice', { scanned, updated }));
+            setRescanNotice({ scanned, updated });
             await fetchAllOverviewData();
-        } catch (err: any) {
-            setError(extractErrorMessage(err, t('staffUi.rescan_failed')));
+        } catch {
+            setRescanNotice('failed');
         } finally {
             setRescanBusy(false);
         }
@@ -330,8 +335,8 @@ const StaffPage = () => {
             if (results[0].status === 'rejected') {
                 throw results[0].reason;
             }
-        } catch (err: any) {
-            setError(extractErrorMessage(err, t('staffUi.dashboard_failed')));
+        } catch {
+            setError('staffUi.dashboard_failed');
         } finally {
             setLoading(false);
         }
@@ -359,14 +364,14 @@ const StaffPage = () => {
                 const res = await api.get('/admin/analytics');
                 setAdminAnalytics(res.data);
             }
-        } catch (err: any) {
-            setError(extractErrorMessage(err, t('staffUi.refresh_failed')));
+        } catch {
+            setError('staffUi.refresh_failed');
         }
     };
 
     const openActionModal = (state: ActionModalState, defaultReason = '') => {
         setActionModal(state);
-        setActionPreset('');
+        setActionPreset(null);
         setActionDeleteReview(false);
         setActionResolutionStatus('resolved');
         if (state.kind === 'reject_plugin') {
@@ -385,7 +390,7 @@ const StaffPage = () => {
         if (actionBusy) return;
         setActionModal(null);
         setActionReason('');
-        setActionPreset('');
+        setActionPreset(null);
         setRejectGuidelineCodes([]);
         setRejectOtherChecked(false);
     };
@@ -500,8 +505,8 @@ const StaffPage = () => {
             }
             setActionModal(null);
             setActionReason('');
-        } catch (err: any) {
-            alert(extractErrorMessage(err, t('staffUi.moderation_failed')));
+        } catch {
+            alert(t('staffUi.moderation_failed'));
         } finally {
             setActionBusy(false);
         }
@@ -526,8 +531,8 @@ const StaffPage = () => {
                     data: { ...selectedItem.data, moderationStatus: 'active', moderationReason: null },
                 });
             }
-        } catch (err: any) {
-            alert(extractErrorMessage(err, t('staffUi.restore_failed')));
+        } catch {
+            alert(t('staffUi.restore_failed'));
         }
     };
 
@@ -535,8 +540,8 @@ const StaffPage = () => {
         try {
             await api.put(`/admin/users/${id}/role`, { role: newRole, reason: `Role updated to ${newRole}` });
             setUsers(users.map(u => (u.id === id ? { ...u, role: newRole } : u)));
-        } catch (err: any) {
-            alert(extractErrorMessage(err, t('staffUi.role_failed')));
+        } catch {
+            alert(t('staffUi.role_failed'));
         }
     };
 
@@ -556,8 +561,8 @@ const StaffPage = () => {
                     data: { ...selectedItem.data, status: 'published', rejection_reason: null, claimed_by_id: null, claimed_by_name: null, claimed_at: null },
                 });
             }
-        } catch (err: any) {
-            alert(extractErrorMessage(err, t('storeUi.approve_failed')));
+        } catch {
+            alert(t('storeUi.approve_failed'));
         }
     };
 
@@ -573,8 +578,8 @@ const StaffPage = () => {
             if (selectedItem?.type === 'plugin' && selectedItem.data.id === id) {
                 setSelectedItem({ type: 'plugin', data: { ...selectedItem.data, ...claimData } });
             }
-        } catch (err: any) {
-            alert(extractErrorMessage(err, t('staffUi.claim_failed')));
+        } catch {
+            alert(t('staffUi.claim_failed'));
             fetchTabData(activeTab);
         }
     };
@@ -586,8 +591,8 @@ const StaffPage = () => {
             if (selectedItem?.type === 'plugin' && selectedItem.data.id === id) {
                 setSelectedItem({ type: 'plugin', data: { ...selectedItem.data, claimed_by_id: null, claimed_by_name: null, claimed_at: null } });
             }
-        } catch (err: any) {
-            alert(extractErrorMessage(err, t('staffUi.unclaim_failed')));
+        } catch {
+            alert(t('staffUi.unclaim_failed'));
         }
     };
 
@@ -745,7 +750,8 @@ const StaffPage = () => {
             formattedReason.includes(q) ||
             l.target_id.toString().includes(searchQuery);
 
-        const matchesAction = logFilterAction === 'all' || l.action === logFilterAction;
+        const matchesAction = logFilterAction === 'all' || l.action === logFilterAction ||
+            (logFilterAction === 'role_change' && l.action.startsWith('role_change_to_'));
         const matchesModerator = logFilterModerator === 'all' || l.moderator_name === logFilterModerator;
 
         return matchesSearch && matchesAction && matchesModerator;
@@ -1224,10 +1230,15 @@ const StaffPage = () => {
                         </button>
                     </div>
                 </div>
-                {rescanNotice && (
+                {rescanNotice === 'failed' ? (
+                    <div className="notice notice-danger">
+                        <CircleAlert />
+                        <span>{t('staff.rescan_failed')}</span>
+                    </div>
+                ) : rescanNotice && (
                     <div className="notice notice-success">
                         <Check />
-                        <span>{rescanNotice}</span>
+                        <span>{t('staff.rescan_notice', rescanNotice)}</span>
                     </div>
                 )}
 
@@ -1517,7 +1528,7 @@ const StaffPage = () => {
                     <span className="mark-box mark-box-danger">
                         <CircleAlert />
                     </span>
-                    <p className="notice-text">{error}</p>
+                    <p className="notice-text">{t(error)}</p>
                 </div>
             )}
 
@@ -2185,7 +2196,7 @@ const StaffPage = () => {
                                             return (
                                                 <div key={cat.category} className="st-an-version">
                                                     <div className="row">
-                                                        <span>{categoryLabel(cat.category)}</span>
+                                                        <span>{cat.category === 'Uncategorized' ? t('storeUi.category_uncategorized') : categoryLabel(cat.category)}</span>
                                                         <span className="spacer" />
                                                         <span className="small num muted">
                                                             {t('staff.table.plugins_count', { count: cat.count })} · {t('staffUi.download_count', { total: numbers.format(cat.downloads || 0) })}
@@ -2562,18 +2573,15 @@ const StaffPage = () => {
                                 <div className="field">
                                     <span className="field-label">{t('staff.modal.preset_label')}</span>
                                     <div className="sf-presets">
-                                        {REMOVAL_POLICY_PRESETS.map(p => (
+                                        {removalPresets.map(preset => (
                                             <button
-                                                key={p.label}
+                                                key={preset}
                                                 type="button"
                                                 className="sf-preset-chip"
-                                                aria-pressed={actionPreset === p.label}
-                                                onClick={() => {
-                                                    setActionPreset(p.label);
-                                                    setActionReason(p.text);
-                                                }}
+                                                aria-pressed={actionPreset === preset}
+                                                onClick={() => setActionPreset(preset)}
                                             >
-                                                {p.label}
+                                                {t(`staff.modal.preset_${preset}_label`)}
                                             </button>
                                         ))}
                                     </div>
@@ -2628,7 +2636,10 @@ const StaffPage = () => {
                                             rows={4}
                                             placeholder={t('staff.modal.reason_placeholder')}
                                             value={actionReason}
-                                            onChange={e => setActionReason(e.target.value)}
+                                            onChange={e => {
+                                                setActionPreset(null);
+                                                setActionReason(e.target.value);
+                                            }}
                                             required={actionModal.kind !== 'resolve_report'}
                                         />
                                     </span>

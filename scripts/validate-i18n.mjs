@@ -60,8 +60,6 @@ function placeholders(value) {
   return (value.match(/{{[^{}]+}}|<\/?[\w-]+\s*\/?>/g) ?? []).sort().join(' ');
 }
 
-// Validate each catalog separately. Languages without a UI or legal catalog
-// inherit the original English copy through i18next's fallback language.
 function validateCatalog(folder) {
   const dir = path.join(localesDir, folder);
   const locales = {};
@@ -80,6 +78,12 @@ function validateCatalog(folder) {
   if (!locales.en_us) {
     logError(`Missing reference locale: ${folder}en_us.json`);
     process.exit(1);
+  }
+
+  if (folder) {
+    for (const file of fs.readdirSync(localesDir).filter(name => name.endsWith('.json'))) {
+      if (!locales[path.basename(file, '.json')]) logError(`Missing catalog: ${folder}${file}`);
+    }
   }
 
   const reference = flattenKeys(locales.en_us);

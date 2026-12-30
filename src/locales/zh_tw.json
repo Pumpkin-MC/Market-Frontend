@@ -104,7 +104,101 @@
     },
     "api_outdated_badge": "Pumpkin {{pumpkin}} 相容性",
     "api_outdated_desc": "此外掛程式面向 Pumpkin API v{{current}}，但 Pumpkin {{pumpkin}} 需要 API v{{required}}。在開發者發布更新之前，可能無法在 Pumpkin {{pumpkin}} 伺服器上載入。",
-    "api_unknown_desc": "此外掛程式未聲明支援 Pumpkin API v{{required}}，在開發者發布新版本之前，可能無法在 Pumpkin {{pumpkin}} 伺服器上載入。"
+    "api_unknown_desc": "此外掛程式未聲明支援 Pumpkin API v{{required}}，在開發者發布新版本之前，可能無法在 Pumpkin {{pumpkin}} 伺服器上載入。",
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS 解析",
+        "description": "使用主機的 DNS 解析器將網域名稱轉換為 IP 位址。"
+      },
+      "network_tcp": {
+        "label": "完整 TCP 通訊端存取權",
+        "description": "連線至遠端 TCP 服務，並繫結本機連接埠以接聽傳入的 TCP 連線。"
+      },
+      "network_tcp_connect": {
+        "label": "TCP 輸出連線",
+        "description": "主動向遠端主機建立 TCP 連線。"
+      },
+      "network_tcp_bind": {
+        "label": "繫結 TCP 連接埠",
+        "description": "繫結主機上的連接埠，接聽傳入的 TCP 連線。"
+      },
+      "network_udp": {
+        "label": "完整 UDP 通訊端存取權",
+        "description": "傳送及接收 UDP 資料包，並繫結本機 UDP 通訊端。"
+      },
+      "network_udp_connect": {
+        "label": "已連線的 UDP 通訊端",
+        "description": "使用已連線的 UDP 通訊端，與指定的遠端端點收發資料包。"
+      },
+      "network_udp_bind": {
+        "label": "繫結 UDP 連接埠",
+        "description": "繫結本機 UDP 連接埠以接收傳入的資料包。"
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "傳送 UDP 資料包",
+        "description": "使用未連線的 UDP 通訊端傳送資料包。僅有此權限無法接收回覆。"
+      },
+      "network_loopback": {
+        "label": "僅限本機回送位址",
+        "description": "將通訊端操作限制在本機回送位址 localhost（127.0.0.1 / ::1）。"
+      },
+      "network_outbound": {
+        "label": "TCP 和 UDP 輸出連線",
+        "description": "連線至外部 TCP 和 UDP 伺服器，無須繫結接聽用的連接埠。"
+      },
+      "http_outbound": {
+        "label": "HTTP 和 HTTPS 輸出要求",
+        "description": "透過 WASI HTTP 向遠端伺服器傳送 HTTP 和 HTTPS 要求。"
+      },
+      "fs_read_data": {
+        "label": "讀取外掛程式資料",
+        "description": "讀取外掛程式獨立資料目錄 plugins/data/<name>/ 中的檔案。"
+      },
+      "fs_write_data": {
+        "label": "讀寫外掛程式資料",
+        "description": "讀取、建立及修改外掛程式獨立資料目錄 plugins/data/<name>/ 中的檔案。"
+      },
+      "sys_env": {
+        "label": "主機的所有環境變數",
+        "description": "讀取伺服器處理程序的所有環境變數。"
+      },
+      "sys_info": {
+        "label": "主機系統資訊",
+        "description": "讀取主機的 CPU、記憶體和作業系統資訊。"
+      },
+      "sys_info_cpu": {
+        "label": "主機 CPU 資訊",
+        "description": "讀取主機的處理器型號與核心數。"
+      },
+      "sys_info_ram": {
+        "label": "主機記憶體資訊",
+        "description": "讀取主機的記憶體總量與可用記憶體容量。"
+      },
+      "sys_info_os": {
+        "label": "主機作業系統資訊",
+        "description": "讀取主機的作業系統名稱與核心版本。"
+      },
+      "server_shutdown": {
+        "label": "關閉伺服器",
+        "description": "此外掛程式要求關閉 Minecraft 伺服器的權限。"
+      },
+      "env_variable": {
+        "label": "環境變數（{{name}}）",
+        "description": "讀取伺服器處理程序中名為 {{name}} 的環境變數。"
+      },
+      "other_network": {
+        "label": "網路權限（{{id}}）",
+        "description": "存取主機的網路通訊協定堆疊。"
+      },
+      "other_filesystem": {
+        "label": "檔案系統權限（{{id}}）",
+        "description": "存取外掛程式在檔案系統中的儲存空間。"
+      },
+      "custom": {
+        "label": "自訂權限（{{id}}）",
+        "description": "此外掛程式在 PluginMetadata 中宣告了這項自訂執行階段權限。"
+      }
+    }
   },
   "profile": {
     "title": "帳號與設定",
@@ -356,14 +450,14 @@
       },
       "1_1_4": {
         "title": "騷擾行為",
-        "desc": "旨在協助人肉搜尋（Doxxing）、跟蹤或針對伺服器玩家進行定向騷擾的功能。"
+        "desc": "旨在協助人肉搜尋、跟蹤或針對伺服器玩家進行定向騷擾的功能。"
       },
       "1_2_1": {
-        "title": "惡意軟體（Malware）",
+        "title": "惡意軟體",
         "desc": "外掛程式不得包含任何惡意程式碼，包括病毒、後門、隱藏的「OP」命令或任何在服主不知情的情況下執行操作的程式碼。"
       },
       "1_2_2": {
-        "title": "網路釣魚（Phishing）",
+        "title": "網路釣魚",
         "desc": "外掛程式不得試圖從伺服器主機竊取使用者憑證、權杖（如 Discord 權杖）或任何敏感設定檔案。"
       },
       "1_2_3": {
@@ -375,7 +469,7 @@
         "desc": "如果您的外掛程式向外部伺服器傳送資料（例如用於統計分析或授權驗證），必須在描述中明確披露。"
       },
       "1_3_2": {
-        "title": "退出選項（Opt-out）",
+        "title": "退出選項",
         "desc": "所有遙測或外部資料上報功能都必須提供可停用的設定選項。"
       },
       "1_3_3": {
@@ -419,7 +513,7 @@
         "desc": "外掛程式不得透過市場以外購買的外部「金鑰」或「啟用碼」來解鎖功能。"
       },
       "3_2_1": {
-        "title": "虛假宣傳（Bait and Switch）",
+        "title": "虛假宣傳",
         "desc": "外掛程式不得在通過審核後更改其主要用途，或將核心功能隱藏在未事先說明的付費牆之後。"
       },
       "3_2_2": {
@@ -427,15 +521,15 @@
         "desc": "被發現刷好評或操縱評分的開發者將被永久封禁。"
       },
       "3_2_3": {
-        "title": "欺詐行為（Scamming）",
-        "desc": "任何被認定為欺詐或「空殼軟體（Vaporware）」的外掛程式將導致立即永久封禁，並可能向所有受影響使用者退款。"
+        "title": "欺詐行為",
+        "desc": "任何被認定為欺詐或「空殼軟體」的外掛程式將導致立即永久封禁，並可能向所有受影響使用者退款。"
       },
       "4_1_1": {
         "title": "原創性",
         "desc": "功能少於現有成熟外掛程式的簡單克隆或模板級重複作品將被拒絕。"
       },
       "4_1_2": {
-        "title": "垃圾刷屏（Spam）",
+        "title": "垃圾刷屏",
         "desc": "請勿上傳多個高度雷同的外掛程式或批次生成的 AI 作品。請將功能整合到一個高質量、可設定的外掛程式中。"
       },
       "4_2_1": {
@@ -473,7 +567,7 @@
       "before_submit_4": "確認您的外掛程式遵循所有安全最佳實踐。",
       "safety_lead": "當使用者從 PumpkinMarket 下載外掛程式時，他們需要確信該外掛程式是安全的。您的外掛程式不得包含自我複製程式碼、後門或任何可能損害伺服器及其資料的功能。",
       "group_1_1_lead": "外掛程式不得包含冒犯性、缺乏敏感性、令人不安、蓄意令人反感或格調極低的內容。此類內容的示例包括：",
-      "group_1_2_lead": "PumpkinMarket 致力於在平台層面防止「惡意破壞（Griefing）」和惡意利用行為。",
+      "group_1_2_lead": "PumpkinMarket 致力於在平台層面防止「惡意破壞」和惡意利用行為。",
       "group_1_3_lead": "資料隱私權是一項基本權利。外掛程式在資料收集方面必須保持透明。",
       "performance_lead": "使用者期望外掛程式可靠且高效。未最佳化的外掛程式可能導致伺服器當機或產生嚴重卡頓，從而帶來糟糕的使用者體驗。",
       "group_2_1_lead": "PumpkinMarket 將拒絕尚未完成的外掛程式。我們不接受「佔位符」外掛程式或無法正常工作的版本。",
@@ -489,6 +583,7 @@
     "title_lead": "管理",
     "title_mark": "控制台",
     "scanning_wasm": "正在掃描 WASM…",
+    "rescan_failed": "無法重新掃描外掛程式的 WASM 中繼資料",
     "rescan_wasm": "重新掃描 WASM 中繼資料",
     "rescan_wasm_tooltip": "透過沙箱化的 WIT get-metadata 提取器重新執行所有現有外掛程式的 .wasm 二進位檔案",
     "refresh_console": "重新整理控制台",
@@ -1468,5 +1563,239 @@
       "transfer_accept": "接受轉讓",
       "transfer_decline_failed": "無法拒絕轉讓。"
     }
+  },
+  "storeUi": {
+    "category_admin": "管理工具",
+    "category_economy": "經濟",
+    "category_fun": "娛樂",
+    "category_world": "世界管理",
+    "category_utilities": "實用工具",
+    "category_chat": "聊天",
+    "category_other": "其他",
+    "illustration": "外掛程式插圖",
+    "preorder": "預購",
+    "early_access": "搶先體驗",
+    "by": "作者",
+    "loading_more": "正在載入更多外掛程式…",
+    "retry": "重試",
+    "thumbnail": "縮圖",
+    "default_description": "認識這款高效能 Minecraft 外掛程式。",
+    "discovering": "正在尋找精選外掛程式…",
+    "home": "首頁",
+    "home_description": "在 Pumpkin Market 探索各式安全、高效能的 WebAssembly 版 Minecraft 外掛程式。",
+    "discount": "現省 {{percent}}%",
+    "trending": "熱門推薦",
+    "view_plugin": "查看外掛程式",
+    "retry_plugins": "重新載入外掛程式",
+    "end": "已顯示全部外掛程式。",
+    "empty": "目前沒有外掛程式，請稍後再來看看！",
+    "loading_suggestions": "正在載入搜尋建議",
+    "clear_search": "清空搜尋框",
+    "remove_recent": "從最近的搜尋記錄中移除「{{term}}」",
+    "author_plugins": "<author/> 發布的外掛程式",
+    "author_error": "找不到這位使用者，或無法載入外掛程式。",
+    "author_title": "{{name}} 的個人資料",
+    "author_description": "查看 {{name}} 在 Pumpkin Market 發布的全部 Minecraft 外掛程式。",
+    "search_error": "無法載入外掛程式，請重試。",
+    "search_title": "{{query}} - 外掛程式",
+    "search_description_query": "瀏覽與「{{query}}」相關的 Minecraft 外掛程式。",
+    "search_description": "瀏覽我們的 Minecraft 外掛程式。",
+    "filters": "篩選條件",
+    "clear_all": "全部清除",
+    "license_type": "授權類型",
+    "all_types": "所有類型",
+    "adwall": "觀看廣告後解鎖",
+    "price_range": "價格範圍（€）",
+    "min_price": "最低價",
+    "max_price": "最高價",
+    "all_plugins_heading": "<mark>全部</mark>外掛程式",
+    "results_count": "（找到 {{total}} 個外掛程式）",
+    "sort_by": "排序方式",
+    "name_asc": "名稱（A 到 Z）",
+    "name_desc": "名稱（Z 到 A）",
+    "searching": "正在搜尋外掛程式…",
+    "no_search_results": "找不到符合搜尋與篩選條件的外掛程式。",
+    "clear_filters": "清除篩選條件",
+    "player": "影片播放器",
+    "seek": "跳至指定時間",
+    "mute": "靜音",
+    "exit_fullscreen": "離開全螢幕",
+    "fullscreen": "全螢幕",
+    "reason_malware": "惡意軟體或惡意程式碼",
+    "reason_stolen": "盜用或抄襲內容",
+    "reason_misleading": "描述具有誤導性",
+    "reason_broken": "無法正常使用",
+    "reason_content": "內容不當",
+    "reason_spam": "垃圾訊息或不實的商品資訊",
+    "reason_language": "用語不當",
+    "reason_ads": "垃圾訊息或廣告",
+    "reason_hate": "仇恨言論或騷擾",
+    "reason_off_topic": "與外掛程式無關",
+    "expand": "展開",
+    "plugin_not_found": "<mark>找不到</mark>外掛程式",
+    "plugin_error": "找不到這個外掛程式，或無法載入外掛程式。",
+    "coupon_invalid": "優惠碼無效",
+    "coupon_error": "驗證優惠碼失敗。",
+    "coupon_applied": "已使用優惠碼。",
+    "preorder_confirm": "您已成功預購這個外掛程式！開發者開放下載時，系統會立即寄送電子郵件通知您。",
+    "download_failed": "下載失敗，請重試。",
+    "preorder_notify": "您已預購此外掛程式！外掛程式發布後，您會立即收到電子郵件通知。",
+    "already_owned": "您已擁有此外掛程式，正在下載。",
+    "checkout_failed": "結帳失敗，請重試。",
+    "ad_wait": "請稍候 5 秒，支持開發者…",
+    "confirm_delete_review": "確定要刪除您的評價嗎？",
+    "delete_review_failed": "刪除評價失敗。",
+    "reply_failed": "發布回覆失敗。",
+    "report_failed": "無法送出檢舉，請再試一次。",
+    "report_sent": "感謝您的回饋。檢舉已送交審核團隊。",
+    "report_review_failed": "無法檢舉這則評價，請再試一次。",
+    "claim_failed": "無法認領外掛程式審核工作。",
+    "unclaim_failed": "無法取消認領審核工作。",
+    "approve_failed": "無法核准這個外掛程式。",
+    "reject_failed": "傳送修改要求失敗。",
+    "no_binary": "尚未上傳二進位檔案",
+    "preordered": "已預購（等待發布）",
+    "preorder_now": "立即預購",
+    "purchase": "購買外掛程式",
+    "watch_ad": "觀看廣告後下載",
+    "free_ad": "免費（含廣告）",
+    "price": "價格",
+    "download": "下載{{size}}",
+    "preorder_price": "{{price}}（預購）",
+    "downloads_one": "{{count}} 次下載",
+    "downloads": "{{count}} 次下載",
+    "seo_summary": "在 Pumpkin Market 下載 {{author}} 開發的 {{name}}。",
+    "seo_title": "{{name}}（作者 {{author}}）",
+    "minecraft_plugin": "Minecraft 外掛程式",
+    "breadcrumb": "導覽路徑",
+    "purchased_success": "購買成功！",
+    "purchased_info": "您已購買 <plugin/>。按一下下載按鈕即可取得 WASM 檔案。",
+    "preorder_available": "開放預購",
+    "preorder_reserved": "您已成功預購這個外掛程式！系統已為您保留授權金鑰，開放下載時會立即寄送電子郵件通知您。",
+    "preorder_info": "立即預購即可取得授權金鑰和搶先體驗資格。開發者開放下載時，系統會立即寄送電子郵件通知您。",
+    "early_access_plugin": "搶先體驗版外掛程式",
+    "early_access_info": "這個外掛程式正處於<strong>搶先體驗</strong>階段，仍在開發中，可能有錯誤或功能尚未完成。立即下載就能支持開發者，協助改善外掛程式！",
+    "ratings_one": "{{count}} 個評分",
+    "ratings": "{{count}} 個評分",
+    "screenshot": "外掛程式螢幕截圖",
+    "video_thumbnail": "影片縮圖",
+    "video": "影片",
+    "whats_new": "更新內容",
+    "history": "版本記錄",
+    "fixes": "修復錯誤並提升效能。",
+    "view_more": "查看更多",
+    "no_description": "這個外掛程式還沒有說明。",
+    "strict": "未申請權限（嚴格沙箱）",
+    "permissions": "權限",
+    "permissions_count_one": "{{count}} 項權限",
+    "permissions_count": "{{count}} 項權限",
+    "no_permissions": "這個外掛程式未宣告任何權限（<permissions/>）。預設禁止 DNS 查詢、使用 TCP/UDP 通訊端、傳送對外 HTTP 要求、預先開啟檔案系統目錄及讀取環境變數。",
+    "reviews_one": "{{count}} 條評價",
+    "reviews": "{{count}} 條評價",
+    "report_submitted": "已送出檢舉",
+    "report_review_reason": "檢舉這則評價的原因",
+    "describe_issue": "請描述問題…",
+    "sending": "正在傳送…",
+    "review_posted": "評價已發布",
+    "review_thanks": "您已經評價過此外掛程式。感謝您的意見回饋！",
+    "delete_review": "刪除評價",
+    "experience": "使用體驗",
+    "experience_placeholder": "您喜歡哪些功能？還有哪些地方可以改進？",
+    "login_to_rate": "請先<login>登入</login>再給此外掛程式評分。",
+    "purchased": "已購買",
+    "sale_discount": "促銷現省 {{percent}}%",
+    "coupon_discount": "使用優惠碼現省 {{percent}}%",
+    "ad_supported": "含廣告",
+    "promo": "有優惠碼嗎？",
+    "promo_placeholder": "優惠碼",
+    "apply": "使用",
+    "copy_ppm": "複製 ppm 安裝指令",
+    "copy": "複製",
+    "ppm_github": "在 GitHub 上查看 ppm 套件管理員",
+    "install_ppm": "使用 ppm 套件管理員安裝",
+    "updates": "更新記錄",
+    "released": "發布日期",
+    "source": "原始碼",
+    "view_source": "查看原始碼",
+    "report_reason": "檢舉原因",
+    "report_thanks": "已送出檢舉。感謝您協助維護市場安全。",
+    "track_stable": "穩定版",
+    "track_beta": "公測版",
+    "track_alpha": "內測版",
+    "released_on": "發布於 {{date}}",
+    "no_notes": "這次更新未提供版本說明。",
+    "initial_release": "首次發布。",
+    "no_history": "目前沒有版本記錄。",
+    "expanded_view": "查看大圖",
+    "previous_screenshot": "上一張螢幕截圖",
+    "next_screenshot": "下一張螢幕截圖",
+    "go_screenshot": "檢視第 {{index}} 張螢幕截圖",
+    "coupon_inactive": "此優惠碼已停用。",
+    "coupon_limit": "此優惠碼的使用次數已達上限。",
+    "coupon_expired": "此優惠碼已過期。",
+    "category_uncategorized": "未分類",
+    "capabilities": "安全與功能",
+    "inspector": "WASM 功能與權限檢查",
+    "inspector_description": "系統在有執行步數上限的 WebAssembly 沙箱中，透過外掛程式匯出的 WIT 介面 <entrypoint/> 自動擷取資訊，並結合二進位檔案的檢查碼及伺服器指令權限節點，產生這份報告。",
+    "sandbox": "沙箱與記憶體",
+    "enforced": "強制啟用",
+    "sandbox_description": "外掛程式在隔離的 Wasmtime 線性記憶體沙箱中執行。除非外掛程式在 <permissions/> 中明確要求權限，否則預設無法存取主機資源。",
+    "signature": "Ed25519 簽章",
+    "network": "網路存取",
+    "filesystem": "檔案系統存取",
+    "system_commands": "系統與指令",
+    "binary_abi": "二進位格式與 ABI",
+    "verified": "已驗證",
+    "pending_build": "等待建置",
+    "signature_description": "下載時，PumpkinMarket 會使用 W3C wasm_signature（Ed25519）和 pumpkin.metadata 為檔案加上數位簽章。",
+    "signature_pending": "尚未上傳 WASM 二進位檔案。上傳後，系統會自動為檔案加上簽章。",
+    "requested": "已申請",
+    "no_network": "不使用網路",
+    "network_requested": "已在 PluginMetadata.permissions 中要求 network.* 或 http.outbound 權限。可透過 blocked_permissions 限制存取。",
+    "network_not_requested": "未申請 network.dns、network.tcp、network.udp 或 http.outbound 權限。",
+    "data_folder": "僅限資料目錄",
+    "isolated": "已隔離",
+    "filesystem_requested": "已要求 fs.read.data / fs.write.data 權限，只能存取 plugins/data/<name>/ 目錄內的檔案。",
+    "filesystem_not_requested": "未要求 fs.read.data 或 fs.write.data 權限，也未預先開啟任何主機目錄。",
+    "host_info": "主機環境與資訊",
+    "host_requested": "已在 PluginMetadata.permissions 中要求 sys.env 或 sys.info 權限，以取得主機資訊。",
+    "host_not_requested": "未要求讀取主機環境變數（sys.env）或系統遙測資訊（sys.info）的權限。",
+    "component": "元件（WIT）",
+    "core_wasm": "WASM 核心模組",
+    "commands_one": "{{count}} 條指令",
+    "commands": "{{count}} 條指令",
+    "registers_commands": "註冊了 {{commands}} 條遊戲內指令，涉及 {{permissions}} 個玩家權限節點。無法存取 sys.env。",
+    "wasm_module": "WebAssembly 模組",
+    "wasm_component": "WebAssembly 元件",
+    "targeting_api": "{{format}}，目標版本為 Pumpkin API v{{version}}。",
+    "binary_format": "{{format}}。",
+    "depends_on": "依賴 {{count}} 個外掛程式。",
+    "depends_on_one": "依賴 {{count}} 個外掛程式。",
+    "no_dependencies": "不依賴其他外掛程式。",
+    "block_permissions": "以下是這個外掛程式宣告的權限。伺服器管理員可在 <setting/> 中停用任何一項權限。",
+    "risk_high": "高風險",
+    "risk_medium": "中風險",
+    "risk_low": "低風險",
+    "copy_permission_id": "複製權限識別碼",
+    "dependencies": "相依套件",
+    "authors": "作者",
+    "command_permissions": "遊戲內指令權限節點（{{count}}）",
+    "grant_permissions": "在 Pumpkin 伺服器設定中授予下列權限節點，即可控制哪些玩家能使用這個外掛程式的斜線指令。",
+    "provenance": "WASM 二進位檔案來源與 WIT 介面",
+    "checksum": "二進位檔案的 SHA-256 檢查碼",
+    "copy_hash": "複製 SHA-256",
+    "imports": "匯入的主機介面（WIT / WASI）",
+    "exports": "外掛程式匯出的入口點",
+    "safety_summary": "WASM 安全與權限概覽",
+    "safety": "安全與權限",
+    "wasm_sandbox": "WASM 沙箱",
+    "isolated_memory": "隔離的線性記憶體",
+    "requests_network": "申請網路存取權限",
+    "no_outbound": "無法對外連線",
+    "scoped_storage": "僅使用指定範圍內的檔案儲存",
+    "no_raw_access": "無法直接存取檔案系統",
+    "dependency_count_one": "{{count}} 個相依套件",
+    "dependency_count": "{{count}} 個相依套件",
+    "inspect_capabilities": "查看功能與雜湊值"
   }
 }

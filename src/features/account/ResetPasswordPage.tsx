@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import api from '../../lib/api';
+import { formErrorText, type FormError } from './formError';
 import '../../styles/account.css';
 
 const ResetPasswordPage = () => {
@@ -14,35 +15,35 @@ const ResetPasswordPage = () => {
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<FormError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!token) {
-      setError(t('accountUi.reset_invalid'));
+      setError({ key: 'accountUi.reset_invalid' });
       return;
     }
 
     if (password.length < 8) {
-      setError(t('accountUi.password_length'));
+      setError({ key: 'accountUi.password_length' });
       return;
     }
 
     if (password !== confirmPassword) {
-      setError(t('accountUi.mismatch'));
+      setError({ key: 'accountUi.mismatch' });
       return;
     }
 
     setIsSubmitting(true);
-    setError('');
+    setError(null);
     try {
       await api.post('/auth/reset-password', { token, new_password: password });
       alert(t('accountUi.password_reset'));
       navigate('/login');
     } catch (err: any) {
-      setError(err.response?.data?.error || t('common.error'));
+      setError({ key: 'common.error', detail: err.response?.data?.error });
     } finally {
       setIsSubmitting(false);
     }
@@ -77,7 +78,7 @@ const ResetPasswordPage = () => {
           {error && (
             <div className="notice notice-danger ac-alert" role="alert">
               <span className="mark-box mark-box-danger"><AlertCircle /></span>
-              <p className="notice-text">{error}</p>
+              <p className="notice-text">{formErrorText(error, t)}</p>
             </div>
           )}
 

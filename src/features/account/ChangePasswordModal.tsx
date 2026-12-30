@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Key, Eye, EyeOff, X, AlertCircle, Check } from 'lucide-react';
 import '../../styles/account.css';
 import api from '../../lib/api';
+import { formErrorText, type FormError } from './formError';
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -26,7 +27,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   const [showConfirmPw, setShowConfirmPw] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<FormError | null>(null);
   const [success, setSuccess] = useState(false);
 
   if (!isOpen) return null;
@@ -36,7 +37,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     setNewPassword('');
     setConfirmPassword('');
     setLogoutOtherDevices(true);
-    setError('');
+    setError(null);
     setSuccess(false);
     setIsSubmitting(false);
   };
@@ -48,18 +49,18 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError(null);
 
     if (!currentPassword) {
-      setError(t('accountUi.enter_password'));
+      setError({ key: 'accountUi.enter_password' });
       return;
     }
     if (newPassword.length < 8) {
-      setError(t('accountUi.new_password_length'));
+      setError({ key: 'accountUi.new_password_length' });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError(t('accountUi.new_mismatch'));
+      setError({ key: 'accountUi.new_mismatch' });
       return;
     }
 
@@ -77,11 +78,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         if (onSuccess) onSuccess();
       }, 1500);
     } catch (err: any) {
-      setError(
-        err.response?.data?.error ||
-        err.response?.data?.message ||
-        t('accountUi.password_error')
-      );
+      setError({ key: 'accountUi.password_error', detail: err.response?.data?.error });
     } finally {
       setIsSubmitting(false);
     }
@@ -156,7 +153,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
             {error && (
               <div className="notice notice-danger ac-alert" role="alert">
                 <span className="mark-box mark-box-danger"><AlertCircle /></span>
-                <p className="notice-text">{error}</p>
+                <p className="notice-text">{formErrorText(error, t)}</p>
               </div>
             )}
 

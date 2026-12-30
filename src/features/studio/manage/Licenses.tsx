@@ -52,8 +52,8 @@ const Licenses = ({ plugin }: Props) => {
             });
             setLicenses(prev => [res.data, ...prev.filter(l => l.id !== res.data.id)]);
             setUserIdentifier('');
-        } catch (err: any) {
-            alert(err.response?.data || t('studioUi.grant_license_failed'));
+        } catch {
+            alert(t('studioUi.grant_license_failed'));
         } finally {
             setSubmitting(false);
         }

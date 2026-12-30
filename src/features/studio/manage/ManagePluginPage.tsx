@@ -1,5 +1,5 @@
 import SEO from '../../../components/SEO';
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import api from '../../../lib/api';
 import { useAuth } from '../../../app/auth';
@@ -51,7 +51,7 @@ const NAV_ITEMS = [
 const ManagePluginPage = () => {
     const { t } = useTranslation();
     const { id } = useParams<{ id: string }>();
-    const { user } = useAuth();
+    const userId = useAuth().user?.id;
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const requestedTab = searchParams.get('tab');
@@ -66,21 +66,13 @@ const ManagePluginPage = () => {
     const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
     const [unpublishing, setUnpublishing] = useState(false);
 
-    useEffect(() => {
-        if (user) {
-            fetchPlugin();
-        }
-    }, [id, user]);
-
-    const fetchPlugin = async () => {
-        try {
-            const res = await api.get(`/plugins/${id}`);
-            const data = res.data;
-            const isOwner = !!user && data.dev_id === user.id;
+    const fetchPlugin = useCallback(() => {
+        return api.get(`/plugins/${id}`).then(({ data }) => {
+            const isOwner = data.dev_id === userId;
             const granted: string[] = isOwner
                 ? NAV_ITEMS.map(item => item.permission).concat(['publish_releases'])
                 : data.team_permissions ?? [];
-            if (!user || (!isOwner && !data.team_role)) {
+            if (!isOwner && !data.team_role) {
                 navigate('/dashboard/plugins', { replace: true });
                 return;
             }
@@ -90,14 +82,14 @@ const ManagePluginPage = () => {
                 const allowed = NAV_ITEMS.filter(item => granted.includes(item.permission));
                 return allowed.some(item => item.key === prev) ? prev : allowed[0]?.key ?? prev;
             });
-        } catch {
+        }).catch(() => {
             navigate('/dashboard/plugins', { replace: true });
-        } finally {
-            setLoading(false);
-        }
-    };
+        }).finally(() => setLoading(false));
+    }, [id, userId, navigate]);
 
-    const refreshPlugin = () => fetchPlugin();
+    useEffect(() => {
+        if (userId != null) void fetchPlugin();
+    }, [fetchPlugin, userId]);
 
     const handleUnpublish = async () => {
         if (!plugin) return;
@@ -110,8 +102,8 @@ const ManagePluginPage = () => {
         try {
             await api.post(`/plugins/${plugin.id}/unpublish`);
             await fetchPlugin();
-        } catch (err: any) {
-            alert(err.response?.data?.error || t('studioUi.unpublish_failed'));
+        } catch {
+            alert(t('studioUi.unpublish_failed'));
         } finally {
             setUnpublishing(false);
         }
@@ -131,12 +123,12 @@ const ManagePluginPage = () => {
     const isUnderReview = plugin.status === 'under_review';
     const isRejected = plugin.status === 'rejected';
     const statusLabel = isLive
-        ? t('developer.dashboard.status_published', 'Published')
+        ? t('developer.dashboard.status_published')
         : isUnderReview
-        ? t('developer.dashboard.status_under_review', 'Pending Review')
+        ? t('developer.dashboard.status_under_review')
         : isRejected
-        ? t('guidelines.changes_requested', 'Changes Requested')
-        : t('developer.dashboard.status_draft', 'Offline (Draft)');
+        ? t('guidelines.changes_requested')
+        : t('developer.dashboard.status_draft');
 
     return (
         <div className="page page-wide st-page">
@@ -166,12 +158,7 @@ const ManagePluginPage = () => {
                 {isRejected ? (
                     <div className="notice-text gl-notice-body">
                         <p>
-                            <strong>
-                                {t(
-                                    'guidelines.changes_requested_intro',
-                                    'Your submission requires changes before it can be published:'
-                                )}
-                            </strong>
+                            <strong>{t('guidelines.changes_requested_intro')}</strong>
                         </p>
                         <RejectionReasonsList rejectionReason={plugin.rejection_reason} />
                     </div>
@@ -242,7 +229,7 @@ const ManagePluginPage = () => {
                                 onClick={handleUnpublish}
                             >
                                 <PowerOff />
-                                {unpublishing ? t('studio.manage.unpublishing') : t('developer.dashboard.btn_unpublish_store', 'Take Offline')}
+                                {unpublishing ? t('studio.manage.unpublishing') : t('developer.dashboard.btn_unpublish_store')}
                             </button>
                         </>
                     )}
@@ -255,7 +242,6 @@ const ManagePluginPage = () => {
                         <AlertTriangle size={14} />{' '}
                         {t('studio.manage.api_outdated_badge', {
                             required: REQUIRED_PUMPKIN_API_VERSION,
-                            defaultValue: 'API v{{required}} Required',
                         })}
                     </span>
                     <p className="notice-text">
@@ -264,14 +250,10 @@ const ManagePluginPage = () => {
                                   current: plugin.api_version,
                                   pumpkin: CURRENT_PUMPKIN_VERSION,
                                   required: REQUIRED_PUMPKIN_API_VERSION,
-                                  defaultValue:
-                                      'Pumpkin {{pumpkin}} requires Pumpkin API v{{required}}. This plugin currently targets API v{{current}} and will not load on Pumpkin {{pumpkin}} servers until you upload an updated .wasm build.',
                               })
                             : t('studio.manage.api_unknown_desc', {
                                   pumpkin: CURRENT_PUMPKIN_VERSION,
                                   required: REQUIRED_PUMPKIN_API_VERSION,
-                                  defaultValue:
-                                      'Pumpkin {{pumpkin}} requires Pumpkin API v{{required}}. No API v{{required}} target was detected in this plugin — please rebuild and upload an updated .wasm binary.',
                               })}
                     </p>
                     {can('publish_releases') && activeTab !== 'update' && (
@@ -284,7 +266,6 @@ const ManagePluginPage = () => {
                                 <Upload />
                                 {t('studio.manage.api_outdated_cta', {
                                     required: REQUIRED_PUMPKIN_API_VERSION,
-                                    defaultValue: 'Upload API v{{required}} Build',
                                 })}
                             </button>
                         </div>
@@ -319,10 +300,10 @@ const ManagePluginPage = () => {
 
                 <div className="st-mp-main">
                     {activeTab === 'listing' && (
-                        <StoreListing plugin={plugin} onSaved={refreshPlugin} />
+                        <StoreListing plugin={plugin} onSaved={fetchPlugin} />
                     )}
                     {activeTab === 'update' && (
-                        <PublishUpdate plugin={plugin} onSaved={refreshPlugin} />
+                        <PublishUpdate plugin={plugin} onSaved={fetchPlugin} />
                     )}
                     {activeTab === 'analytics' && (
                         <Analytics pluginId={plugin.id} pluginName={plugin.name} />
@@ -334,7 +315,7 @@ const ManagePluginPage = () => {
                         <Reviews plugin={plugin} />
                     )}
                     {activeTab === 'pricing' && (
-                        <Pricing plugin={plugin} onSaved={refreshPlugin} />
+                        <Pricing plugin={plugin} onSaved={fetchPlugin} />
                     )}
                     {activeTab === 'licenses' && (
                         <Licenses plugin={plugin} />
@@ -357,7 +338,7 @@ const ManagePluginPage = () => {
                 pluginName={plugin.name}
                 isPublished={isLive}
                 onClose={() => setIsPublishModalOpen(false)}
-                onPublished={refreshPlugin}
+                onPublished={fetchPlugin}
                 onNavigateTab={(tabKey) => setActiveTab(tabKey)}
             />
         </div>

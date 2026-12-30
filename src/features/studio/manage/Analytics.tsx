@@ -25,6 +25,12 @@ export function useChartFormatters() {
     const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeZone: 'UTC' });
     return {
       formatValue: number.format,
+      formatLabel(label: string) {
+        return label.replace(/\bunknown$/i, () => t('studioUi.unknown'));
+      },
+      formatVersion(version: string) {
+        return /^unknown$/i.test(version) ? t('studioUi.unknown') : 'v' + version.replace(/^v/, '');
+      },
       formatDate(label: string) {
         if (!label || label === 'Unknown') return t('studioUi.unknown');
         // Daily API buckets already identify a calendar date.
@@ -114,7 +120,7 @@ const Telemetry = ({ icon: Icon, label, value, hint, text }: any) => (
 
 export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
   const { t, i18n } = useTranslation();
-  const { formatDate, formatValue } = useChartFormatters();
+  const { formatDate, formatValue, formatLabel, formatVersion } = useChartFormatters();
   const { processedData, totals, ratingSummary, referrers, telemetry, timeframe, setTimeframe, loading } = useAnalytics(pluginId);
   const timeframes: [string, string][] = [
     ['Today', t('studio.analytics.tf_today')],
@@ -222,7 +228,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
             <Telemetry
               icon={Radio}
               label={t('studio.analytics.primary_platform')}
-              value={telemetry?.serverTypes?.[0]?.label || 'Pumpkin'}
+              value={formatLabel(telemetry?.serverTypes?.[0]?.label || 'Pumpkin')}
               hint={telemetry?.serverTypes?.[0]?.percentage ? t('studio.analytics.pct_instances', { pct: telemetry.serverTypes[0].percentage }) : t('studio.analytics.awaiting_heartbeats')}
               text
             />
@@ -236,7 +242,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                   {telemetry.versions.map((ver, idx) => (
                     <div key={idx} className="st-an-version">
                       <div className="row">
-                        <span className="mono">v{ver.label.replace(/^v/, '')}</span>
+                        <span className="mono">{formatVersion(ver.label)}</span>
                         <span className="spacer" />
                         <span className="small num">{t('studio.analytics.servers_count', { count: ver.count, pct: ver.percentage })}</span>
                       </div>
@@ -257,7 +263,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                   <span className="label">{t('studio.analytics.server_software')}</span>
                   <div className="row st-an-tight">
                     {telemetry.serverTypes.map((st, i) => (
-                      <span key={i} className="tag tag-fg">{st.label}: {st.count.toLocaleString(i18n.language)} ({st.percentage}%)</span>
+                      <span key={i} className="tag tag-fg">{formatLabel(st.label)}: {st.count.toLocaleString(i18n.language)} ({st.percentage}%)</span>
                     ))}
                   </div>
                 </div>
@@ -268,7 +274,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                 {telemetry?.minecraftVersions && telemetry.minecraftVersions.length > 0 ? (
                   <div className="row st-an-tight">
                     {telemetry.minecraftVersions.slice(0, 4).map((mc, i) => (
-                      <span key={i} className="tag tag-pumpkin">MC {mc.label} ({mc.percentage}%)</span>
+                      <span key={i} className="tag tag-pumpkin">MC {formatLabel(mc.label)} ({mc.percentage}%)</span>
                     ))}
                   </div>
                 ) : (
@@ -281,7 +287,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                 {telemetry?.operatingSystems && telemetry.operatingSystems.length > 0 ? (
                   <div className="row st-an-tight">
                     {telemetry.operatingSystems.slice(0, 3).map((os, i) => (
-                      <span key={i} className="tag">{os.label} ({os.percentage}%)</span>
+                      <span key={i} className="tag">{formatLabel(os.label)} ({os.percentage}%)</span>
                     ))}
                   </div>
                 ) : (
@@ -386,7 +392,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
                   {referrers.map((r: any, idx: number) => (
                     <li key={idx}>
                       <span className="st-an-clip">
-                        <strong>{r.referrer}</strong>
+                        <strong>{r.referrer === 'Direct / Bookmark' ? t('studioUi.direct_bookmark') : r.referrer}</strong>
                         <span className="ledger-sub">{t('studio.analytics.views_downloads', { views: r.views, downloads: r.downloads })}</span>
                       </span>
                       <span className="tag tag-success">{t('studioUi.ctr', { percent: r.ctr })}</span>

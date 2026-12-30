@@ -1,0 +1,233 @@
+{
+  "terms": {
+    "sections": {
+      "acceptance": {
+        "title": "1. Akceptacja regulaminu",
+        "content": "Uzyskując dostęp do sklepu z wtyczkami PumpkinMC („Sklep”) lub korzystając z niego, akceptujesz niniejszy regulamin świadczenia usług („Regulamin”) jako wiążący. Jeśli nie zgadzasz się z Regulaminem, nie wolno ci uzyskiwać dostępu do Sklepu ani z niego korzystać. Regulamin obowiązuje wszystkich odwiedzających, kupujących, sprzedawców i deweloperów uzyskujących dostęp do Sklepu.\n\nPumpkinMC zastrzega sobie prawo do aktualizacji lub zmiany Regulaminu w dowolnym momencie. Dalsze korzystanie ze Sklepu po zmianach oznacza akceptację nowego Regulaminu. O istotnych zmianach powiadomimy zarejestrowanych użytkowników e-mailem lub za pomocą widocznego komunikatu na platformie."
+      },
+      "eligibility": {
+        "title": "2. Warunki korzystania",
+        "content": "Aby korzystać ze Sklepu, musisz mieć co najmniej 13 lat. Jeśli nie masz ukończonych 18 lat, potrzebujesz zgody rodzica lub opiekuna prawnego. Korzystając ze Sklepu, oświadczasz i zapewniasz, że spełniasz te wymagania.\n\nNie wolno ci korzystać ze Sklepu, jeśli w przeszłości nałożono na ciebie blokadę lub zawieszono twój dostęp do PumpkinMC albo powiązanej usługi lub jeśli korzystanie ze Sklepu naruszałoby obowiązujące przepisy."
+      },
+      "accounts": {
+        "title": "3. Konta i rejestracja",
+        "content": "Dostęp do niektórych funkcji Sklepu wymaga rejestracji konta. Zobowiązujesz się podać podczas rejestracji prawdziwe, aktualne i kompletne informacje oraz na bieżąco aktualizować dane konta.\n\nOdpowiadasz za ochronę swojego hasła i wszystkie działania na koncie. Każde nieuprawnione użycie musisz niezwłocznie zgłosić PumpkinMC. PumpkinMC nie odpowiada za straty ani szkody wynikające z niezabezpieczenia danych logowania.\n\nKonta są osobiste i niezbywalne. Nie wolno tworzyć wielu kont w celu obejścia blokad, limitów zakupów lub innych ograniczeń."
+      },
+      "plugins": {
+        "title": "4. Oferty wtyczek i treści",
+        "content": "Sprzedawcy mogą zgłaszać wtyczki do Minecrafta i powiązane dobra cyfrowe („Wtyczki”) do publikacji w Sklepie po weryfikacji i zatwierdzeniu. Zgłaszając Wtyczkę, oświadczasz i zapewniasz, że:\n\n• Jesteś jej pierwotnym autorem lub masz prawo ją sprzedawać.\n• Wtyczka nie narusza praw własności intelektualnej osób trzecich, w tym Mojang Studios ani Microsoft.\n• Wtyczka nie zawiera szkodliwego kodu, tylnych furtek, exploitów ani funkcji mających szkodzić serwerom, graczom lub użytkownikom końcowym.\n• Wszystkie opisy, zrzuty ekranu i metadane Wtyczki są zgodne z prawdą i nie wprowadzają w błąd.\n• Wtyczka jest zgodna z umową licencyjną użytkownika końcowego (EULA) Mojang i obowiązującymi zasadami korzystania z Minecrafta.\n\nPumpkinMC zastrzega sobie prawo do usunięcia dowolnej oferty Wtyczki w dowolnym momencie, bez powiadomienia i z dowolnej przyczyny, w tym z powodu naruszenia Regulaminu, zgłoszeń społeczności lub podejrzenia szkodliwych działań."
+      },
+      "prohibited": {
+        "title": "5. Treści zabronione",
+        "content": "W Sklepie surowo zabronione są następujące treści:\n\n• Wtyczki zawierające złośliwe oprogramowanie, w tym wymuszające okup, szpiegujące lub inny szkodliwy kod.\n• Wtyczki kradnące dane graczy, dane logowania lub dane osobowe.\n• Kopie wtyczek lub plagiaty zgłoszone bez zgody pierwotnego autora.\n• Wtyczki umożliwiające niszczenie cudzej pracy, oszukiwanie lub wykorzystywanie niezwiązanych z nimi serwerów lub graczy.\n• Wszelkie treści dla dorosłych, dosłowne treści erotyczne lub treści niestosowne w miejscu pracy.\n• Wtyczki naruszające EULA Mojang, w tym przyznające korzyści w grze za prawdziwe pieniądze w sposób niezgodny z zasadami.\n• Treści promujące mowę nienawiści, nękanie lub dyskryminację.\n• Wtyczki fałszywie przedstawiane jako oficjalne produkty PumpkinMC, Mojang lub Microsoft.\n\nNaruszenie tych zakazów może skutkować natychmiastowym zamknięciem konta i, w stosownych przypadkach, zgłoszeniem sprawy właściwym organom."
+      },
+      "transactions": {
+        "title": "6. Zakupy i płatności",
+        "content": "Wszystkie zakupy dokonane w Sklepie są ostateczne, chyba że wskazano inaczej lub obowiązujące prawo stanowi inaczej. Finalizując zakup, upoważniasz PumpkinMC do obciążenia wybranej metody płatności wskazaną kwotą.\n\nCeny są wyświetlane w EUR i mogą podlegać podatkom zależnie od twojej jurysdykcji. PumpkinMC nie odpowiada za opłaty za przewalutowanie naliczane przez twój bank lub dostawcę płatności.\n\nW razie zakwestionowania obciążenia napisz na support@pumpkinmc.org przed rozpoczęciem procedury obciążenia zwrotnego u dostawcy płatności. Obciążenie zwrotne bez wcześniejszego kontaktu może skutkować zawieszeniem konta."
+      },
+      "refunds": {
+        "title": "7. Treści cyfrowe, odstąpienie od umowy i zwroty",
+        "content": "Prawo odstąpienia od umowy o dostarczenie treści cyfrowych\nGdy zastosowanie ma unijna dyrektywa o prawach konsumentów (2011/83/UE), co do zasady masz 14 dni na odstąpienie od umowy o płatne treści cyfrowe. Jeśli dostarczanie treści rozpocznie się w tym okresie, tracisz to prawo tylko wtedy, gdy wcześniej wyraźnie zgodzisz się na wcześniejsze dostarczenie, potwierdzisz przyjęcie do wiadomości utraty prawa do odstąpienia, a przedsiębiorca przekaże wymagane potwierdzenie umowy. Poniższe zasady zwrotów nie ograniczają twoich ustawowych praw.\n\nKiedy przyznajemy zwroty:\nZależy nam na bezpieczeństwie i uczciwym traktowaniu kupujących. Zwrot może zostać zatwierdzony w następujących sytuacjach:\n• Wada techniczna: Wtyczka ma możliwą do potwierdzenia krytyczną wadę na obsługiwanym oprogramowaniu serwerowym, a deweloper nie dostarczy skutecznej poprawki lub aktualizacji w ciągu 5 dni roboczych od zgłoszenia.\n• Istotne wprowadzenie w błąd: Wtyczka nie ma podstawowych funkcji wyraźnie reklamowanych na jej stronie w Sklepie.\n• Przypadkowy podwójny zakup: przez pomyłkę kupiono tę samą Wtyczkę dwa razy w ciągu 24 godzin.\n• Naruszenie bezpieczeństwa lub zasad: wykryto wtyczkę z nieautoryzowanymi tylnymi furtkami, złośliwym oprogramowaniem lub naruszającą nasze zasady bezpieczeństwa.\n\nSytuacje nieuprawniające do zwrotu:\n• Zmiana zdania („żal po zakupie”): po pobraniu uznajesz, że Wtyczka nie jest już potrzebna lub zakup był pomyłką.\n• Niezgodność z nieobsługiwanymi wersjami: próba uruchomienia Wtyczki na niezgodnym silniku serwera lub wersji Minecrafta wyraźnie oznaczonej w ofercie jako nieobsługiwana.\n• Problemy konfiguracyjne lub administracyjne: brak możliwości lub wiedzy technicznej do konfiguracji plików YAML/JSON lub środowisk serwerowych.\n\nProcedura rozstrzygania sporów i zwrotów:\n1. Skontaktuj się bezpośrednio z deweloperem przez e-mail pomocy technicznej lub Discord podany na stronie Wtyczki.\n2. Czas na rozwiązanie problemu: daj deweloperowi 5 dni roboczych na pomoc lub usunięcie wady.\n3. Przekaż sprawę do PumpkinMarket: jeśli deweloper nie odpowiada lub nie potrafi usunąć potwierdzonej wady, prześlij dowód zakupu i korespondencję na support@pumpkinmc.org.\n\nUnieważnienie licencji:\nPo zatwierdzonym zwrocie lub obciążeniu zwrotnym powiązany kryptograficzny klucz licencyjny jest natychmiast unieważniany, a pobieranie z biblioteki zostaje wyłączone."
+      },
+      "sellers": {
+        "title": "8. Obowiązki sprzedawców",
+        "content": "Sprzedawcy odpowiadają za utrzymanie Wtyczek i wsparcie przez rozsądny okres po sprzedaży. Obejmuje to aktualizacje zapewniające zgodność z dość aktualnymi wersjami Minecrafta oraz, w odpowiednich przypadkach, API Spigot/Paper.\n\nSprzedawcy otrzymują wypłaty zgodnie z przedstawioną przy rejestracji sprzedawcy umową PumpkinMC o podziale przychodów. PumpkinMC może zmieniać stawki podziału przychodów po powiadomieniu aktywnych sprzedawców z 30-dniowym wyprzedzeniem.\n\nSprzedawcy muszą odpowiadać na zgłoszenia kupujących w ciągu 5 dni roboczych. Niedostateczne wsparcie może skutkować wycofaniem oferty Wtyczki lub kontrolą konta sprzedawcy.\n\nSprzedawcom nie wolno nakłaniać kupujących do transakcji poza Sklepem w celu obejścia opłat lub zabezpieczeń."
+      },
+      "ip": {
+        "title": "9. Własność intelektualna",
+        "content": "Sprzedawcy zachowują prawa do kodu źródłowego swoich Wtyczek i powiązanych zasobów. Wystawiając Wtyczkę w Sklepie, sprzedawca udziela PumpkinMC niewyłącznej, nieodpłatnej licencji na wyświetlanie, powielanie i rozpowszechnianie Wtyczki wyłącznie w celu prowadzenia Sklepu.\n\nKupujący otrzymują ograniczoną, niewyłączną i niezbywalną licencję na korzystanie z zakupionych Wtyczek na własnych serwerach Minecraft. Nie wolno im odsprzedawać, dalej rozpowszechniać, dekompilować, poddawać inżynierii wstecznej ani sublicencjonować Wtyczek, chyba że podane przez sprzedawcę warunki licencji wyraźnie na to zezwalają.\n\nNazwa, logo i identyfikacja wizualna PumpkinMC stanowią wyłączną własność PumpkinMC i nie wolno ich używać bez uprzedniej pisemnej zgody."
+      },
+      "privacy": {
+        "title": "10. Prywatność",
+        "content": "Korzystanie ze Sklepu reguluje także nasza polityka prywatności, stanowiąca przez odesłanie część niniejszego Regulaminu. Korzystając ze Sklepu, wyrażasz zgodę na zbieranie i wykorzystywanie danych zgodnie z polityką prywatności.\n\nZbieramy informacje niezbędne do prowadzenia Sklepu, przetwarzania transakcji i zapewniania wsparcia. Nie sprzedajemy twoich danych osobowych osobom trzecim. Dane dotyczące wypłat sprzedawców mogą być udostępniane operatorom płatności w zakresie niezbędnym do realizacji transakcji."
+      },
+      "disclaimer": {
+        "title": "11. Wyłączenie gwarancji",
+        "content": "Sklep jest udostępniany w stanie, w jakim się znajduje, i w miarę dostępności, bez jakichkolwiek gwarancji wyraźnych lub dorozumianych. PumpkinMC nie gwarantuje nieprzerwanego ani bezbłędnego działania Sklepu ani braku wirusów lub innych szkodliwych elementów.\n\nPumpkinMC nie popiera ani nie weryfikuje Wtyczek oferowanych przez zewnętrznych sprzedawców i nie ponosi za nie odpowiedzialności. Pobierasz i instalujesz Wtyczki na własne ryzyko. PumpkinMC zdecydowanie zaleca przejrzenie kodu źródłowego Wtyczki i przetestowanie jej w środowisku nieprodukcyjnym przed wdrożeniem na działającym serwerze."
+      },
+      "liability": {
+        "title": "12. Ograniczenie odpowiedzialności",
+        "content": "W najszerszym zakresie dozwolonym prawem PumpkinMC, podmioty powiązane, członkowie władz, pracownicy i przedstawiciele nie odpowiadają za szkody pośrednie, uboczne, szczególne ani następcze ani za odszkodowania o charakterze karnym wynikające z korzystania ze Sklepu lub z nim związane, w tym uszkodzenie serwera, utratę danych lub utracone korzyści.\n\nŁączna odpowiedzialność PumpkinMC wobec ciebie z tytułu wszystkich roszczeń w żadnym wypadku nie przekroczy wyższej z dwóch kwot: sumy zapłaconej PumpkinMC w ciągu dwunastu miesięcy przed zgłoszeniem roszczenia albo 50 USD."
+      },
+      "termination": {
+        "title": "13. Rozwiązanie umowy",
+        "content": "PumpkinMC może w dowolnym momencie, z powiadomieniem lub bez, zawiesić lub zamknąć twoje konto za działania naruszające Regulamin lub szkodzące innym użytkownikom, PumpkinMC lub osobom trzecim albo z innego powodu według wyłącznego uznania PumpkinMC.\n\nPo rozwiązaniu umowy prawo do korzystania ze Sklepu wygasa natychmiast. Postanowienia Regulaminu, które ze swej natury powinny pozostać w mocy, w tym dotyczące własności intelektualnej, wyłączeń i ograniczeń odpowiedzialności, pozostają w mocy.\n\nMożesz zamknąć konto w dowolnym momencie, pisząc na support@pumpkinmc.org. Zamknięcie konta nie uprawnia do zwrotu kosztów zakupów."
+      },
+      "governing": {
+        "title": "14. Prawo właściwe",
+        "content": "Regulamin podlega prawu właściwemu i zgodnie z nim jest interpretowany. Spory wynikające z Regulaminu lub z nim związane rozstrzyga wiążący arbitraż, jednak każda ze stron może wystąpić do właściwego sądu o nakaz, zakaz lub inny środek ochrony oparty na zasadach słuszności.\n\nJeśli którekolwiek postanowienie Regulaminu okaże się niewykonalne, pozostałe postanowienia pozostają w pełni skuteczne."
+      },
+      "contact": {
+        "title": "15. Kontakt",
+        "content": "W razie pytań dotyczących Regulaminu lub Sklepu skontaktuj się z nami:\n\nE-mail: support@pumpkinmc.org\nDiscord: discord.gg/pumpkinmc\nStrona: pumpkinmc.org\n\nStaramy się odpowiadać na wszystkie pytania w ciągu 3 dni roboczych."
+      }
+    },
+    "seo": "Regulamin świadczenia usług",
+    "heading": "Sklep z wtyczkami",
+    "lede": "Przed zakupem lub sprzedażą wtyczek w PumpkinMC uważnie przeczytaj regulamin.",
+    "updated": "Ostatnia aktualizacja: 3 marca 2026 r. · Obowiązuje od razu",
+    "questions": "Pytania dotyczące regulaminu? Napisz do nas na",
+    "join": "lub dołącz do naszego",
+    "discord": "serwera Discord",
+    "period": ".",
+    "register": "Utwórz konto"
+  },
+  "privacy": {
+    "sections": {
+      "overview": {
+        "title": "1. Informacje ogólne i administrator danych",
+        "content": "PumpkinMC („my”, „nas”, „nasz”) prowadzi sklep z wtyczkami PumpkinMC i powiązane usługi („Usługa”). Niniejsza polityka prywatności wyjaśnia, jak zbieramy, wykorzystujemy, przechowujemy i chronimy twoje informacje podczas przeglądania witryny, publikowania wtyczek lub zakupów.\n\nUwzględniamy prywatność już na etapie projektowania. Nie sprzedajemy twoich danych osobowych reklamodawcom ani osobom trzecim. Zbieramy jedynie informacje niezbędne do prowadzenia, ulepszania i zabezpieczania sklepu.\n\nDane kontaktowe administratora:\n• Podmiot: PumpkinMC Data Protection\n• E-mail: privacy@pumpkinmc.org\n• Wsparcie: support@pumpkinmc.org\n• Strona: https://pumpkinmc.org"
+      },
+      "information-collected": {
+        "title": "2. Jakie dane zbieramy",
+        "content": "Zbieramy następujące kategorie informacji:\n\nDane konta\nPrzy zakładaniu konta zbieramy nazwę użytkownika, adres e-mail, skrót hasła (z solą przy użyciu bcrypt), kraj zamieszkania, preferowaną walutę i stan uwierzytelniania dwuskładnikowego (TOTP).\n\nProfil dewelopera i sprzedawcy\nJeśli rejestrujesz się jako twórca lub publikujesz wtyczki, zbieramy publiczną nazwę wyświetlaną, rodzaj podmiotu (osoba fizyczna lub organizacja) i w stosownych przypadkach dane do wypłat i rozliczeń podatkowych (oficjalne imię i nazwisko lub nazwę, adres, numer VAT, e-mail pomocy technicznej, stronę i link do GitHub).\n\nTransakcje i licencje\nPrzy zakupie lub sprzedaży wtyczek zapisujemy szczegóły transakcji, w tym identyfikator wtyczki, kwotę, datę i wygenerowane klucze licencyjne. Płatności przetwarza bezpośrednio Stripe. Nie przechowujemy pełnych numerów kart kredytowych na naszych serwerach.\n\nDane techniczne i bezpieczeństwo\nW celu ochrony przed automatycznymi botami, oszustwami i atakami przetwarzamy podstawowe nagłówki połączeń, przybliżoną lokalizację na poziomie kraju (z nagłówków brzegowych Cloudflare, bez zapisywania nieprzetworzonych adresów IP w bazach aplikacji) oraz tokeny bezpieczeństwa Cloudflare Turnstile.\n\nTreści użytkowników i recenzje\nRecenzje, oceny, odpowiedzi oraz oferty wtyczek publikowane przez ciebie publicznie na platformie."
+      },
+      "how-we-use": {
+        "title": "3. Jak i dlaczego przetwarzamy dane",
+        "content": "Przetwarzamy twoje informacje według następujących podstaw prawnych i celów:\n\nŚwiadczenie usług sklepu\n• Tworzenie i obsługa konta.\n• Dostarczanie zakupionych wtyczek i weryfikacja kluczy licencyjnych.\n• Umożliwienie wypłat deweloperom i zarządzania sprzedażą.\n• Wysyłanie niezbędnych e-maili transakcyjnych (potwierdzenie adresu, resetowanie hasła, alerty bezpieczeństwa).\n\nZapewnienie bezpieczeństwa i zapobieganie nadużyciom\n• Ochrona przed spamem, botami i atakami siłowymi (przez Cloudflare Turnstile).\n• Zapobieganie oszukańczym płatnościom i obciążeniom zwrotnym.\n• Obsługa zgłoszeń klientów i egzekwowanie zasad sklepu.\n\nZa twoją zgodą\n• Anonimowe analizy zbiorcze w celu poznania popularności wtyczek i ruchu w witrynie (Google Analytics 4 z anonimizacją adresów IP).\n• Opcjonalne informacje o produktach. W dowolnym momencie możesz zmienić preferencje lub zrezygnować.\n\nRealizacja obowiązków prawnych\n• Przechowywanie dokumentacji transakcji i faktur zgodnie z przepisami finansowymi, handlowymi i podatkowymi."
+      },
+      "service-providers": {
+        "title": "4. Zewnętrzni usługodawcy",
+        "content": "Współpracujemy z zaufanymi podmiotami zewnętrznymi, które przetwarzają dane w naszym imieniu na podstawie rygorystycznych umów o ochronie danych:\n\nStripe (płatności i wypłaty)\nBezpiecznie obsługuje płatności i konfigurację wypłat dla twórców zgodnie ze standardem PCI-DSS poziomu 1.\n\nCloudflare (bezpieczeństwo i CDN)\nZapewnia szybkie dostarczanie treści, ochronę przed DDoS i wykrywanie botów z poszanowaniem prywatności (Turnstile).\n\nGoogle Analytics (analityka tylko za zgodą)\nZbiera zbiorcze statystyki odwiedzin wyłącznie po włączeniu analitycznych plików cookie. Anonimizacja adresów IP jest wymuszona.\n\nUsługa dostarczania poczty elektronicznej\nPrzesyła niezbędne powiadomienia o koncie, aktualizacje bezpieczeństwa i wiadomości weryfikacyjne.\n\nNigdy nie sprzedajemy, nie wynajmujemy ani nie wymieniamy twoich danych osobowych z zewnętrznymi reklamodawcami lub brokerami danych."
+      },
+      "international-transfers": {
+        "title": "5. Międzynarodowe przekazywanie danych",
+        "content": "PumpkinMC działa na całym świecie. Przy przekazywaniu danych za granicę zapewniamy odpowiednie zabezpieczenia, w tym standardowe klauzule umowne (SCC) i zweryfikowane ramy zgodności, aby dane były stale i skutecznie chronione."
+      },
+      "retention": {
+        "title": "6. Okres przechowywania",
+        "content": "Przechowujemy twoje dane osobowe tylko tak długo, jak wymaga tego realizacja celów określonych w tej polityce:\n\n• Aktywne konta: przez okres istnienia konta.\n• Usunięte konta: dane usuwamy natychmiast po usunięciu konta, a archiwa kopii zapasowych oczyszczamy w ciągu 30 dni.\n• Faktury i dokumentacja finansowa: do 7–10 lat zgodnie z przepisami księgowymi i podatkowymi.\n• Dzienniki analityczne: w formie zbiorczej i zanonimizowanej, bez identyfikatorów osobowych."
+      },
+      "cookies": {
+        "title": "7. Pliki cookie i pamięć lokalna",
+        "content": "Odpowiedzialnie korzystamy z plików cookie i pamięci przeglądarki:\n\nNiezbędne przechowywanie danych (zawsze aktywne)\nKonieczne do uwierzytelniania sesji, kontroli bezpieczeństwa oraz zapamiętywania języka lub waluty. Bez niego sklep nie może działać.\n\nAnalityczne pliki cookie (opcjonalne)\nPomagają zrozumieć sposób korzystania z witryny, aby poprawić wydajność i ułatwić znajdowanie funkcji. Domyślnie są wyłączone i włączają się tylko za twoją zgodą.\n\nMożesz w każdej chwili dostosować lub zmienić wybór plików cookie przyciskiem preferencji poniżej lub w stopce witryny."
+      },
+      "rights": {
+        "title": "8. Twoje prawa i możliwości wyboru",
+        "content": "Niezależnie od miejsca pobytu masz szeroką kontrolę nad swoimi danymi osobowymi:\n\n• Dostęp i przenoszenie: w ustawieniach konta możesz w każdej chwili zażądać pełnego eksportu danych konta w formacie JSON do odczytu maszynowego i go pobrać.\n• Sprostowanie i aktualizacja: bezpośrednio w ustawieniach możesz zmienić e-mail, nazwę użytkownika, kraj i profil dewelopera.\n• Usunięcie konta: w karcie „Strefa ryzyka” ustawień możesz w każdej chwili trwale usunąć konto i wszystkie powiązane dane osobowe.\n• Zarządzanie zgodą: w każdej chwili możesz ze skutkiem natychmiastowym zmienić preferencje plików cookie lub wyłączyć śledzenie analityczne.\n• Pytania i zastrzeżenia: jeśli uważasz, że twoje dane przetwarzano niewłaściwie, masz prawo skontaktować się z nami lub złożyć skargę do lokalnego organu nadzorczego ds. ochrony danych.\n\nAby skorzystać z praw, użyj narzędzi w ustawieniach konta lub napisz na privacy@pumpkinmc.org."
+      },
+      "security": {
+        "title": "9. Bezpieczeństwo danych",
+        "content": "Stosujemy solidne środki ochrony twoich informacji:\n\n• Silne jednokierunkowe haszowanie haseł za pomocą bcrypt.\n• Szyfrowanie ruchu internetowego od końca do końca przy użyciu TLS 1.3.\n• Obsługa uwierzytelniania dwuskładnikowego (TOTP) na wszystkich kontach.\n• Ścisła kontrola dostępu oparta na rolach, ograniczająca wewnętrzny dostęp do danych wyłącznie do upoważnionych systemów."
+      },
+      "children": {
+        "title": "10. Prywatność dzieci",
+        "content": "Usługa nie jest przeznaczona dla dzieci poniżej 16 lat. Wymagania dotyczące wieku i zgody rodziców dla kont w Sklepie określono w punkcie 2 Regulaminu. Nie zbieramy świadomie danych osobowych osób niepełnoletnich. Jeżeli podejrzewasz, że osoba niepełnoletnia zarejestrowała konto bez odpowiedniej zgody rodziców, napisz na privacy@pumpkinmc.org. Niezwłocznie usuniemy konto."
+      },
+      "contact": {
+        "title": "11. Kontakt z nami",
+        "content": "W razie pytań lub wniosków dotyczących polityki prywatności albo twoich danych skontaktuj się z naszym zespołem:\n\nE-mail: privacy@pumpkinmc.org\nWsparcie: support@pumpkinmc.org\nDiscord: https://discord.gg/pumpkinmc\nStrona: https://pumpkinmc.org\n\nOdpowiadamy na wszystkie pytania o prywatność w ciągu 5 dni roboczych."
+      }
+    },
+    "seo": "Polityka prywatności",
+    "heading": "Twoja prywatność,",
+    "mark": "nasze zobowiązanie",
+    "lede": "Dowiedz się, jak zbieramy, wykorzystujemy i chronimy twoje dane osobowe oraz jakie masz możliwości wyboru.",
+    "updated": "Ostatnia aktualizacja: sierpień 2026 r. · Obowiązuje od razu",
+    "questions": "Pytania dotyczące prywatności lub danych? W każdej chwili możesz napisać na",
+    "manage": "Zarządzaj preferencjami plików cookie",
+    "register": "Utwórz konto"
+  },
+  "notice": {
+    "sections": {
+      "operator": {
+        "title": "1. Usługodawca i informacje o operatorze (§ 5 DDG)",
+        "content": "Informacje zgodne z § 5 niemieckiej ustawy o usługach cyfrowych (Digitale-Dienste-Gesetz – DDG):\n\nOperator usługi:\nAleksandr Medvedev\nKastanienweg 20\n40723 Hilden\nNiemcy\n\nDane kontaktowe:\n• Bezpośredni e-mail: lilalexmed@proton.me\n• Wsparcie platformy: support@pumpkinmc.org\n• Prywatność i ochrona danych: privacy@pumpkinmc.org\n• Oficjalna strona: https://pumpkinmc.org\n• Społeczność Discord: https://discord.gg/pumpkinmc"
+      },
+      "editorial": {
+        "title": "2. Osoba odpowiedzialna za treści (§ 18 ust. 2 MStV)",
+        "content": "Osoba odpowiedzialna za treści dziennikarskie i redakcyjne zgodnie z § 18 ust. 2 niemieckiego porozumienia między krajami związkowymi w sprawie mediów (Medienstaatsvertrag – MStV):\n\nAleksandr Medvedev\nKastanienweg 20\n40723 Hilden\nNiemcy"
+      },
+      "dispute-resolution": {
+        "title": "3. Spory konsumenckie i arbitraż",
+        "content": "Adres e-mail do spraw sporów konsumenckich: lilalexmed@proton.me\n\nRozstrzyganie sporów konsumenckich:\nNie mamy obowiązku ani nie wyrażamy woli udziału w postępowaniach przed komisją rozjemczą do spraw konsumenckich (Verbraucherschlichtungsstelle) zgodnie z niemiecką ustawą o rozstrzyganiu sporów konsumenckich (VSBG)."
+      },
+      "liability-content": {
+        "title": "4. Odpowiedzialność za treść (§ 7 ust. 1 DDG)",
+        "content": "Jako usługodawca zgodnie z § 7 ust. 1 niemieckiej ustawy o usługach cyfrowych (DDG) odpowiadamy za własne treści na tych stronach na zasadach ogólnych.\n\nZgodnie z §§ 8–10 DDG jako usługodawca nie mamy jednak obowiązku stale monitorować przesyłanych ani przechowywanych informacji osób trzecich (np. wtyczek, recenzji czy komentarzy użytkowników) ani badać okoliczności wskazujących na niezgodną z prawem działalność.\n\nObowiązki usuwania lub blokowania dostępu do informacji wynikające z przepisów ogólnych pozostają w mocy. Odpowiedzialność z tego tytułu jest jednak możliwa dopiero od chwili uzyskania wiedzy o konkretnym naruszeniu. Po otrzymaniu powiadomienia o naruszeniu niezwłocznie usuniemy daną treść."
+      },
+      "liability-links": {
+        "title": "5. Odpowiedzialność za linki zewnętrzne",
+        "content": "Usługa zawiera linki do zewnętrznych witryn osób trzecich (np. repozytoriów wtyczek, dokumentacji twórców i Discorda), na których treść nie mamy wpływu. Dlatego nie możemy przyjąć odpowiedzialności za te treści zewnętrzne.\n\nZa treść stron dostępnych przez linki zawsze odpowiada ich dostawca lub operator. W momencie dodawania linków strony sprawdzono pod kątem możliwych naruszeń prawa. Nie stwierdzono wtedy treści niezgodnych z prawem.\n\nStałe monitorowanie zawartości stron dostępnych przez linki bez konkretnych przesłanek naruszenia byłoby nieuzasadnione. Po otrzymaniu zgłoszenia naruszenia prawa niezwłocznie usuniemy takie linki."
+      },
+      "copyright": {
+        "title": "6. Prawa autorskie i własność intelektualna",
+        "content": "Treści i utwory stworzone na tych stronach przez operatorów witryny podlegają niemieckiemu prawu autorskiemu. Powielanie, opracowywanie, rozpowszechnianie i wszelkie sposoby wykorzystywania wykraczające poza granice prawa autorskiego wymagają pisemnej zgody właściwego autora lub twórcy.\n\nPobieranie i kopiowanie witryny jest dozwolone wyłącznie do prywatnego użytku niekomercyjnego, chyba że otwarta lub komercyjna licencja danej wtyczki wyraźnie stanowi inaczej.\n\nW przypadku treści, których nie stworzył operator, respektujemy prawa autorskie osób trzecich (takich jak twórcy wtyczek i współpracujący deweloperzy). Treści osób trzecich są w szczególności odpowiednio oznaczane. Jeśli mimo to zauważysz naruszenie praw autorskich, powiadom nas na support@pumpkinmc.org. Po zgłoszeniu naruszenia niezwłocznie usuniemy takie treści."
+      }
+    },
+    "seo": "Informacje prawne i dane usługodawcy",
+    "kicker": "Informacje prawne / Impressum",
+    "heading": "Informacje prawne i",
+    "mark": "dane usługodawcy",
+    "lede": "Informacje i dane usługodawcy zgodnie z § 5 niemieckiej ustawy o usługach cyfrowych (DDG) i § 18 ust. 2 MStV.",
+    "updated": "Ostatnia aktualizacja: sierpień 2026 r. · Obowiązuje od razu",
+    "contact": "Oficjalne dane usługodawcy sklepu z wtyczkami PumpkinMC · Kontakt:"
+  },
+  "developer": {
+    "sections": {
+      "definitions": {
+        "title": "1. Definicje i zakres umowy",
+        "content": "Niniejsza umowa dystrybucyjna dla deweloperów („Umowa”) stanowi prawnie wiążący kontrakt pomiędzy tobą (jako indywidualnym deweloperem lub upoważnionym przedstawicielem firmy lub innego podmiotu, „Deweloper” lub „ty”) a Aleksandrem Medvedevem („Operator”, „Pumpkin Marketplace”, „my” lub „nas”). Reguluje dystrybucję, publikację, sprzedaż i licencjonowanie przez ciebie wtyczek do Minecrafta, modułów WebAssembly i powiązanych zasobów cyfrowych („Wtyczki”) za pośrednictwem platformy Pumpkin Marketplace.\n\nKończąc rejestrację dewelopera lub zgłaszając Wtyczkę do Pumpkin Marketplace, wyraźnie akceptujesz jako wiążące postanowienia Umowy, nasz ogólny regulamin, politykę prywatności i wytyczne weryfikacji w Sklepie. Jeśli nie zgadzasz się ze wszystkimi warunkami Umowy, nie wolno ci rejestrować się jako deweloper ani zgłaszać Wtyczek."
+      },
+      "license-grant": {
+        "title": "2. Udzielenie ogólnoświatowej licencji na dystrybucję i przetwarzanie",
+        "content": "2.1 Licencja dystrybucyjna:\nZachowujesz prawa własności intelektualnej do oryginalnego kodu źródłowego Wtyczki. Udzielasz jednak Pumpkin Marketplace ogólnoświatowej, niewyłącznej, nieodpłatnej i zbywalnej licencji z prawem udzielania sublicencji na:\n• Hostowanie, powielanie, przechowywanie, buforowanie, formatowanie, podpisywanie, kompilowanie i rozpowszechnianie wśród użytkowników końcowych pliku binarnego Wtyczki (.wasm) i metadanych.\n• Analizę, kontrolę, uruchamianie w izolacji, testowanie wydajności, dekompilację i skanowanie plików Wtyczki pod kątem szkodliwego działania, stabilności i zgodności z zasadami.\n• Używanie nazwy i ikony Wtyczki, zrzutów ekranu, zwiastunów wideo i wyświetlanej nazwy dewelopera w marketingu, kampaniach promocyjnych, filmach prezentacyjnych i katalogu Sklepu.\n\n2.2 Sublicencja użytkownika końcowego:\nUpoważniasz Pumpkin Marketplace do wydawania użytkownikom końcowym, którzy nabędą Wtyczkę (bezpłatnie, z reklamami lub odpłatnie), licencji umożliwiających jej instalowanie i uruchamianie na ich serwerach Minecraft zgodnie ze wskazanymi przez ciebie warunkami licencji."
+      },
+      "platform-control": {
+        "title": "3. Pełna kontrola nad platformą, moderacja i uznaniowe usuwanie",
+        "content": "3.1 Wyłączna decyzyjność w sprawach dystrybucji:\nPumpkin Marketplace prowadzi starannie zarządzany, bezpieczny ekosystem. Operator zachowuje pełne i wyłączne prawo decydowania w dowolnym momencie o zatwierdzeniu, odrzuceniu, wyróżnieniu, odizolowaniu, wycofaniu z oferty, wyłączeniu lub usunięciu z platformy dowolnej Wtyczki, aktualizacji lub konta dewelopera.\n\n3.2 Prawo usunięcia bez odpowiedzialności:\nOperator może natychmiast usunąć, wyłączyć lub poddać kwarantannie dowolną Wtyczkę bez uprzedzenia i bez odpowiedzialności wobec ciebie, w szczególności w następujących sytuacjach:\n• Luki w zabezpieczeniach: odkrycie exploitów, tylnych furtek, mechanizmów powodujących awarie, wycieków pamięci lub nieuprawnionego zdalnego wykonywania kodu.\n• Szkodliwe funkcje: ukryte polecenia „OP”, oprogramowanie wymuszające okup, programy kradnące tokeny, botnety lub nieujawnione oprogramowanie szpiegujące.\n• Spory o prawa autorskie i własność intelektualną: otrzymanie wiarygodnego zawiadomienia DMCA, roszczenia z tytułu naruszenia praw autorskich lub naruszenie prawa do znaku towarowego.\n• Naruszenia EULA Minecrafta lub Mojang: naruszenie wytycznych Mojang Studios dotyczących użytkowania komercyjnego lub EULA.\n• Nieuczciwe praktyki: mylące opisy ofert, fałszywe reklamy, fikcyjne oceny lub manipulacja recenzjami.\n• Porzucenie projektu przez dewelopera: długotrwały brak odpowiedzi na zgłoszenia krytycznych błędów lub poważnych problemów ze zgodnością.\n\n3.3 Zdalne wyłączenie awaryjne i unieważnienie pliku binarnego:\nW razie potwierdzonego krytycznego zagrożenia bezpieczeństwa lub luki zero-day zagrażającej szerszemu ekosystemowi serwerów Minecraft, Pumpkin Marketplace zastrzega sobie prawo do wyłączenia kryptograficznej weryfikacji licencji, unieważnienia linków do pobierania lub nakazania środowiskom wykonawczym klientów natychmiastowego zablokowania danego pliku binarnego."
+      },
+      "developer-warranties": {
+        "title": "4. Zapewnienia dewelopera, bezpieczeństwo i zakazane działania",
+        "content": "Publikując Wtyczkę, oświadczasz i zapewniasz, że:\n• Oryginalność i własność: jesteś pierwotnym autorem Wtyczki lub masz wszystkie licencje komercyjne, prawa własności intelektualnej i pozwolenia niezbędne do dystrybucji całego dołączonego kodu, bibliotek i zasobów.\n• Brak szkodliwych elementów: Wtyczka nie zawiera złośliwego oprogramowania, trojanów, koparek kryptowalut, programów szpiegujących, rejestratorów klawiszy ani ukrytych tylnych furtek administracyjnych.\n• Przejrzysta telemetria: wszelka telemetria, zdalna weryfikacja licencji i analityka Wtyczki muszą być wyraźnie ujawnione w opisie oferty i mieć opcję wyłączenia w konfiguracji.\n• Zakaz obchodzenia zabezpieczeń: nie podejmiesz prób obejścia procedur weryfikacji platformy ani ograniczeń izolowanego środowiska i nie będziesz rozpowszechniać zaciemnionego kodu mającego ukryć niezgodne z zasadami funkcje.\n• Prawdziwe informacje: cała dokumentacja, wykazy zmian, wymagania systemowe i materiały marketingowe są dokładne i nie wprowadzają w błąd."
+      },
+      "mojang-compliance": {
+        "title": "5. Przestrzeganie zasad Mojang Studios i EULA Minecrafta",
+        "content": "5.1 Ścisłe przestrzeganie EULA:\nPrzyjmujesz do wiadomości, że wszystkie dzieła związane z Minecraftem muszą ściśle przestrzegać umowy licencyjnej użytkownika końcowego (EULA), wytycznych dotyczących marki i zasobów oraz wytycznych dotyczących użytkowania komercyjnego Mojang Studios.\n\n5.2 Zasady zarabiania w grze:\nWtyczki rozpowszechniane przez Pumpkin Marketplace nie mogą umożliwiać mechanizmów „płać, aby wygrać” ani funkcji rozgrywki naruszających zasady komercyjne Mojang dotyczące zarabiania na serwerach. Wyłącznie ty odpowiadasz za zapewnienie zgodności funkcji Wtyczki ze zmieniającymi się zasadami Mojang.\n\n5.3 Brak oficjalnego poparcia:\nNie wolno ci twierdzić, sugerować ani reklamować, że twoja Wtyczka lub studio są oficjalnie powiązane z Mojang Studios, Microsoft lub PumpkinMC, popierane lub sponsorowane przez te podmioty."
+      },
+      "commercial-terms": {
+        "title": "6. Warunki handlowe, podział przychodów (70/30) i wypłaty",
+        "content": "6.1 Podział przychodów:\nDla wszystkich sprzedaży i zamówień przedpremierowych płatnych Wtyczek obsługiwanych w Sklepie standardowy podział przychodów wynosi:\n• 70% przychodu netto dla Dewelopera.\n• 30% opłaty platformowej dla Pumpkin Marketplace za hosting, infrastrukturę licencji kryptograficznych, transfer danych, dystrybucję katalogu i utrzymanie.\n\n6.2 Wypłaty przez Stripe Connect:\nSprzedawcy muszą utrzymywać aktywne, w pełni zweryfikowane połączone konto Stripe w uprawnionej jurysdykcji. Stripe automatycznie przekazuje wypłaty według harmonogramu obowiązującego w twoim regionie.\n\n6.3 Obsługa płatności i waluta:\nTransakcje realizowane są w EUR. Standardowe opłaty bramki płatniczej (np. opłaty Stripe) oraz obowiązkowe podatki (np. VAT, jeśli dotyczy) odlicza się od wpływów brutto przed podziałem kwoty netto.\n\n6.4 Rozliczenie zwrotów i obciążeń zwrotnych (odzyskiwanie środków):\nJeśli zwrot nastąpi zgodnie z naszą polityką zrzeczenia się prawa do odstąpienia przy treściach cyfrowych i zwrotów lub jeśli kupujący zainicjuje obciążenie zwrotne z tytułu oszukańczej płatności, zwrócona kwota wraz z opłatami związanymi ze sporem płatniczym zostanie odliczona z salda twojego konta dewelopera lub potrącona z przyszłych zarobków."
+      },
+      "support-sla": {
+        "title": "7. Zobowiązania w zakresie obsługi klientów i utrzymania",
+        "content": "7.1 Obowiązek wsparcia:\nJako deweloper sprzedający lub rozpowszechniający oprogramowanie w Pumpkin Marketplace wyłącznie ty odpowiadasz za zapewnienie użytkownikom końcowym pomocy technicznej dotyczącej Wtyczek. Musisz utrzymywać aktualny i monitorowany adres e-mail pomocy technicznej lub serwer pomocy na Discordzie i podawać go w profilu oraz ofertach wtyczek.\n\n7.2 Umowny czas odpowiedzi:\nZobowiązujesz się w dobrej wierze podejmować rozsądne starania, aby odpowiadać na pytania klientów i zgłoszenia usterek w ciągu 5 dni roboczych. Powtarzający się brak odpowiedzi na pytania kupujących o potwierdzone usterki techniczne może skutkować zawieszeniem oferty lub obowiązkowym zwrotem środków."
+      },
+      "anti-circumvention": {
+        "title": "8. Zakaz przekierowywania i obchodzenia zasad",
+        "content": "Deweloperom nie wolno wykorzystywać ofert Pumpkin Marketplace, opisów, komunikatów z plików binarnych ani funkcji społecznościowych do kierowania użytkowników poza platformę w celu uniknięcia opłat lub kupowania dóbr cyfrowych poza naszym bezpiecznym systemem płatności. Każda próba obejścia systemów płatniczych Sklepu skutkuje natychmiastowym odebraniem uprawnień dewelopera i trwałą utratą oczekujących wypłat."
+      },
+      "indemnification": {
+        "title": "9. Obowiązek zabezpieczenia przed roszczeniami przez dewelopera i ochrona operatora",
+        "content": "W najszerszym zakresie dozwolonym prawem zobowiązujesz się do OBRONY Aleksandra Medvedeva (Operatora), Pumpkin Marketplace, podmiotów powiązanych, współtwórców i przedstawicieli oraz ZWOLNIENIA ICH Z ODPOWIEDZIALNOŚCI i POKRYCIA SZKÓD związanych ze wszelkimi roszczeniami, żądaniami, zobowiązaniami, szkodami, stratami, kosztami, wydatkami i kosztami prawnymi wynikającymi z poniższych okoliczności lub z nimi związanymi:\n• Naruszenie przez ciebie Umowy, zapewnień lub oświadczeń.\n• Roszczenie, że Wtyczka narusza lub bezprawnie przywłaszcza patent, prawa autorskie, znak towarowy, tajemnicę przedsiębiorstwa lub prawo do prywatności osoby trzeciej.\n• Wszelkie krzywdy, awarie serwerów, utrata danych, straty finansowe lub szkody wyrządzone przez Wtyczkę użytkownikom końcowym lub osobom trzecim.\n• Naruszenie przez Wtyczkę EULA Minecrafta lub Mojang albo właściwych regionalnych przepisów prawa."
+      },
+      "termination": {
+        "title": "10. Okres obowiązywania, zawieszenie i prawa po rozwiązaniu umowy",
+        "content": "10.1 Dobrowolne rozwiązanie:\nMożesz zamknąć konto dewelopera w dowolnym momencie, wycofując Wtyczki z oferty i kontaktując się z support@pumpkinmc.org.\n\n10.2 Zachowanie licencji kupujących:\nPo wycofaniu oferty lub zamknięciu konta dewelopera dotychczasowi kupujący, którzy wcześniej kupili lub nabyli Wtyczkę, zachowują bezterminową licencję na dostęp do nabytych wersji, ich pobieranie i używanie.\n\n10.3 Dalsze obowiązywanie postanowień prawnych:\nPunkty 2.1 (w odniesieniu do istniejących instalacji), 3, 4, 5, 6.4, 9, 10 i 11 pozostają w mocy po każdym rozwiązaniu Umowy."
+      },
+      "governing-law": {
+        "title": "11. Prawo właściwe i kontakt z operatorem",
+        "content": "11.1 Prawo właściwe:\nNiniejsza Umowa oraz wszelkie spory z niej wynikające lub z nią związane podlegają prawu materialnemu Republiki Federalnej Niemiec i są zgodnie z nim interpretowane, z wyłączeniem norm kolizyjnych.\n\n11.2 Dane operatora do kontaktu w sprawach prawnych:\nAleksandr Medvedev\nKastanienweg 20\n40723 Hilden, Niemcy\nKontakt: lilalexmed@proton.me / support@pumpkinmc.org"
+      }
+    },
+    "seo": "Umowa dystrybucyjna dla deweloperów",
+    "description": "Warunki prawne i umowa dystrybucyjna dla deweloperów publikujących wtyczki w Pumpkin Marketplace.",
+    "heading": "Umowa dystrybucyjna ",
+    "mark": "dla deweloperów",
+    "lede": "Warunki, prawa do dystrybucji i zasady zarządzania platformą dla twórców Pumpkin Marketplace.",
+    "updated": "Obowiązuje od czerwca 2026 r. • Wersja 2026.1",
+    "summary": "Podsumowanie dla twórców",
+    "ownershipLabel": "Kod należy do ciebie:",
+    "ownership": "Zachowujesz prawa do oryginalnego kodu źródłowego wtyczki i zasobów.",
+    "distributionLabel": "Licencja dystrybucyjna:",
+    "distribution": "Udzielasz Pumpkin Marketplace ogólnoświatowej licencji na hostowanie, buforowanie, skanowanie pod kątem bezpieczeństwa, podpisywanie i dystrybucję plików binarnych wśród kupujących.",
+    "controlLabel": "Pełna kontrola nad platformą:",
+    "control": "Pumpkin Marketplace utrzymuje surowe standardy jakości i bezpieczeństwa oraz zastrzega sobie prawo do wycofania lub objęcia kwarantanną niezgodnych z zasadami, niebezpiecznych lub porzuconych wtyczek.",
+    "revenueLabel": "Przychody i wypłaty:",
+    "revenue": "Dla płatnych wtyczek obowiązuje standardowy podział 70/30 między dewelopera a platformę z automatycznymi wypłatami.",
+    "securityLabel": "Bezpieczeństwo i EULA:",
+    "security": "Kod nie może zawierać tylnych furtek, oprogramowania szpiegującego ani szkodliwych elementów i musi być zgodny z EULA Minecrafta firmy Mojang.",
+    "general": "Ogólny regulamin świadczenia usług",
+    "guidelines": "Wytyczne weryfikacji w Sklepie"
+  }
+}

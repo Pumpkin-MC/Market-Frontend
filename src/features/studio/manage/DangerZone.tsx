@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2, AlertTriangle, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import api from '../../../lib/api';
+import { studioError, useStudioMessage } from '../useStudioMessage';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
 import { useNavigate } from 'react-router-dom';
@@ -15,12 +16,12 @@ const DangerZone = ({ plugin }: Props) => {
     const [deleteConfirm, setDeleteConfirm] = useState('');
     const [twoFactorCode, setTwoFactorCode] = useState('');
     const [deleting, setDeleting] = useState(false);
-    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [deleteError, setDeleteError] = useStudioMessage(t);
 
     const handleDelete = async () => {
         if (deleteConfirm !== plugin.name) return;
         if (!twoFactorCode.trim()) {
-            setDeleteError(t('studioUi.enter_2fa'));
+            setDeleteError('studioUi.enter_2fa');
             return;
         }
         setDeleting(true);
@@ -30,9 +31,8 @@ const DangerZone = ({ plugin }: Props) => {
                 data: { code: twoFactorCode.trim() }
             });
             navigate('/dashboard/plugins');
-        } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.delete_plugin_failed');
-            setDeleteError(msg);
+        } catch (err) {
+            setDeleteError(studioError(err, 'studioUi.delete_plugin_failed'));
             setDeleting(false);
         }
     };
