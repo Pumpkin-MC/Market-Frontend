@@ -68,6 +68,7 @@
 
 .lg-toc a {
   display: block;
+  overflow-wrap: anywhere;
   padding: 7px 10px;
   color: var(--muted);
   font-size: var(--t-14);
@@ -95,7 +96,7 @@
   color: var(--fg-2);
   font-size: var(--t-16);
   line-height: 1.75;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .lg-section {
@@ -185,6 +186,7 @@
 
 .lg-foot {
   display: grid;
+  overflow-wrap: anywhere;
   justify-items: start;
   gap: var(--s-4);
   margin-top: var(--s-8);
@@ -223,12 +225,6 @@
 @media (max-width: 600px) {
   .lg {
     padding-block: var(--s-7) var(--s-8);
-  }
-
-  .lg-head .mark {
-    display: inline;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
   }
 
   .lg-section > h2 {

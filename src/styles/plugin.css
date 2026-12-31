@@ -185,7 +185,6 @@
 
 .pd-meta .specs dd {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .pd-spec-version {
@@ -335,10 +334,6 @@
   width: 16px;
   height: 16px;
   fill: currentColor;
-}
-
-.pd-news .panel-head {
-  flex-wrap: wrap;
 }
 
 .pd-news .panel-head > svg {
@@ -690,7 +685,7 @@
   color: var(--fg-2);
   font-size: var(--t-16);
   line-height: 1.7;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .pd-prose :where(blockquote, pre, table, figure) {
@@ -771,8 +766,12 @@
   color: var(--fg);
   font-family: var(--mono);
   font-size: 0.875em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+}
+
+.pd-prose :not(pre) > code {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
 }
 
 .pd-prose pre {
@@ -1195,6 +1194,7 @@
 
 .pd-hash-box {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
@@ -1203,10 +1203,10 @@
   background: var(--sunk);
   font-family: var(--mono);
   font-size: var(--t-12);
-  overflow: hidden;
 }
 
 .pd-hash-box code {
+  flex: 1 1 16ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

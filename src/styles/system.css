@@ -128,6 +128,7 @@ body.market {
 .h3 {
   font-weight: 800;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -159,6 +160,8 @@ body.market {
 
 .mark {
   display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding-inline: 0.2em;
   border: 2px solid var(--pumpkin);
   background: var(--pumpkin);
@@ -299,6 +302,7 @@ body.market {
 }
 
 .sect-title {
+  overflow-wrap: anywhere;
   font-size: var(--t-48);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -326,7 +330,8 @@ body.market {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: var(--h);
+  min-height: var(--h);
+  max-width: 100%;
   padding-inline: var(--pad);
   border: var(--border) solid var(--edge);
   border-radius: 0;
@@ -337,7 +342,8 @@ body.market {
   font-size: var(--t-15);
   font-weight: 700;
   line-height: 1;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   text-decoration: none;
   cursor: pointer;
   user-select: none;
@@ -444,6 +450,7 @@ body.market {
 }
 
 .button-icon {
+  flex: none;
   width: var(--h);
   padding: 0;
 }
@@ -512,6 +519,8 @@ body.market {
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 8px;
   align-content: start;
 }
@@ -630,6 +639,8 @@ textarea.input {
 .dropdown {
   position: relative;
   display: block;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dropdown-trigger {
@@ -662,10 +673,9 @@ textarea.input {
   translate: -2px -2px;
 }
 
-.dropdown-trigger span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.dropdown-trigger span,
+.dropdown-list [role="option"] {
+  overflow-wrap: anywhere;
 }
 
 .dropdown-trigger svg {
@@ -726,6 +736,7 @@ textarea.input {
 
 .dropdown-list [role="option"][aria-selected="true"]::after {
   content: "";
+  flex: none;
   width: 10px;
   height: 10px;
   margin-left: auto;
@@ -973,7 +984,8 @@ textarea.input {
   display: inline-block;
   justify-self: start;
   align-self: flex-start;
-  width: max-content;
+  width: fit-content;
+  max-width: 100%;
   padding: 6px 12px;
   border: var(--border) solid var(--tone);
   background: var(--tone);
@@ -983,7 +995,7 @@ textarea.input {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1.1;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   rotate: -2deg;
 }
 
@@ -1458,7 +1470,8 @@ textarea.input {
 
 .specs {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  overflow-wrap: anywhere;
 }
 
 .specs dt,
@@ -1479,7 +1492,6 @@ textarea.input {
 }
 
 .specs dd {
-  white-space: nowrap;
   font-size: var(--t-15);
   font-weight: 600;
   text-align: right;
@@ -1552,6 +1564,7 @@ textarea.input {
 
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-3);
   padding: 16px 20px;
@@ -1564,6 +1577,7 @@ textarea.input {
 
 .panel-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--s-3);
   padding: 16px 20px;
@@ -1759,6 +1773,7 @@ textarea.input {
 
 .pager {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
@@ -1789,8 +1804,9 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
-  padding-inline: 12px;
+  min-height: 40px;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: var(--t-15);
   font-weight: 700;
@@ -1799,6 +1815,7 @@ textarea.input {
 }
 
 .sidenav a svg {
+  flex: none;
   width: 17px;
   height: 17px;
   stroke-width: 2.25;
@@ -1824,7 +1841,8 @@ textarea.input {
   --tone: var(--fg);
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+  overflow-wrap: anywhere;
   gap: 18px;
   align-items: center;
   padding: 20px 22px;
@@ -1900,11 +1918,7 @@ textarea.input {
 
 .blank .button {
   margin-top: var(--s-2);
-  max-width: 100%;
-  min-height: var(--h);
-  height: auto;
   padding-block: var(--s-2);
-  white-space: normal;
 }
 
 .overlay {
@@ -1950,12 +1964,14 @@ textarea.input {
 
 .sheet-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
   padding: 18px 24px 24px;
 }
 
 .sheet-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--s-3);
   padding: 18px 24px;
@@ -1984,6 +2000,10 @@ textarea.input {
   height: 70px;
 }
 
+.masthead-bar:has(.navlinks > a:nth-child(4)) {
+  gap: var(--s-4);
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -2003,7 +2023,7 @@ textarea.input {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .brand-name span {
@@ -2019,6 +2039,7 @@ textarea.input {
   position: relative;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   height: 42px;
   padding-inline: 14px;
   color: var(--muted);
@@ -2056,7 +2077,7 @@ textarea.input {
 
 .masthead-search {
   flex: 1;
-  min-width: 0;
+  min-width: min(13rem, 100%);
   max-width: 440px;
 }
 
@@ -2066,6 +2087,7 @@ textarea.input {
 
 .user-chip {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: 10px;
   height: 40px;
@@ -2103,6 +2125,9 @@ textarea.input {
 }
 
 .mobile-menu {
+  display: none;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
   border-top: 1px solid var(--line);
   padding-block: var(--s-3) var(--s-5);
 }
@@ -2115,7 +2140,8 @@ textarea.input {
 .mobile-menu .page > a {
   display: flex;
   align-items: center;
-  height: 46px;
+  min-height: 46px;
+  overflow-wrap: anywhere;
   padding-inline: 12px;
   color: var(--fg);
   font-size: var(--t-18);
@@ -2161,9 +2187,14 @@ textarea.input {
 
 .masthead-actions {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: var(--s-3);
   margin-left: auto;
+}
+
+.masthead-actions .button {
+  flex: none;
 }
 
 .rail {
@@ -2207,7 +2238,7 @@ textarea.input {
 
 .colophon-grid {
   display: grid;
-  grid-template-columns: 1.4fr repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
   gap: var(--s-6);
 }
 
@@ -2216,6 +2247,10 @@ textarea.input {
   gap: 14px;
   align-content: start;
   overflow-wrap: anywhere;
+}
+
+.colophon-grid .brand {
+  max-width: 100%;
 }
 
 .colophon-grid ul {
@@ -2254,7 +2289,11 @@ textarea.input {
   color: var(--muted);
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
+  .mobile-menu {
+    display: block;
+  }
+
   .masthead-bar > .navlinks,
   .masthead-bar > .masthead-actions {
     display: none;
@@ -2322,7 +2361,7 @@ textarea.input {
   }
 
   .colophon-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .colophon-grid > :first-child {
@@ -2330,7 +2369,7 @@ textarea.input {
   }
 
   .notice {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-3);
   }
 }
@@ -2343,6 +2382,10 @@ textarea.input {
   .band {
     padding-block: var(--s-7);
   }
+
+  .specs dt {
+    padding-right: var(--s-3);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2350,7 +2393,7 @@ textarea.input {
   .market *::before,
   .market *::after {
     animation-duration: 1ms !important;
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important;
   }
 }
 

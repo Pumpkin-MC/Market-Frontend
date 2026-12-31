@@ -4,6 +4,7 @@
   gap: var(--s-6);
   align-content: start;
   padding-block: var(--s-6) var(--s-8);
+  overflow-wrap: anywhere;
 }
 
 .st-head {
@@ -306,6 +307,7 @@
 }
 
 .st-an-spark {
+  min-width: 0;
   height: 40px;
   margin-top: var(--s-2);
 }
@@ -314,8 +316,10 @@
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
 
-.st-an-head {
-  flex-wrap: wrap;
+.st-an-head .tag {
+  height: auto;
+  min-height: 24px;
+  white-space: normal;
 }
 
 .st-an-gap {
@@ -328,7 +332,7 @@
 
 .st-an-trio {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: var(--s-4);
 }
 
@@ -453,9 +457,9 @@
   pointer-events: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .st-an-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -578,10 +582,6 @@
   font-size: var(--t-14);
 }
 
-.st-onb-card .dropdown-trigger span {
-  white-space: normal;
-}
-
 .st-onb-go {
   justify-self: start;
   margin-top: var(--s-3);
@@ -627,7 +627,7 @@
 .st-listing-lang {
   display: inline-flex;
   align-items: stretch;
-  height: 34px;
+  min-height: 34px;
   border: 2px solid var(--line-2);
   color: var(--fg);
 }
@@ -644,7 +644,9 @@
 
 .st-listing-lang button {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding-inline: 10px;
   border: 0;
@@ -657,6 +659,7 @@
 }
 
 .st-listing-lang .st-listing-lang-x {
+  flex: none;
   padding-inline: 8px;
   border-left: 2px solid currentColor;
 }
@@ -864,8 +867,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
-  padding-inline: 12px;
+  min-height: 40px;
+  padding: 6px 12px;
   border: 0;
   background: none;
   color: var(--muted);
@@ -878,6 +881,7 @@
 }
 
 .st-mp-nav button svg {
+  flex: none;
   width: 17px;
   height: 17px;
   stroke-width: 2.25;
@@ -1376,20 +1380,25 @@
 }
 
 .st-pr-option {
-  position: relative;
   display: grid;
+  gap: var(--s-3);
+}
+
+.st-pr-option:has(.st-pr-unlock) {
+  padding: 18px;
+  border: var(--border) dashed var(--line-2);
+  background: var(--sunk);
 }
 
 .st-pr-option .st-option[aria-disabled="true"] {
-  border-style: dashed;
+  padding: 0;
+  border: 0;
   color: var(--muted);
   cursor: not-allowed;
 }
 
 .st-pr-unlock {
-  position: absolute;
-  top: 14px;
-  right: 14px;
+  justify-self: start;
 }
 
 .st-pr-total {
@@ -1783,10 +1792,6 @@
   translate: -3px -3px;
 }
 
-.st-add-card .specs dd {
-  overflow-wrap: anywhere;
-}
-
 .st-add-nothumb {
   display: grid;
   place-items: center;
@@ -1841,7 +1846,7 @@
 
 .st-ready-info {
   display: grid;
-  flex: 1;
+  flex: 1 1 8rem;
   gap: 2px;
   min-width: 0;
   font-size: var(--t-15);

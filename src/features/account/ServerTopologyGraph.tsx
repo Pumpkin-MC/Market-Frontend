@@ -1087,7 +1087,7 @@ export const ServerTopologyGraph: React.FC<ServerTopologyGraphProps> = ({
                       <button
                         type="button"
                         className="button button-ghost button-sm"
-                        style={{ height: '1.5rem', padding: '0 0.45rem', fontSize: '0.72rem' }}
+                        style={{ minHeight: '1.5rem', padding: '0 0.45rem', fontSize: '0.72rem' }}
                         title={t('serversUi.attachToVine')}
                         onClick={() =>
                           handleOpenBuilderForBackend(
