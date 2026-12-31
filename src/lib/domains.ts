@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import api from './api';
 
 export type AppSurface = 'accounts' | 'market' | 'servers';
@@ -5,6 +6,7 @@ export type AppSurface = 'accounts' | 'market' | 'servers';
 const SSO_REDIRECT_STORAGE_KEY = 'pmk_sso_redirect_to';
 const SSO_REDIRECT_PERSIST_KEY = 'pmk_sso_redirect_to_persisted';
 const SSO_REDIRECT_TTL_MS = 30 * 60 * 1000; // 30 minutes (covers 15-min email verification window across tabs)
+const SSO_RATE_LIMIT_WINDOW_SECONDS = 5;
 
 const trimTrailingSlash = (url: string): string => url.replace(/\/+$/, '');
 
@@ -172,6 +174,26 @@ export function getServiceLabelFromRedirect(redirectTo: string | null | undefine
   return null;
 }
 
+async function requestSso<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    return await send();
+  } catch (error) {
+    if (!isAxiosError(error) || error.response?.status !== 429) throw error;
+
+    // The limiter runs before ticket consumption and rounds Retry-After down to whole seconds.
+    const retryAfter = error.response.headers['retry-after'];
+    const seconds = Number(retryAfter);
+    if (!/^\d+$/.test(retryAfter) || seconds >= SSO_RATE_LIMIT_WINDOW_SECONDS) throw error;
+
+    await new Promise(resolve => setTimeout(resolve, (seconds + 1) * 1000));
+    return send();
+  }
+}
+
+export function exchangeSsoTicket(code: string, signal: AbortSignal) {
+  return requestSso(() => api.post<{ token?: string }>('/auth/sso/exchange', { code }, { signal }));
+}
+
 /**
  * Completes sign-in on `accounts.pumpkinmc.org` by minting a single-use SSO handoff ticket
  * if a sibling service requested authentication, or navigating locally otherwise.
@@ -186,7 +208,7 @@ export async function completePostAuthNavigation(
 
   if (target) {
     try {
-      const res = await api.post('/auth/sso/ticket', { redirectTo: target });
+      const res = await requestSso(() => api.post('/auth/sso/ticket', { redirectTo: target }));
       if (res.data?.redirectUrl) {
         window.location.replace(res.data.redirectUrl);
         return;

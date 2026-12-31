@@ -1,50 +1,65 @@
 import SEO from '../../components/SEO';
+import { isAxiosError } from 'axios';
+import type { ParseKeys } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
-import api from '../../lib/api';
 import { useAuth } from '../../app/auth';
-import { getSsoAuthorizeUrl } from '../../lib/domains';
+import { exchangeSsoTicket, getSsoAuthorizeUrl } from '../../lib/domains';
 import '../../styles/account.css';
 
 const SsoCallbackPage = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { login } = useAuth();
-  const exchangedRef = useRef(false);
-  const [error, setError] = useState<'missing_sso_code' | 'sso_incomplete' | 'sso_link_expired' | null>(null);
+  const { login, refreshUser } = useAuth();
+  const [exchangeError, setExchangeError] = useState<ParseKeys | null>(null);
 
+  const code = searchParams.get('code');
+  const error = code ? exchangeError : 'accountUi.missing_sso_code';
   const rawNext = searchParams.get('next') || '/';
   const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
 
   useEffect(() => {
-    if (exchangedRef.current) return;
-    exchangedRef.current = true;
-
-    const code = searchParams.get('code');
-    if (!code) {
-      setError('missing_sso_code');
-      return;
-    }
+    if (!code) return;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     const exchange = async () => {
+      let token: string | undefined;
+      let failure: ParseKeys = 'accountUi.sso_incomplete';
       try {
-        const res = await api.post('/auth/sso/exchange', { code });
-        if (res.data?.token) {
-          login(res.data.token);
-          navigate(safeNext, { replace: true });
-        } else {
-          setError('sso_incomplete');
+        const res = await exchangeSsoTicket(code, signal);
+        token = res.data?.token;
+      } catch (err) {
+        if (signal.aborted) return;
+        const status = isAxiosError(err) ? err.response?.status : undefined;
+        if (status && status >= 400 && status < 500 && status !== 401) {
+          setExchangeError('common.error');
+          return;
         }
-      } catch {
-        setError('sso_link_expired');
+        failure = status === 401 ? 'accountUi.sso_link_expired' : 'common.error';
       }
+
+      if (signal.aborted) return;
+      if (token) {
+        login(token);
+      } else {
+        // A used code or a lost response can leave a valid session cookie in the browser.
+        const session = await refreshUser();
+        if (signal.aborted) return;
+        if (!session) {
+          setExchangeError(failure);
+          return;
+        }
+      }
+      navigate(safeNext, { replace: true });
     };
 
-    exchange();
-  }, [login, navigate, safeNext, searchParams]);
+    void exchange();
+    return () => controller.abort();
+  }, [code, login, navigate, refreshUser, safeNext]);
 
   if (error) {
     return (
@@ -56,9 +71,12 @@ const SsoCallbackPage = () => {
               <AlertCircle />
             </span>
             <h1 className="h1">
-              <Trans i18nKey="accountUi.login_expired" components={{ accent: <span className="mark ac-mark-danger" /> }} />
+              <Trans
+                i18nKey={error === 'accountUi.sso_link_expired' ? 'accountUi.login_expired' : 'accountUi.verify_failed'}
+                components={{ accent: <span className="mark ac-mark-danger" /> }}
+              />
             </h1>
-            <p className="small">{t(`accountUi.${error}`)}</p>
+            <p className="small">{t(error)}</p>
           </div>
           <a
             href={getSsoAuthorizeUrl(safeNext)}
