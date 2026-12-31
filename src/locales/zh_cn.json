@@ -783,7 +783,6 @@
         "api_target": "Pumpkin API 目标版本",
         "file_size": "二进制文件大小",
         "sha256": "SHA-256 摘要",
-        "permissions": "权限",
         "dependencies": "依赖项",
         "wasm_capabilities": "WASM 能力",
         "developer": "开发者",

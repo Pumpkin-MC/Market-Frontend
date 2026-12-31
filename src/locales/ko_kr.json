@@ -783,7 +783,6 @@
         "api_target": "대상 Pumpkin API",
         "file_size": "바이너리 파일 크기",
         "sha256": "SHA-256 해시",
-        "permissions": "권한 (Permissions)",
         "dependencies": "의존성 (Dependencies)",
         "wasm_capabilities": "WASM 기능",
         "developer": "개발자",

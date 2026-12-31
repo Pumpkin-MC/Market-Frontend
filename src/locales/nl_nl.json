@@ -783,7 +783,6 @@
         "api_target": "Pumpkin API-doelversie",
         "file_size": "Bestandsgrootte binary",
         "sha256": "SHA-256-hash",
-        "permissions": "Permissies",
         "dependencies": "Afhankelijkheden",
         "wasm_capabilities": "WASM-mogelijkheden",
         "developer": "Ontwikkelaar",

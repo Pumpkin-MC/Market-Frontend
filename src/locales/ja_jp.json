@@ -783,7 +783,6 @@
         "api_target": "対象Pumpkin API",
         "file_size": "バイナリファイルサイズ",
         "sha256": "SHA-256ダイジェスト",
-        "permissions": "権限 (パーミッション)",
         "dependencies": "依存関係",
         "wasm_capabilities": "WASM機能",
         "developer": "開発者",

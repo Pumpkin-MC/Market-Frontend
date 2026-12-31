@@ -783,7 +783,6 @@
         "api_target": "Objetivo de API de Pumpkin",
         "file_size": "Tamaño del archivo binario",
         "sha256": "Resumen SHA-256",
-        "permissions": "Permisos",
         "dependencies": "Dependencias",
         "wasm_capabilities": "Capacidades WASM",
         "developer": "Desarrollador",

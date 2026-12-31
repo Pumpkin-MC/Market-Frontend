@@ -783,7 +783,6 @@
         "api_target": "Pumpkin API Target",
         "file_size": "Binary File Size",
         "sha256": "SHA-256 Digest",
-        "permissions": "Permissions",
         "dependencies": "Dependencies",
         "wasm_capabilities": "WASM Capabilities",
         "developer": "Developer",
