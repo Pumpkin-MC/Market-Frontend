@@ -17,6 +17,10 @@ test('linked server telemetry translates backend labels without renaming client 
   expect(label('locales', 'Chinese Traditional')).toBe(names.of('zh-Hant'));
   expect(label('locales', 'English (UK)')).toBe(names.of('en-GB'));
   expect(label('locales', 'af_za')).toBe(names.of('af-ZA'));
+  expect(label('locales', 'zh')).toBe('中文');
+  expect(label('locales', 'qaa')).toBe(zh.studioUi.unknown);
+  expect(label('locales', 'qaa_US')).toBe(zh.studioUi.unknown);
+  expect(label('locales', 'Esperanto')).toBe('Esperanto');
   expect(label('locales', 'unrecognized locale')).toBe('unrecognized locale');
   expect(label('viewDistances', '12 chunks')).toBe('12 个区块');
   expect(label('clientBrands', '12 chunks')).toBe('12 chunks');

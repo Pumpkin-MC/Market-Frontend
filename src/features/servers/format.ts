@@ -26,7 +26,12 @@ export function playerBreakdownLabel(
   names: Intl.DisplayNames,
   t: TFunction,
 ) {
-  if (group === 'locales') return getLocaleName(names, playerLocales.get(label) ?? label);
+  if (group === 'locales') {
+    const code = playerLocales.get(label) ?? label;
+    const name = getLocaleName(names, code);
+    if (name) return name;
+    return /^[a-z]{2,3}([_-][a-z0-9]+)*$/i.test(code.trim()) ? t('studioUi.unknown') : label;
+  }
   if (group === 'editions' && label === 'Bedrock') return t('serversUi.bedrock');
   if (group === 'clientBrands' && label === 'Vanilla') return t('serversUi.tag_vanilla');
   if (group === 'viewDistances') {

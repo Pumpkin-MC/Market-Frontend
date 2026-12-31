@@ -27,9 +27,9 @@ export function normalizeLocaleKey(code: string): string {
 
 export function getLocaleName(names: Intl.DisplayNames, code: string) {
   try {
-    return names.of(normalizeLocaleKey(code)) ?? code;
+    return names.of(normalizeLocaleKey(code));
   } catch {
-    return code;
+    return undefined;
   }
 }
 

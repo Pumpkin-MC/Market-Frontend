@@ -40,11 +40,12 @@ const LOCALE_CODES = [
 
 type PickerProps = {
     usedCodes: string[];
+    names: Intl.DisplayNames;
     onAdd: (code: string) => void;
     onClose: () => void;
 };
 
-const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
+const LangPicker = ({ usedCodes, names, onAdd, onClose }: PickerProps) => {
     const { t, i18n } = useTranslation();
     const [search, setSearch] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
@@ -60,11 +61,10 @@ const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
     }, [onClose]);
 
     const locales = React.useMemo(() => {
-        const names = new Intl.DisplayNames(i18n.language, { type: 'language' });
         const collator = new Intl.Collator(i18n.language);
-        return LOCALE_CODES.map(code => ({ code, name: getLocaleName(names, code) }))
+        return LOCALE_CODES.map(code => ({ code, name: getLocaleName(names, code) ?? t('studioUi.unknown') }))
             .sort((a, b) => collator.compare(a.name, b.name));
-    }, [i18n.language]);
+    }, [i18n.language, names, t]);
     const used = new Set(usedCodes.map(normalizeLocaleKey));
     const query = search.trim().toLocaleLowerCase(i18n.language);
     const codeQuery = normalizeLocaleKey(search);
@@ -94,8 +94,7 @@ const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
                         type="button"
                         onClick={() => { onAdd(l.code); onClose(); }}
                     >
-                        <span>{l.name}</span>
-                        <span className="mono muted">{l.code}</span>
+                        {l.name}
                     </button>
                 ))}
             </div>
@@ -143,7 +142,15 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
         if (activeLocale === code) setActiveLocale(defaultLocale);
     };
 
-    const languageNames = React.useMemo(() => new Intl.DisplayNames(i18n.language, { type: 'language' }), [i18n.language]);
+    const languageNames = React.useMemo(
+        () => new Intl.DisplayNames(i18n.language, { type: 'language', fallback: 'none' }),
+        [i18n.language],
+    );
+    const tabs = usedCodes.map((code, index) => ({
+        code,
+        name: getLocaleName(languageNames, code) ?? `${t('studioUi.unknown')} ${index + 1}`,
+    }));
+    const activeLanguage = tabs.find(tab => tab.code === activeLocale)?.name ?? t('studioUi.unknown');
 
     const [iconFile, setIconFile] = useState<File | null>(null);
     const [iconPreview, setIconPreview] = useState<string | null>(plugin.preview_path || null);
@@ -459,10 +466,10 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     <div className="panel-head"><h3 className="h3">{t('studio.listing.descriptions')}</h3></div>
                     <div className="panel-body stack">
                         <div className="st-listing-langs">
-                            {usedCodes.map(code => (
+                            {tabs.map(({ code, name }) => (
                                 <span key={code} className="st-listing-lang" data-active={activeLocale === code || undefined}>
                                     <button type="button" onClick={() => setActiveLocale(code)}>
-                                        {getLocaleName(languageNames, code)}
+                                        {name}
                                         {code === defaultLocale && <span className="st-listing-default">{t('studio.listing.default_badge')}</span>}
                                     </button>
                                     {code !== defaultLocale && (
@@ -470,8 +477,8 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                             type="button"
                                             className="st-listing-lang-x"
                                             onClick={() => removeLanguage(code)}
-                                            title={t('studioUi.remove_language', { name: getLocaleName(languageNames, code) })}
-                                            aria-label={t('studioUi.remove_language', { name: getLocaleName(languageNames, code) })}
+                                            title={t('studioUi.remove_language', { name })}
+                                            aria-label={t('studioUi.remove_language', { name })}
                                         >
                                             <X />
                                         </button>
@@ -491,6 +498,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                 {pickerOpen && (
                                     <LangPicker
                                         usedCodes={usedCodes}
+                                        names={languageNames}
                                         onAdd={addLanguage}
                                         onClose={() => setPickerOpen(false)}
                                     />
@@ -507,12 +515,12 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                     onChange={e => setDescriptions(prev => ({
                                         ...prev, [activeLocale]: { ...prev[activeLocale], text: e.target.value },
                                     }))}
-                                    placeholder={t('studio.listing.desc_placeholder', { lang: getLocaleName(languageNames, activeLocale) })}
-                                    aria-label={t('studio.listing.cmd_desc_label', { lang: getLocaleName(languageNames, activeLocale) })}
+                                    placeholder={t('studio.listing.desc_placeholder', { lang: activeLanguage })}
+                                    aria-label={t('studio.listing.cmd_desc_label', { lang: activeLanguage })}
                                 />
                             </span>
                             <span className="field-hint">
-                                {t('studio.listing.editing_locale')} <span className="mono label-fg">{activeLocale}</span>
+                                {t('studio.listing.editing_locale')} <span className="label-fg">{activeLanguage}</span>
                                 {activeLocale === defaultLocale && ` · ${t('studio.listing.default_locale_hint')}`}
                             </span>
                         </div>
@@ -529,7 +537,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     </div>
                     <div className="panel-body stack">
                         <p className="small">
-                            {t('studio.listing.commands_desc', { lang: getLocaleName(languageNames, activeLocale) })}
+                            {t('studio.listing.commands_desc', { lang: activeLanguage })}
                         </p>
 
                         {commands.length === 0 ? (
@@ -591,11 +599,11 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                     </div>
 
                                     <label className="field">
-                                        <span className="field-label">{t('studio.listing.cmd_desc_label', { lang: getLocaleName(languageNames, activeLocale) })}</span>
+                                        <span className="field-label">{t('studio.listing.cmd_desc_label', { lang: activeLanguage })}</span>
                                         <span className="control">
                                             <input
                                                 className="input"
-                                                placeholder={t('studio.listing.cmd_desc_placeholder', { lang: getLocaleName(languageNames, activeLocale) })}
+                                                placeholder={t('studio.listing.cmd_desc_placeholder', { lang: activeLanguage })}
                                                 value={cmd.descriptions[commandLocale]?.text ?? ''}
                                                 onChange={e => updateCommandDescription(idx, commandLocale, e.target.value)}
                                             />
