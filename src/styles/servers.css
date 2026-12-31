@@ -1,6 +1,6 @@
 .sv-hero {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--s-5);
   align-items: end;
 }
@@ -26,6 +26,7 @@
 }
 
 .sv-stat {
+  overflow-wrap: anywhere;
   background: var(--surface);
   border: var(--border) solid var(--line);
   padding: var(--s-4);
@@ -147,7 +148,8 @@
   color: var(--fg-2);
   border: 1.5px solid var(--line-2);
   text-decoration: none;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 
@@ -245,7 +247,7 @@ a.sv-tag-badge:hover {
 
 .sv-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: 8px;
 }
 
@@ -311,6 +313,7 @@ a.sv-tag-badge:hover {
 
 .sv-picker-opt-text {
   display: flex;
+  overflow-wrap: anywhere;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -460,6 +463,10 @@ a.sv-tag-badge:hover {
   overflow-wrap: anywhere;
 }
 
+.sv-ip-btn svg {
+  flex: none;
+}
+
 .sv-ip-btn:hover {
   border-color: var(--pumpkin);
 }
@@ -498,13 +505,13 @@ a.sv-tag-badge:hover {
 
 @media (max-width: 960px) {
   .sv-detail-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .sv-plugins-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
   gap: var(--s-3);
 }
 

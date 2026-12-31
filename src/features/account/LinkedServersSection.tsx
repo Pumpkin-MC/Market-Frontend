@@ -1004,7 +1004,7 @@ export const LinkedServersSection: React.FC<{
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(19rem, 1fr))',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(min(19rem, 100%), 1fr))',
                       gap: '1rem',
                     }}
                   >
@@ -1177,14 +1177,7 @@ export const LinkedServersSection: React.FC<{
                       >
                         <div className="panel" style={{ padding: '0.9rem 1rem' }}>
                           <span className="label">{t('serversUi.activeUnique')}</span>
-                          <div
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: 'repeat(3, 1fr)',
-                              gap: '0.5rem',
-                              marginTop: '0.45rem',
-                            }}
-                          >
+                          <div className="ac-player-metrics">
                             <div>
                               <div className="h3" style={{ margin: 0 }}>
                                 {pa.dau.toLocaleString(i18n.language)}
@@ -1245,14 +1238,7 @@ export const LinkedServersSection: React.FC<{
 
                         <div className="panel" style={{ padding: '0.9rem 1rem' }}>
                           <span className="label">{t('serversUi.retention')}</span>
-                          <div
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: 'repeat(3, 1fr)',
-                              gap: '0.5rem',
-                              marginTop: '0.45rem',
-                            }}
-                          >
+                          <div className="ac-player-metrics">
                             {(
                               [
                                 { label: 'D1', cohort: pa.retention.d1 },
@@ -1289,7 +1275,7 @@ export const LinkedServersSection: React.FC<{
                       <div
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(18rem, 1fr))',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(min(18rem, 100%), 1fr))',
                           gap: '0.85rem',
                         }}
                       >
@@ -2019,7 +2005,7 @@ export const LinkedServersSection: React.FC<{
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(min(16rem, 100%), 1fr))',
                         gap: '1rem',
                       }}
                     >
@@ -2120,7 +2106,7 @@ export const LinkedServersSection: React.FC<{
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(min(16rem, 100%), 1fr))',
                         gap: '1rem',
                       }}
                     >

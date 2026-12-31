@@ -373,7 +373,7 @@ const TeamPage = () => {
                         </div>
                     </div>
 
-                    <div className="table-wrap">
+                    <div className="scroll-x">
                         <table className="ledger">
                             <thead>
                                 <tr>
@@ -442,7 +442,7 @@ const TeamPage = () => {
                     {team.invites.length > 0 && (
                         <section className="stack">
                             <h2 className="h2">{t('studio.team.pending_invites')}</h2>
-                            <div className="table-wrap">
+                            <div className="scroll-x">
                                 <table className="ledger">
                                     <tbody>
                                         {team.invites.map(invite => (
@@ -470,7 +470,7 @@ const TeamPage = () => {
                     <section className="stack">
                         <h2 className="h2">{t('studio.team.roles_title')}</h2>
                         <p className="small">{t('studio.team.roles_desc')}</p>
-                        <div className="table-wrap">
+                        <div className="scroll-x">
                             <table className="ledger">
                                 <thead>
                                     <tr>

@@ -1,6 +1,8 @@
 .ac-auth {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
+  overflow-wrap: anywhere;
   align-content: start;
   gap: var(--s-6);
   padding: var(--s-8) var(--s-4) var(--s-9);
@@ -36,11 +38,9 @@
 }
 
 .ac-card .button,
-.ac-sheet .button {
-  height: auto;
-  min-height: var(--h);
+.ac-sheet .button,
+.ac-setup .button {
   padding-block: 8px;
-  white-space: normal;
   text-align: center;
 }
 
@@ -391,6 +391,7 @@
   gap: var(--s-5);
   padding: var(--s-6);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ac-section-head {
@@ -405,6 +406,21 @@
 
 .ac-panel-head {
   align-items: flex-start;
+}
+
+.ac-main .panel-head .row {
+  min-width: 0;
+}
+
+.ac-main .tag {
+  min-height: 24px;
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.ac-main .tag svg {
+  flex: none;
 }
 
 .ac-panel-head > div {
@@ -757,10 +773,6 @@
   min-width: 0;
 }
 
-.ac-sheet .sheet-foot {
-  flex-wrap: wrap;
-}
-
 .ac-choice-box {
   padding: 14px 16px;
   border: 2px solid var(--line-2);
@@ -831,6 +843,7 @@
 
 .ac-options {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
 }
 
@@ -941,20 +954,10 @@
 
   .ac-main {
     padding: 0;
-    overflow-wrap: anywhere;
   }
 
   .ac-main .button:not(.button-icon) {
-    max-width: 100%;
-    min-height: var(--h);
-    height: auto;
     padding-block: var(--s-2);
-    white-space: normal;
-  }
-
-  .ac-main .sticker {
-    max-width: 100%;
-    white-space: normal;
   }
 
   .ac-settings {
@@ -1051,8 +1054,6 @@
 
 .ac-setup-head .sticker {
   width: auto;
-  max-width: 100%;
-  white-space: normal;
   text-align: center;
 }
 
@@ -1074,6 +1075,18 @@
   }
 }
 
+@media (max-width: 420px) {
+  .ac-option-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .ac-option-head > div {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 380px) {
   .ac-auth {
     padding-inline: var(--s-3);
@@ -1082,6 +1095,19 @@
   .ac-card {
     padding-inline: var(--s-3);
   }
+}
+
+.ac-player-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+}
+
+.ac-player-metrics > div {
+  flex: 1 1 min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* ── Vine Proxy & Network Topology Node Graph ─────────────────────────────── */
@@ -1213,6 +1239,23 @@
   box-shadow: 3px 3px 0 var(--line-2);
 }
 
+.ac-topo-node > .row:first-of-type {
+  flex-wrap: nowrap;
+}
+
+.ac-topo-node > .row.small {
+  row-gap: 0;
+}
+
+.ac-topo-node .sticker {
+  max-width: 60%;
+}
+
+.ac-topo-node :is(.dot, .sticker),
+.ac-topo-standalone-chip :is(.dot, svg, .mono) {
+  flex: none;
+}
+
 .ac-topo-node-vine {
   border-top: 4px solid var(--success);
 }
@@ -1284,12 +1327,18 @@
 
 .ac-topo-standalone-chip {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0.65rem;
   border: 2px solid var(--line);
   background: var(--surface);
   font-size: var(--t-13);
+}
+
+.ac-topo-standalone-chip > button {
+  min-width: 0;
 }
 
 .ac-topo-standalone-chip-active {
