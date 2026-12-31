@@ -920,7 +920,8 @@ const StaffPage = () => {
                   ],
                   [
                       t('staff.inspection.fields.dependencies'),
-                      scan.status === 'extracted' && Array.isArray(inspection?.dependencies)
+                      Array.isArray(inspection?.dependencies) &&
+                      (scan.status === 'extracted' || (scan.status === 'unavailable' && inspection.dependencies.length > 0))
                           ? inspection.dependencies.join(', ') || t('staff.inspection.none')
                           : t('plugin.permission_scan.unknown'),
                   ],

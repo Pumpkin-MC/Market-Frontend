@@ -17,13 +17,23 @@ test('only a successful scan with an explicit empty list reports zero host permi
   };
   const empty = { status: 'extracted', permissions: [] };
   expect(reportPermissionScan(report)).toEqual(empty);
-  expect(inspect({ is_component: true, metadata_extracted: true, permissions: [] })).toEqual(empty);
+  expect(inspect({ is_component: true, metadata_extracted: true, metadata_scan_version: 3, permissions: [] })).toEqual(empty);
   for (const runtime_permissions of [null, undefined, '']) {
     expect(reportPermissionScan({ ...report, runtime_permissions }).status).toBe('unavailable');
   }
   expect(reportPermissionScan({ ...report, metadata_extracted: false }).status).toBe('unavailable');
   expect(reportPermissionScan({ ...report, is_component: false }).status).toBe('unavailable');
   expect(inspect({ metadata_extracted: true }).status).toBe('unavailable');
+});
+
+test('staff only reports zero for scans that verified the empty list', () => {
+  const raw = { is_component: true, metadata_extracted: true };
+  for (const metadata_scan_version of [undefined, 0, 1, 2]) {
+    const scan = { ...raw, metadata_scan_version };
+    expect(inspect({ ...scan, permissions: [] })).toEqual({ status: 'unavailable', permissions: null });
+    expect(inspect({ ...scan, permissions: ['http.outbound'] }).permissions).toEqual(['http.outbound']);
+  }
+  expect(inspect({ ...raw, metadata_scan_version: 4, permissions: [] }).permissions).toEqual([]);
 });
 
 test('failed and unavailable scans ignore stale permissions and remain distinct in both views', () => {
@@ -67,7 +77,7 @@ test('switching languages preserves distinct scan labels and the actual host per
     lng: 'en-US',
     resources: { 'en-US': { translation: en }, 'zh-CN': { translation: zh } },
   });
-  const empty = inspect({ metadata_extracted: true, permissions: [] });
+  const empty = inspect({ metadata_extracted: true, metadata_scan_version: 3, permissions: [] });
   const two = inspect({ metadata_extracted: true, permissions: ['fs.read.data', 'fs.write.data'] });
   for (const [language, messages] of [['en-US', en], ['zh-CN', zh]]) {
     await i18n.changeLanguage(language);

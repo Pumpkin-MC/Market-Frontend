@@ -12,9 +12,15 @@ interface ScanMetadata {
   is_component?: boolean;
 }
 
+// Match Market-Backend's VERIFIED_PERMISSIONS_VERSION for raw staff inspections.
+const VERIFIED_PERMISSIONS_VERSION = 3;
+
 interface StaffPlugin {
   has_binary: boolean;
-  wasm_capabilities?: (ScanMetadata & { permissions?: string[] | null }) | null;
+  wasm_capabilities?: (ScanMetadata & {
+    metadata_scan_version?: number;
+    permissions?: string[] | null;
+  }) | null;
 }
 
 function resolveScan<T>(
@@ -51,7 +57,9 @@ export function reportPermissionScan(report?: WasmSecurityReport | null) {
 
 export function staffPermissionScan(plugin: StaffPlugin) {
   const inspection = plugin.wasm_capabilities;
-  return resolveScan(plugin.has_binary, inspection, inspection?.permissions);
+  const permissions = inspection?.permissions;
+  const verified = (inspection?.metadata_scan_version ?? 0) >= VERIFIED_PERMISSIONS_VERSION;
+  return resolveScan(plugin.has_binary, inspection, permissions?.length === 0 && !verified ? null : permissions);
 }
 
 export function permissionScanLabel(scan: PermissionScan<unknown>, t: TFunction) {

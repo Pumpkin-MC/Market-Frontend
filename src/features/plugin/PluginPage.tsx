@@ -844,6 +844,7 @@ const PluginPage = () => {
   const scanLabel = permissionScanLabel(scan, t);
   const scanDetail = scan.status === 'extracted' ? null : t(`plugin.permission_scan.${scan.status}_detail`);
   const deps = sec?.dependencies ?? sec?.plugin_metadata?.dependencies;
+  const showDependencyCount = deps && (scan.status === 'extracted' || (scan.status === 'unavailable' && deps.length > 0));
   const binaryFormat = sec?.is_component ? t('storeUi.wasm_component')
     : scan.status === 'not_applicable' ? t('storeUi.wasm_module') : null;
   const coreAccess = scan.status === 'not_applicable' ? [
@@ -1283,6 +1284,8 @@ const PluginPage = () => {
                 const hostInfo = runtimePerms?.some(rp => rp.id.startsWith('sys.'));
                 const cmdPerms = sec?.command_permissions ?? [];
                 const metaAuthors = sec?.authors ?? sec?.plugin_metadata?.authors ?? [];
+                const showMetadata = (scan.status === 'extracted' || scan.status === 'unavailable')
+                  && ((deps?.length ?? 0) > 0 || metaAuthors.length > 0);
                 const imports = sec?.imported_interfaces ?? [];
                 const exportsList = sec?.exported_interfaces ?? [];
                 return (
@@ -1387,20 +1390,20 @@ const PluginPage = () => {
                           {plugin.api_version
                             ? t('storeUi.targeting_api', { format: binaryFormat, version: plugin.api_version })
                             : t('storeUi.binary_format', { format: binaryFormat })}{' '}
-                          {scan.status === 'extracted' && deps && (deps.length > 0 ? t('storeUi.depends_on', { count: deps.length }) : t('storeUi.no_dependencies'))}
+                          {showDependencyCount && (deps.length > 0 ? t('storeUi.depends_on', { count: deps.length }) : t('storeUi.no_dependencies'))}
                         </p>
                       </div>}
                     </div>
 
-                    {runtimePerms && <div className="panel">
-                      <div className="panel-head">
+                    {(runtimePerms || showMetadata) && <div className="panel">
+                      {runtimePerms && <div className="panel-head">
                         <ShieldCheck className="pumpkin" />
                         <h3 className="h3">{scanLabel}</h3>
-                      </div>
+                      </div>}
                       <div className="panel-body stack">
-                        {runtimePerms.length === 0 ? (
+                        {runtimePerms?.length === 0 ? (
                           <p className="small muted">{t('plugin.permission_scan.empty')}</p>
-                        ) : (
+                        ) : runtimePerms && (
                           <>
                             <p className="small muted">
                               <Trans i18nKey="storeUi.block_permissions" components={{ setting: <code>advanced_config.plugins.blocked_permissions</code> }} />
@@ -1446,7 +1449,7 @@ const PluginPage = () => {
                           </>
                         )}
 
-                        {((deps && deps.length > 0) || metaAuthors.length > 0) && (
+                        {showMetadata && (
                           <div className="row" style={{ gap: 16, flexWrap: 'wrap', paddingTop: 4 }}>
                             {deps && deps.length > 0 && (
                               <div className="field" style={{ flex: 1, minWidth: 220 }}>
@@ -1889,7 +1892,7 @@ const PluginPage = () => {
                   {coreAccess.length > 0 && <strong>{coreAccess.join(' · ')}</strong>}
                   <span className="muted">
                     {scanDetail ?? t('storeUi.commands', { count: commandCount })}
-                    {scan.status === 'extracted' && deps && ` · ${t('storeUi.dependency_count', { count: deps.length })}`}
+                    {showDependencyCount && ` · ${t('storeUi.dependency_count', { count: deps.length })}`}
                   </span>
                 </div>
               </li>
