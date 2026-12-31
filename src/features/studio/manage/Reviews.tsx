@@ -83,8 +83,8 @@ const Reviews = ({ plugin }: Props) => {
                 )
             );
             setReplyText(t => ({ ...t, [reviewId]: '' }));
-        } catch (err: any) {
-            alert(err.response?.data?.error || err.response?.data || t('storeUi.reply_failed'));
+        } catch {
+            alert(t('storeUi.reply_failed'));
         } finally {
             setSubmitting(s => ({ ...s, [reviewId]: false }));
         }

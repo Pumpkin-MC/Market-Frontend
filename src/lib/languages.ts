@@ -25,6 +25,14 @@ export function normalizeLocaleKey(code: string): string {
   return code.trim().toLowerCase().replaceAll('_', '-');
 }
 
+export function getLocaleName(names: Intl.DisplayNames, code: string) {
+  try {
+    return names.of(normalizeLocaleKey(code));
+  } catch {
+    return undefined;
+  }
+}
+
 // The browser, Intl and HTTP headers use BCP 47 tags.
 export function languageTag(code: LanguageCode): string {
   const [language, region] = code.split('_');

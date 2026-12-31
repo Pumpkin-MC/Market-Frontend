@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type { SettingsMessage } from './SettingsPage';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -40,7 +41,7 @@ import {
 import api from '../../lib/api';
 import i18n from '../../lib/i18n';
 import { regionName } from '../../lib/regions';
-import { relativeServerTime } from '../servers/format';
+import { playerBreakdownLabel, pluginLanguageLabel, relativeServerTime } from '../servers/format';
 import {
   IS_ACCOUNTS_SURFACE,
   getMarketUrl,
@@ -230,9 +231,13 @@ const formatMemory = (mb: number | null | undefined): string => {
 };
 
 export const LinkedServersSection: React.FC<{
-  onToast?: (text: string, type: 'success' | 'error') => void;
+  onToast?: (message: SettingsMessage, type: 'success' | 'error') => void;
 }> = ({ onToast }) => {
-  const { t } = useTranslation();
+  const { t, i18n: { language } } = useTranslation();
+  const languageNames = React.useMemo(
+    () => new Intl.DisplayNames(language, { type: 'language', fallback: 'none' }),
+    [language],
+  );
   const sso = useCrossSubdomainSso();
   const [searchParams, setSearchParams] = useSearchParams();
   const [servers, setServers] = useState<LinkedServerSummary[]>([]);
@@ -289,8 +294,8 @@ export const LinkedServersSection: React.FC<{
           `/user/servers/${serverId}/listing`
         );
         syncListingForm(res.data);
-      } catch (err: any) {
-        onToast?.(err.response?.data?.error || i18n.t('serversUi.loadListingError'), 'error');
+      } catch {
+        onToast?.('serversUi.loadListingError', 'error');
       } finally {
         setLoadingListing(false);
       }
@@ -312,8 +317,8 @@ export const LinkedServersSection: React.FC<{
         const firstVine = list.find((s) => s.serverType === 'vine');
         return firstVine?.id ?? list[0]?.id ?? null;
       });
-    } catch (err: any) {
-      onToast?.(err.response?.data?.error || i18n.t('serversUi.loadServersError'), 'error');
+    } catch {
+      onToast?.('serversUi.loadServersError', 'error');
     } finally {
       setLoadingList(false);
     }
@@ -327,8 +332,8 @@ export const LinkedServersSection: React.FC<{
           `/user/servers/${serverId}/telemetry?range=${selectedRange}`
         );
         setDetail(res.data);
-      } catch (err: any) {
-        onToast?.(err.response?.data?.error || i18n.t('serversUi.loadTelemetryError'), 'error');
+      } catch {
+        onToast?.('serversUi.loadTelemetryError', 'error');
       } finally {
         setLoadingDetail(false);
       }
@@ -383,13 +388,10 @@ export const LinkedServersSection: React.FC<{
         isDefault,
       });
       await loadServers();
-      onToast?.(t('serversUi.connected'), 'success');
+      onToast?.('serversUi.connected', 'success');
       return true;
-    } catch (err: any) {
-      onToast?.(
-        err.response?.data?.error || t('serversUi.connectFailed'),
-        'error'
-      );
+    } catch {
+      onToast?.('serversUi.connectFailed', 'error');
       return false;
     }
   };
@@ -401,9 +403,9 @@ export const LinkedServersSection: React.FC<{
     try {
       await api.delete(`/user/servers/${proxyServerId}/connections/${backendServerId}`);
       await loadServers();
-      onToast?.(t('serversUi.disconnected'), 'success');
-    } catch (err: any) {
-      onToast?.(err.response?.data?.error || t('serversUi.disconnectFailed'), 'error');
+      onToast?.('serversUi.disconnected', 'success');
+    } catch {
+      onToast?.('serversUi.disconnectFailed', 'error');
     }
   };
 
@@ -429,9 +431,9 @@ export const LinkedServersSection: React.FC<{
       );
       setRenamingId(null);
       void loadServers();
-      onToast?.(t('serversUi.renamed'), 'success');
-    } catch (err: any) {
-      onToast?.(err.response?.data?.error || t('serversUi.renameFailed'), 'error');
+      onToast?.('serversUi.renamed', 'success');
+    } catch {
+      onToast?.('serversUi.renameFailed', 'error');
     }
   };
 
@@ -450,9 +452,9 @@ export const LinkedServersSection: React.FC<{
         }
         return remaining;
       });
-      onToast?.(t('serversUi.removedLink'), 'success');
-    } catch (err: any) {
-      onToast?.(err.response?.data?.error || t('serversUi.unlinkFailed'), 'error');
+      onToast?.('serversUi.removedLink', 'success');
+    } catch {
+      onToast?.('serversUi.unlinkFailed', 'error');
     }
   };
 
@@ -478,14 +480,9 @@ export const LinkedServersSection: React.FC<{
       setServers((prev) =>
         prev.map((s) => (s.id === activeServer.id ? { ...s, isPublic: res.data.isListed } : s))
       );
-      onToast?.(
-        res.data.isListed
-          ? t('serversUi.published')
-          : t('serversUi.savedListing'),
-        'success'
-      );
-    } catch (err: any) {
-      onToast?.(err.response?.data?.error || t('serversUi.saveFailed'), 'error');
+      onToast?.(res.data.isListed ? 'serversUi.published' : 'serversUi.savedListing', 'success');
+    } catch {
+      onToast?.('serversUi.saveFailed', 'error');
     } finally {
       setSavingListing(false);
     }
@@ -506,7 +503,7 @@ export const LinkedServersSection: React.FC<{
         quality: 0.9,
       });
       if (!validated.valid || !validated.file) {
-        onToast?.(validated.error || t('serversUi.invalidIcon'), 'error');
+        onToast?.(validated.error ?? 'serversUi.invalidIcon', 'error');
         return;
       }
 
@@ -518,9 +515,9 @@ export const LinkedServersSection: React.FC<{
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
       setListing((prev) => (prev ? { ...prev, iconUrl: res.data.iconUrl } : prev));
-      onToast?.(t('serversUi.updatedIcon'), 'success');
-    } catch (err: any) {
-      onToast?.(err.response?.data?.error || t('serversUi.uploadFailed'), 'error');
+      onToast?.('serversUi.updatedIcon', 'success');
+    } catch {
+      onToast?.('serversUi.uploadFailed', 'error');
     } finally {
       setUploadingIcon(false);
     }
@@ -532,9 +529,9 @@ export const LinkedServersSection: React.FC<{
     try {
       await api.delete(`/user/servers/${activeServer.id}/icon`);
       setListing((prev) => (prev ? { ...prev, iconUrl: null } : prev));
-      onToast?.(t('serversUi.removedIcon'), 'success');
-    } catch (err: any) {
-      onToast?.(err.response?.data?.error || t('serversUi.removeFailed'), 'error');
+      onToast?.('serversUi.removedIcon', 'success');
+    } catch {
+      onToast?.('serversUi.removeFailed', 'error');
     } finally {
       setUploadingIcon(false);
     }
@@ -542,6 +539,13 @@ export const LinkedServersSection: React.FC<{
 
   const activeServer =
     detail?.server || servers.find((s) => s.id === selectedId) || null;
+
+  const breakdown = detail?.playerBreakdown;
+  const playerRows = (key: Exclude<keyof PlayerBreakdown, 'uniquePlayers'>) =>
+    breakdown?.[key].slice(0, 6).map(item => ({
+      ...item,
+      display: playerBreakdownLabel(key, item.label, languageNames, t),
+    })) ?? [];
 
   const tierLabels = {
     Casual: t('serversUi.casual'),
@@ -916,8 +920,8 @@ export const LinkedServersSection: React.FC<{
                         peak: detail?.peakPlayers ?? activeServer.onlinePlayers,
                         avg: detail?.avgPlayers ?? activeServer.onlinePlayers,
                       })}
-                      {detail?.playerBreakdown && detail.playerBreakdown.uniquePlayers > 0
-                        ? t('serversUi.unique', { total: detail.playerBreakdown.uniquePlayers.toLocaleString(i18n.language) })
+                      {breakdown && breakdown.uniquePlayers > 0
+                        ? t('serversUi.unique', { total: breakdown.uniquePlayers.toLocaleString(i18n.language) })
                         : ''}
                     </span>
                   </div>
@@ -1539,16 +1543,16 @@ export const LinkedServersSection: React.FC<{
                     <h4 className="h3" style={{ margin: 0 }}>
                       {t('serversUi.breakdown', { range: rangeLabel.toUpperCase() })}
                     </h4>
-                    {detail?.playerBreakdown && detail.playerBreakdown.uniquePlayers > 0 && (
+                    {breakdown && breakdown.uniquePlayers > 0 && (
                       <span className="sticker sticker-sm">
-                        {detail.playerBreakdown.uniquePlayers === 1
+                        {breakdown.uniquePlayers === 1
                           ? t('serversUi.oneUnique')
-                          : t('serversUi.manyUnique', { total: detail.playerBreakdown.uniquePlayers.toLocaleString(i18n.language) })}
+                          : t('serversUi.manyUnique', { total: breakdown.uniquePlayers.toLocaleString(i18n.language) })}
                       </span>
                     )}
                   </div>
 
-                  {detail?.playerBreakdown && detail.playerBreakdown.uniquePlayers > 0 ? (
+                  {breakdown && breakdown.uniquePlayers > 0 ? (
                     <div
                       style={{
                         display: 'grid',
@@ -1558,10 +1562,10 @@ export const LinkedServersSection: React.FC<{
                     >
                       {(
                         [
-                          { title: t('serversUi.editions'), items: detail.playerBreakdown.editions },
-                          { title: t('serversUi.brands'), items: detail.playerBreakdown.clientBrands },
-                          { title: t('serversUi.locales'), items: detail.playerBreakdown.locales },
-                          { title: t('serversUi.distances'), items: detail.playerBreakdown.viewDistances },
+                          { title: t('serversUi.editions'), items: playerRows('editions') },
+                          { title: t('serversUi.brands'), items: playerRows('clientBrands') },
+                          { title: t('serversUi.locales'), items: playerRows('locales') },
+                          { title: t('serversUi.distances'), items: playerRows('viewDistances') },
                         ] as const
                       ).map((group) => (
                         <div key={group.title} className="panel" style={{ padding: '0.9rem 1rem' }}>
@@ -1570,7 +1574,7 @@ export const LinkedServersSection: React.FC<{
                           </span>
                           {group.items.length > 0 ? (
                             <div className="stack" style={{ '--gap': '0.5rem' } as React.CSSProperties}>
-                              {group.items.slice(0, 6).map((item) => (
+                              {group.items.map((item) => (
                                 <div key={item.label}>
                                   <div
                                     className="row small"
@@ -1583,12 +1587,12 @@ export const LinkedServersSection: React.FC<{
                                         textOverflow: 'ellipsis',
                                         whiteSpace: 'nowrap',
                                       }}
-                                      title={item.label}
+                                      title={item.display}
                                     >
-                                      {item.label}
+                                      {item.display}
                                     </span>
                                     <span className="muted mono" style={{ flexShrink: 0 }}>
-                                      {item.count.toLocaleString(i18n.language)} ({item.percentage.toFixed(1)}%)
+                                      {item.count.toLocaleString(i18n.language)} ({item.percentage.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)
                                     </span>
                                   </div>
                                   <div
@@ -1658,7 +1662,7 @@ export const LinkedServersSection: React.FC<{
                                 </td>
                                 <td>
                                   {pl.language ? (
-                                    <span className="sticker sticker-sm">{pl.language}</span>
+                                    <span className="sticker sticker-sm">{pluginLanguageLabel(pl.language, t)}</span>
                                   ) : (
                                     <span className="muted">—</span>
                                   )}
@@ -2087,7 +2091,7 @@ export const LinkedServersSection: React.FC<{
                         maxTags={MAX_SERVER_TAGS}
                         onMaxReached={() =>
                           onToast?.(
-                            t('serversUi.tagError', { limit: MAX_SERVER_TAGS }),
+                            t => t('serversUi.tagError', { limit: MAX_SERVER_TAGS }),
                             'error'
                           )
                         }

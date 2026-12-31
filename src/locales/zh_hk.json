@@ -120,7 +120,101 @@
     },
     "api_outdated_badge": "Pumpkin {{pumpkin}} 兼容性",
     "api_outdated_desc": "此插件面向 Pumpkin API v{{current}}，但 Pumpkin {{pumpkin}} 需要 API v{{required}}。在開發者發佈更新之前，可能無法在 Pumpkin {{pumpkin}} 伺服器上載入。",
-    "api_unknown_desc": "此插件未聲明支援 Pumpkin API v{{required}}，在開發者發佈新版本之前，可能無法在 Pumpkin {{pumpkin}} 伺服器上載入。"
+    "api_unknown_desc": "此插件未聲明支援 Pumpkin API v{{required}}，在開發者發佈新版本之前，可能無法在 Pumpkin {{pumpkin}} 伺服器上載入。",
+    "host_permissions": {
+      "network_dns": {
+        "label": "DNS 解析",
+        "description": "使用主機的 DNS 解析器將網域名稱轉換為 IP 位址。"
+      },
+      "network_tcp": {
+        "label": "完整 TCP 通訊端存取權",
+        "description": "連接遠端 TCP 服務，並綁定本機連接埠以監聽傳入的 TCP 連線。"
+      },
+      "network_tcp_connect": {
+        "label": "TCP 對外連線",
+        "description": "主動向遠端主機建立 TCP 連線。"
+      },
+      "network_tcp_bind": {
+        "label": "綁定 TCP 連接埠",
+        "description": "綁定主機上的連接埠，監聽傳入的 TCP 連線。"
+      },
+      "network_udp": {
+        "label": "完整 UDP 通訊端存取權",
+        "description": "傳送和接收 UDP 數據報，並綁定本機 UDP 通訊端。"
+      },
+      "network_udp_connect": {
+        "label": "已連線的 UDP 通訊端",
+        "description": "透過已連線的 UDP 通訊端與指定的遠端端點收發數據報。"
+      },
+      "network_udp_bind": {
+        "label": "綁定 UDP 連接埠",
+        "description": "綁定本機 UDP 連接埠以接收傳入的數據報。"
+      },
+      "network_udp_outgoingdatagram": {
+        "label": "傳送 UDP 數據報",
+        "description": "使用未連線的 UDP 通訊端傳送數據報。單憑此權限無法接收回覆。"
+      },
+      "network_loopback": {
+        "label": "僅限本機迴路",
+        "description": "將通訊端操作限制於本機迴路位址 localhost（127.0.0.1 / ::1）。"
+      },
+      "network_outbound": {
+        "label": "TCP 和 UDP 對外連線",
+        "description": "連接外部 TCP 和 UDP 伺服器，毋須綁定監聽連接埠。"
+      },
+      "http_outbound": {
+        "label": "HTTP 和 HTTPS 對外請求",
+        "description": "透過 WASI HTTP 向遠端伺服器傳送 HTTP 和 HTTPS 請求。"
+      },
+      "fs_read_data": {
+        "label": "讀取插件數據",
+        "description": "讀取插件獨立數據目錄 plugins/data/<name>/ 內的檔案。"
+      },
+      "fs_write_data": {
+        "label": "讀寫插件數據",
+        "description": "讀取、建立及修改插件獨立數據目錄 plugins/data/<name>/ 內的檔案。"
+      },
+      "sys_env": {
+        "label": "主機的所有環境變數",
+        "description": "讀取伺服器進程的所有環境變數。"
+      },
+      "sys_info": {
+        "label": "主機系統資訊",
+        "description": "讀取主機的 CPU、記憶體和作業系統資訊。"
+      },
+      "sys_info_cpu": {
+        "label": "主機 CPU 資訊",
+        "description": "讀取主機的處理器型號和核心數目。"
+      },
+      "sys_info_ram": {
+        "label": "主機記憶體資訊",
+        "description": "讀取主機的記憶體總容量及可用容量。"
+      },
+      "sys_info_os": {
+        "label": "主機作業系統資訊",
+        "description": "讀取主機的作業系統名稱和核心版本。"
+      },
+      "server_shutdown": {
+        "label": "關閉伺服器",
+        "description": "此插件申請了關閉 Minecraft 伺服器的權限。"
+      },
+      "env_variable": {
+        "label": "環境變數（{{name}}）",
+        "description": "讀取伺服器進程中名為 {{name}} 的環境變數。"
+      },
+      "other_network": {
+        "label": "網絡權限（{{id}}）",
+        "description": "存取主機的網絡協定堆疊。"
+      },
+      "other_filesystem": {
+        "label": "檔案系統權限（{{id}}）",
+        "description": "存取插件在檔案系統中的儲存空間。"
+      },
+      "custom": {
+        "label": "自訂權限（{{id}}）",
+        "description": "此插件在 PluginMetadata 中宣告了這項自訂執行時權限。"
+      }
+    }
   },
   "profile": {
     "title": "帳戶與設定",
@@ -249,7 +343,7 @@
       "version": "初始版本號 *",
       "keywords": "標籤與關鍵詞（逗號分隔）",
       "source_code": "開原始碼儲存庫連結（可選）",
-      "preview_image": "插件圖示 / Logo *",
+      "preview_image": "插件圖示或標誌 *",
       "screenshots": "宣傳螢幕截圖（最多 8 張）",
       "youtube_url": "YouTube 演示影片 / 宣傳片連結",
       "pricing_type": "定價模式",
@@ -287,7 +381,7 @@
   },
   "cookie": {
     "banner_title": "Cookie 設定",
-    "banner_desc": "我們使用必要的 Cookie 維持你的登入狀態。經你同意後，我們亦會使用分析 Cookie 改善網站。",
+    "banner_desc": "我們使用必要的 Cookie 維持你的登入狀態。經你同意後，我們亦會使用非必要的 Cookie 分析網站流量及改善效能。",
     "accept_all": "全部同意",
     "reject_non_essential": "只允許必要項目",
     "customize": "自訂",
@@ -360,11 +454,11 @@
     "items": {
       "1_1_1": {
         "title": "誹謗或歧視性內容",
-        "desc": "包含誹謗、歧視或惡意的內容，包括針對宗教、種族、性取向、性別、國籍/族裔或其他特定羣體的不當言論。"
+        "desc": "誹謗、歧視或惡意中傷的內容，包括涉及宗教、種族、性取向、性別、國籍、族裔背景或針對其他羣體的不當言論和評論。"
       },
       "1_1_2": {
         "title": "暴力內容",
-        "desc": "對人或動物造成身體傷害或暴力的逼真描繪，或鼓勵自殘及違法行為的內容。"
+        "desc": "逼真描繪人或動物遭受身體傷害或暴力的內容，以及鼓勵自殘或違法行為的內容。"
       },
       "1_1_3": {
         "title": "色情內容",
@@ -372,14 +466,14 @@
       },
       "1_1_4": {
         "title": "騷擾行為",
-        "desc": "旨在協助人肉搜尋（Doxxing）、跟蹤或針對伺服器玩家進行定向騷擾的功能。"
+        "desc": "旨在協助人肉搜尋、跟蹤或針對伺服器玩家進行定向騷擾的功能。"
       },
       "1_2_1": {
-        "title": "惡意軟件（Malware）",
+        "title": "惡意軟件",
         "desc": "插件不得包含任何惡意代碼，包括病毒、後門、隱藏的「OP」命令或任何在服主不知情的情況下執行操作的代碼。"
       },
       "1_2_2": {
-        "title": "網絡釣魚（Phishing）",
+        "title": "網絡釣魚",
         "desc": "插件不得試圖從伺服器主機竊取用戶憑據、權杖（如 Discord 權杖）或任何敏感設定檔案。"
       },
       "1_2_3": {
@@ -391,24 +485,24 @@
         "desc": "如果你的插件向外部伺服器發送數據（例如用於統計分析或授權驗證），必須在描述中明確披露。"
       },
       "1_3_2": {
-        "title": "退出選項（Opt-out）",
+        "title": "退出選項",
         "desc": "所有遙測或外部數據上報功能都必須提供可停用的設定選項。"
       },
       "1_3_3": {
         "title": "敏感檔案",
-        "desc": "未經充分理由和明確披露，插件不得存取或上載其指定數據資料夾以外的檔案。"
+        "desc": "除非有明確的理由並已清楚披露，否則插件不得存取或上載其指定數據資料夾以外的檔案。"
       },
       "2_1_1": {
         "title": "最低功能要求",
-        "desc": "插件必須為伺服器體驗提供有意義的擴展。簡單的單命令包裝、「空白」佔位插件或未經審核的低質量 AI 生成腳本將被拒絕。"
+        "desc": "插件必須為伺服器提供實用的擴充功能。只簡單封裝一條指令的插件、空殼插件，以及粗製濫造或未經審核的 AI 生成腳本均會被拒絕。"
       },
       "2_1_2": {
         "title": "穩定性",
-        "desc": "在正常運行期間導致伺服器崩潰或卡死的插件將被拒絕或移除。"
+        "desc": "在正常運行期間導致伺服器崩潰或無回應的插件將被移除。"
       },
       "2_2_1": {
         "title": "螢幕螢幕截圖",
-        "desc": "螢幕截圖必須真實反映插件的實際介面、自訂面板或遊戲內效果。請勿使用無關的素材圖片或誤導性的 AI 生成圖像代替真實螢幕截圖。"
+        "desc": "螢幕截圖必須如實展示插件的實際介面、自訂用戶介面、網頁控制面板或遊戲內效果。請勿使用無關的圖庫相片或由 AI 生成的誤導性圖像代替真實螢幕截圖。"
       },
       "2_2_2": {
         "title": "分類準確",
@@ -416,7 +510,7 @@
       },
       "2_2_3": {
         "title": "描述規範",
-        "desc": "請勿在描述中堆砌無關關鍵詞或「標籤垃圾」以操縱搜尋結果。"
+        "desc": "請勿在描述中加入無關關鍵字或堆砌標籤來操縱搜尋結果。"
       },
       "2_3_1": {
         "title": "CPU 佔用",
@@ -435,7 +529,7 @@
         "desc": "插件不得透過市場以外購買的外部「密鑰」或「啟用碼」來解鎖功能。"
       },
       "3_2_1": {
-        "title": "虛假宣傳（Bait and Switch）",
+        "title": "虛假宣傳",
         "desc": "插件不得在通過審核後更改其主要用途，或將核心功能隱藏在未事先説明的付費牆之後。"
       },
       "3_2_2": {
@@ -443,15 +537,15 @@
         "desc": "被發現刷好評或操縱評分的開發者將被永久封禁。"
       },
       "3_2_3": {
-        "title": "欺詐行為（Scamming）",
-        "desc": "任何被認定為欺詐或「空殼軟件（Vaporware）」的插件將導致立即永久封禁，並可能向所有受影響用戶退款。"
+        "title": "欺詐行為",
+        "desc": "任何被認定為欺詐或「空殼軟件」的插件將導致立即永久封禁，並可能向所有受影響用戶退款。"
       },
       "4_1_1": {
         "title": "原創性",
-        "desc": "功能少於現有成熟插件的簡單克隆或模板級重複作品將被拒絕。"
+        "desc": "我們歡迎在現有分類中帶來實質改進的同類插件，例如提升效能、提供更豐富的設定選項、支援資料庫或持續積極維護。功能少於現有成熟插件的簡單仿製品或僅套用範本的重複作品將被拒絕。"
       },
       "4_1_2": {
-        "title": "垃圾刷屏（Spam）",
+        "title": "垃圾刷屏",
         "desc": "請勿上載多個高度雷同的插件或批量生成的 AI 作品。請將功能整合到一個高質量、可設定的插件中。"
       },
       "4_2_1": {
@@ -464,7 +558,7 @@
       },
       "5_1": {
         "title": "知識產權",
-        "desc": "你必須是代碼的原作者或擁有合法的分發權利。使用泄露或盜用的代碼（「Leaks」）將導致立即封禁。"
+        "desc": "你必須是代碼的原作者或擁有合法的分發權利。使用外洩或盜用的代碼將導致立即封禁。"
       },
       "5_2": {
         "title": "開源授權",
@@ -472,7 +566,7 @@
       },
       "5_3": {
         "title": "移除權利",
-        "desc": "如果 PumpkinMarket 認為某個插件損害了市場聲譽或用戶安全，即使未在技術上違反特定準則，也保留自行決定將其移除的權利。"
+        "desc": "如果 PumpkinMarket 認為某個插件有損市場聲譽或危及用戶安全，即使該插件並未明確違反某項具體準則，PumpkinMarket 仍保留自行決定將其移除的權利。"
       }
     },
     "page": {
@@ -489,7 +583,7 @@
       "before_submit_4": "確認你的插件遵循所有安全最佳實踐。",
       "safety_lead": "當用戶從 PumpkinMarket 下載插件時，他們需要確信該插件是安全的。你的插件不得包含自我複製代碼、後門或任何可能損害伺服器及其數據的功能。",
       "group_1_1_lead": "插件不得包含冒犯性、缺乏敏感性、令人不安、蓄意令人反感或格調極低的內容。此類內容的示例包括：",
-      "group_1_2_lead": "PumpkinMarket 致力於在平台層面防止「惡意破壞（Griefing）」和惡意利用行為。",
+      "group_1_2_lead": "PumpkinMarket 致力於在平台層面防止「惡意破壞」和惡意利用行為。",
       "group_1_3_lead": "數據私隱是一項基本權利。插件在數據收集方面必須保持透明。",
       "performance_lead": "用戶期望插件可靠且高效。未優化的插件可能導致伺服器崩潰或產生嚴重卡頓，從而帶來糟糕的用戶體驗。",
       "group_2_1_lead": "PumpkinMarket 將拒絕尚未完成的插件。我們不接受「佔位符」插件或無法正常工作的版本。",
@@ -505,12 +599,13 @@
     "title_lead": "管理",
     "title_mark": "控制台",
     "scanning_wasm": "正在掃描 WASM…",
+    "rescan_failed": "未能重新掃描插件的 WASM 元數據",
     "rescan_wasm": "重新掃描 WASM 元數據",
     "rescan_wasm_tooltip": "透過沙盒化的 WIT get-metadata 提取器重新運行所有現有插件的 .wasm 二進制檔案",
     "refresh_console": "重新整理控制台",
     "rescan_notice": "已重新掃描 {{scanned}} 個插件檔案，更新了 {{updated}} 份偵測報告。",
     "loading": "正在載入管理控制台…",
-    "mfa_warning": "工作人員帳戶需要啟用雙重認證 (2FA) 或通行密鑰 才能存取審核與管理接口。",
+    "mfa_warning": "工作人員帳戶須啟用雙重認證（2FA）或通行密鑰，才能存取審核與管理介面。",
     "enable_mfa": "啟用 2FA / 通行密鑰",
     "time_just_now": "剛剛",
     "time_m_ago": "{{count}} 分鐘前",
@@ -628,7 +723,7 @@
       "when": "時間",
       "no_build": "無構建檔案",
       "verified": "已認證",
-      "mfa_ok": "2FA / 通行密鑰 已啟用",
+      "mfa_ok": "已啟用 2FA 或通行密鑰",
       "no_mfa": "未啟用 2FA",
       "stripe_ready": "Stripe 已就緒",
       "no_stripe": "未連接 Stripe",
@@ -715,7 +810,7 @@
       "onboarded_developers": "已註冊開發者",
       "verified_count": "({{count}} 已認證)",
       "stripe_ready_sellers": "Stripe 已就緒賣家",
-      "mfa_secured": "已啟用 2FA / 通行密鑰 保護",
+      "mfa_secured": "已啟用 2FA 或通行密鑰",
       "adoption_pct": "({{pct}}% 普及率)",
       "staff_reviewers": "工作人員與審核員",
       "admins_count": "{{count}} 管理員",
@@ -751,7 +846,7 @@
       "icon_missing": "無商店圖示",
       "screenshots_count": "{{count}} 張螢幕截圖",
       "dev_trust": "開發者信任度",
-      "mfa_active": "2FA / 通行密鑰 已啟用",
+      "mfa_active": "已啟用 2FA 或通行密鑰",
       "mfa_none": "未啟用 2FA / 通行密鑰",
       "open_reports_count": "{{count}} 條待處理舉報",
       "clean_reports": "無不良舉報記錄",
@@ -774,7 +869,7 @@
         "published_total_plugins": "已發佈 / 總插件數",
         "stripe_ready": "Stripe 就緒狀態",
         "totp_enabled": "已啟用 2FA",
-        "passkey_enabled": "已啟用 通行密鑰",
+        "passkey_enabled": "已啟用通行密鑰",
         "created": "建立時間",
         "status": "狀態",
         "id_public_id": "ID / 公開 ID",
@@ -969,9 +1064,9 @@
       "meta_display": "顯示名稱：",
       "meta_email": "電郵地址：",
       "security_verified_title": "安全已驗證：",
-      "security_verified_desc": "你的帳戶已啟用 2FA / 通行密鑰 保護。",
+      "security_verified_desc": "你的帳戶已啟用 2FA 或通行密鑰保護。",
       "security_req_title": "開發者安全要求",
-      "security_req_desc": "要發佈插件，請在完成註冊前設定 通行密鑰 或 2FA 身份驗證器。",
+      "security_req_desc": "要發佈插件，請在完成註冊前設定通行密鑰或 2FA 身份驗證器。",
       "terms_prefix": "我同意",
       "terms_dda": "《開發者分發協議》",
       "terms_tos": "《服務條款》",
@@ -1039,8 +1134,8 @@
       "check_pricing_ok": "定價設定有效",
       "check_pricing_missing": "付費插件要求價格 > 0 且已綁定收款帳戶",
       "check_security_title": "帳戶安全",
-      "check_security_ok": "已驗證 2FA 或 通行密鑰",
-      "check_security_missing": "需要在用戶設定中啟用 2FA 或 通行密鑰",
+      "check_security_ok": "已驗證 2FA 或通行密鑰",
+      "check_security_missing": "需要在用戶設定中啟用 2FA 或通行密鑰",
       "fix_listing": "去商店頁面完善",
       "fix_icon": "上載圖示",
       "fix_binary": "上載二進制檔案",
@@ -1104,11 +1199,11 @@
       "tfa_required_title": "需要雙重認證 (2FA)。",
       "tfa_required_desc": "為了保護伺服器並防止未經授權的插件上載，發佈更新前必須啟用 2FA。",
       "release_track": "發佈通道",
-      "track_stable_label": "正式版 (Stable)",
+      "track_stable_label": "正式版",
       "track_stable_desc": "面向市場中的所有用戶開放。",
-      "track_beta_label": "測試版 (Beta)",
+      "track_beta_label": "公測版",
       "track_beta_desc": "供社群測試的公開測試版本。",
-      "track_alpha_label": "內測版 (Alpha / Testing)",
+      "track_alpha_label": "內測版",
       "track_alpha_desc": "僅供測試人員使用的早期版本。",
       "stable_warning": "正式版發佈後將立即對所有用戶可見，請確保你的構建版本已經過充分測試。",
       "prerelease_notice": "預發佈 ({{track}}) 通道允許在推廣到正式版之前進行社群測試。",
@@ -1483,5 +1578,234 @@
       "transfer_accept": "接受轉讓",
       "transfer_decline_failed": "無法拒絕轉讓。"
     }
+  },
+  "storeUi": {
+    "category_admin": "管理工具",
+    "category_economy": "經濟",
+    "category_fun": "娛樂",
+    "category_world": "世界管理",
+    "category_utilities": "實用工具",
+    "category_chat": "聊天",
+    "category_other": "其他",
+    "illustration": "插件插圖",
+    "preorder": "預購",
+    "early_access": "搶先體驗",
+    "by": "作者",
+    "loading_more": "正在載入更多插件…",
+    "retry": "重試",
+    "thumbnail": "縮略圖",
+    "default_description": "了解這款高效能 Minecraft 插件。",
+    "discovering": "正在搜尋精選插件…",
+    "home": "首頁",
+    "home_description": "在 Pumpkin Market 探索各式安全、高效能的 WebAssembly 版 Minecraft 插件。",
+    "discount": "即減 {{percent}}%",
+    "trending": "熱門推薦",
+    "view_plugin": "查看插件",
+    "retry_plugins": "重新載入插件",
+    "end": "已顯示全部插件。",
+    "empty": "暫時沒有插件，請稍後再來看看！",
+    "loading_suggestions": "正在載入搜尋建議",
+    "clear_search": "清空搜尋框",
+    "remove_recent": "從最近的搜尋紀錄中移除「{{term}}」",
+    "author_plugins": "<author/> 發佈的插件",
+    "author_error": "找不到此用戶，或無法載入插件。",
+    "author_title": "{{name}} 的個人資料",
+    "author_description": "查看 {{name}} 在 Pumpkin Market 發佈的全部 Minecraft 插件。",
+    "search_error": "無法載入插件，請重試。",
+    "search_title": "{{query}} - 插件",
+    "search_description_query": "瀏覽與「{{query}}」相關的 Minecraft 插件。",
+    "search_description": "瀏覽我們的 Minecraft 插件。",
+    "filters": "篩選條件",
+    "clear_all": "全部清除",
+    "license_type": "授權類型",
+    "all_types": "所有類型",
+    "adwall": "觀看廣告後解鎖",
+    "price_range": "價格範圍（€）",
+    "min_price": "最低價",
+    "max_price": "最高價",
+    "all_plugins_heading": "<mark>全部</mark>插件",
+    "results_count": "（找到 {{total}} 個插件）",
+    "sort_by": "排序方式",
+    "name_asc": "名稱（A 到 Z）",
+    "name_desc": "名稱（Z 到 A）",
+    "searching": "正在搜尋插件…",
+    "no_search_results": "找不到符合搜尋及篩選條件的插件。",
+    "clear_filters": "清除篩選條件",
+    "player": "影片播放器",
+    "seek": "跳至指定時間",
+    "mute": "靜音",
+    "exit_fullscreen": "退出全螢幕",
+    "fullscreen": "全螢幕",
+    "reason_malware": "惡意軟件或惡意程式碼",
+    "reason_stolen": "盜用或抄襲內容",
+    "reason_misleading": "描述具有誤導性",
+    "reason_broken": "無法正常使用",
+    "reason_content": "內容不當",
+    "reason_spam": "垃圾訊息或虛假商品資料",
+    "reason_language": "用語不當",
+    "reason_ads": "垃圾訊息或廣告",
+    "reason_hate": "仇恨言論或騷擾",
+    "reason_off_topic": "與插件無關",
+    "expand": "展開",
+    "plugin_not_found": "<mark>找不到</mark>插件",
+    "plugin_error": "找不到此插件，或無法載入插件。",
+    "coupon_invalid": "優惠碼無效",
+    "coupon_error": "驗證優惠碼失敗。",
+    "coupon_applied": "已使用優惠碼。",
+    "preorder_confirm": "你已成功預購此插件！開發者開放下載時，系統會立即發送電郵通知你。",
+    "download_failed": "下載失敗，請重試。",
+    "preorder_notify": "你已預購此插件！插件發佈後，你會立即收到電郵通知。",
+    "already_owned": "你已擁有此插件，正在下載。",
+    "checkout_failed": "結帳失敗，請重試。",
+    "ad_wait": "請稍候 5 秒，支持開發者…",
+    "confirm_delete_review": "確定要刪除你的評價嗎？",
+    "delete_review_failed": "刪除評價失敗。",
+    "reply_failed": "發佈回覆失敗。",
+    "report_failed": "未能提交舉報，請重試。",
+    "report_sent": "感謝你的意見。舉報已提交審核團隊。",
+    "report_review_failed": "未能舉報此評價，請重試。",
+    "claim_failed": "未能接手插件審核工作。",
+    "unclaim_failed": "未能放棄審核工作。",
+    "approve_failed": "未能批准此插件。",
+    "reject_failed": "發送修改要求失敗。",
+    "no_binary": "尚未上載二進制檔案",
+    "preordered": "已預購（等待發佈）",
+    "preorder_now": "立即預購",
+    "purchase": "購買插件",
+    "watch_ad": "觀看廣告後下載",
+    "free_ad": "免費（含廣告）",
+    "price": "價格",
+    "download": "下載{{size}}",
+    "preorder_price": "{{price}}（預購）",
+    "downloads_one": "{{count}} 次下載",
+    "downloads": "{{count}} 次下載",
+    "seo_summary": "在 Pumpkin Market 下載 {{author}} 開發的 {{name}}。",
+    "seo_title": "{{name}}（作者 {{author}}）",
+    "minecraft_plugin": "Minecraft 插件",
+    "breadcrumb": "導覽路徑",
+    "purchased_success": "購買成功！",
+    "purchased_info": "你已購買 <plugin/>。按下載按鈕即可取得 WASM 檔案。",
+    "preorder_available": "開放預購",
+    "preorder_reserved": "你已成功預購此插件！系統已為你保留授權密鑰，開放下載時會立即發送電郵通知你。",
+    "preorder_info": "立即預購即可取得授權密鑰及搶先體驗資格。開發者開放下載時，系統會立即發送電郵通知你。",
+    "early_access_plugin": "搶先體驗版插件",
+    "early_access_info": "此插件正處於<strong>搶先體驗</strong>階段，仍在開發中，可能有錯誤或功能尚未完成。立即下載即可支持開發者，協助改善插件！",
+    "ratings_one": "{{count}} 個評分",
+    "ratings": "{{count}} 個評分",
+    "screenshot": "插件螢幕截圖",
+    "video_thumbnail": "影片縮略圖",
+    "video": "影片",
+    "whats_new": "更新內容",
+    "history": "版本紀錄",
+    "fixes": "修復錯誤並提升性能。",
+    "view_more": "查看更多",
+    "no_description": "此插件暫時沒有簡介。",
+    "reviews_one": "{{count}} 條評價",
+    "reviews": "{{count}} 條評價",
+    "report_submitted": "已提交舉報",
+    "report_review_reason": "舉報此評價的原因",
+    "describe_issue": "請描述問題…",
+    "sending": "正在發送…",
+    "review_posted": "評價已發佈",
+    "review_thanks": "你已經評價過此插件。感謝你的意見！",
+    "delete_review": "刪除評價",
+    "experience": "使用體驗",
+    "experience_placeholder": "你喜歡哪些功能？還有哪些地方可以改進？",
+    "login_to_rate": "請先<login>登入</login>再給此插件評分。",
+    "purchased": "已購買",
+    "sale_discount": "促銷即減 {{percent}}%",
+    "coupon_discount": "使用優惠碼即減 {{percent}}%",
+    "ad_supported": "含廣告",
+    "promo": "有優惠碼嗎？",
+    "promo_placeholder": "優惠碼",
+    "apply": "使用",
+    "copy_ppm": "複製 ppm 安裝指令",
+    "copy": "複製",
+    "ppm_github": "在 GitHub 查看 ppm 套件管理器",
+    "install_ppm": "使用 ppm 套件管理器安裝",
+    "updates": "更新紀錄",
+    "released": "發佈日期",
+    "source": "原始碼",
+    "view_source": "查看原始碼",
+    "report_reason": "舉報原因",
+    "report_thanks": "已提交舉報。感謝你協助維護市場安全。",
+    "track_stable": "穩定版",
+    "track_beta": "公測版",
+    "track_alpha": "內測版",
+    "released_on": "發佈於 {{date}}",
+    "no_notes": "此更新未提供版本說明。",
+    "initial_release": "首次發佈。",
+    "no_history": "暫時沒有版本紀錄。",
+    "expanded_view": "查看大圖",
+    "previous_screenshot": "上一張螢幕截圖",
+    "next_screenshot": "下一張螢幕截圖",
+    "go_screenshot": "查看第 {{index}} 張螢幕截圖",
+    "coupon_inactive": "此優惠碼已停用。",
+    "coupon_limit": "此優惠碼的使用次數已達上限。",
+    "coupon_expired": "此優惠碼已過期。",
+    "category_uncategorized": "未分類",
+    "capabilities": "安全與功能",
+    "inspector": "WASM 功能與權限檢查",
+    "inspector_description": "系統在設有執行步數上限的 WebAssembly 沙箱內，透過插件匯出的 WIT 介面 <entrypoint/> 自動擷取資料，再結合二進制檔案的校驗碼及伺服器指令權限節點，產生這份報告。",
+    "sandbox": "沙箱與記憶體",
+    "enforced": "強制啟用",
+    "sandbox_description": "插件在隔離的 Wasmtime 線性記憶體沙箱內運行。除非插件在 <permissions/> 中明確要求權限，否則預設無法存取主機資源。",
+    "signature": "Ed25519 簽署",
+    "network": "網絡存取",
+    "filesystem": "檔案系統存取",
+    "system_commands": "系統與指令",
+    "binary_abi": "二進制格式與 ABI",
+    "verified": "已驗證",
+    "pending_build": "等待構建",
+    "signature_description": "下載時，PumpkinMarket 會使用 W3C wasm_signature（Ed25519）及 pumpkin.metadata 為檔案加上數碼簽署。",
+    "signature_pending": "尚未上載 WASM 二進制檔案。上載後，系統會自動簽署檔案。",
+    "requested": "已申請",
+    "no_network": "不使用網絡",
+    "network_requested": "已在 PluginMetadata.permissions 中要求 network.* 或 http.outbound 權限。可透過 blocked_permissions 限制存取。",
+    "network_not_requested": "未申請 network.dns、network.tcp、network.udp 或 http.outbound 權限。",
+    "data_folder": "僅限數據目錄",
+    "isolated": "已隔離",
+    "filesystem_requested": "已要求 fs.read.data / fs.write.data 權限，只能存取 plugins/data/<name>/ 目錄內的檔案。",
+    "filesystem_not_requested": "未要求 fs.read.data 或 fs.write.data 權限，也未預先開啟任何主機目錄。",
+    "host_info": "主機環境及資料",
+    "host_requested": "已在 PluginMetadata.permissions 中要求 sys.env 或 sys.info 權限，以取得主機資料。",
+    "host_not_requested": "未要求讀取主機環境變數（sys.env）或系統遙測資料（sys.info）的權限。",
+    "component": "組件（WIT）",
+    "core_wasm": "WASM 核心模組",
+    "commands_one": "{{count}} 條指令",
+    "commands": "{{count}} 條指令",
+    "registers_commands": "註冊了 {{commands}} 條遊戲內指令，涉及 {{permissions}} 個玩家權限節點。無法存取 sys.env。",
+    "wasm_module": "WebAssembly 模組",
+    "wasm_component": "WebAssembly 組件",
+    "targeting_api": "{{format}}，目標版本為 Pumpkin API v{{version}}。",
+    "binary_format": "{{format}}。",
+    "depends_on": "依賴 {{count}} 個插件。",
+    "depends_on_one": "依賴 {{count}} 個插件。",
+    "no_dependencies": "不依賴其他插件。",
+    "block_permissions": "以下是此插件聲明的權限。伺服器管理員可在 <setting/> 中停用任何一項權限。",
+    "risk_high": "高風險",
+    "risk_medium": "中風險",
+    "risk_low": "低風險",
+    "copy_permission_id": "複製權限識別碼",
+    "dependencies": "依賴項",
+    "authors": "作者",
+    "command_permissions": "遊戲內指令權限節點（{{count}}）",
+    "grant_permissions": "在 Pumpkin 伺服器設定中授予下列權限節點，即可控制哪些玩家能使用此插件的斜線指令。",
+    "provenance": "WASM 二進制檔案來源與 WIT 介面",
+    "checksum": "二進制檔案的 SHA-256 校驗碼",
+    "copy_hash": "複製 SHA-256",
+    "imports": "匯入的主機介面（WIT / WASI）",
+    "exports": "插件匯出的入口點",
+    "safety_summary": "WASM 安全與權限概覽",
+    "safety": "安全與權限",
+    "wasm_sandbox": "WASM 沙箱",
+    "isolated_memory": "隔離的線性記憶體",
+    "requests_network": "申請網絡存取權限",
+    "no_outbound": "無法對外連線",
+    "scoped_storage": "僅使用指定範圍內的檔案儲存",
+    "no_raw_access": "無法直接存取檔案系統",
+    "dependency_count_one": "{{count}} 個依賴項",
+    "dependency_count": "{{count}} 個依賴項",
+    "inspect_capabilities": "查看功能及雜湊值"
   }
 }

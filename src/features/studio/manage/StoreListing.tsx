@@ -1,14 +1,16 @@
+import type { ParseKeys } from 'i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Check, CircleAlert, ImageIcon, Plus, Save, Search, X, ShieldCheck, Lock, Trash2 } from 'lucide-react';
 import { categoryOptions } from '../../../lib/categories';
-import { normalizeLocaleKey } from '../../../lib/languages';
+import { getLocaleName, normalizeLocaleKey } from '../../../lib/languages';
 import {
     DEFAULT_LOCALE, descriptionDrafts, listingLocaleKey, serializeDescriptions,
     withDefaultDescription, type DescriptionDrafts,
 } from './listingLocales';
 import api from '../../../lib/api';
+import { studioError, useStudioMessage } from '../useStudioMessage';
 import { useAuth } from '../../../app/auth';
 import type { PluginData } from './ManagePluginPage';
 import { validateAndSanitizeImage } from '../../../lib/fileValidation';
@@ -36,21 +38,14 @@ const LOCALE_CODES = [
     'uk','ur','ug','uz','vi','cy','xh','yi','yo','zu',
 ];
 
-function getLocaleName(names: Intl.DisplayNames, code: string) {
-    try {
-        return names.of(normalizeLocaleKey(code)) ?? code;
-    } catch {
-        return code;
-    }
-}
-
 type PickerProps = {
     usedCodes: string[];
+    names: Intl.DisplayNames;
     onAdd: (code: string) => void;
     onClose: () => void;
 };
 
-const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
+const LangPicker = ({ usedCodes, names, onAdd, onClose }: PickerProps) => {
     const { t, i18n } = useTranslation();
     const [search, setSearch] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
@@ -66,17 +61,16 @@ const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
     }, [onClose]);
 
     const locales = React.useMemo(() => {
-        const names = new Intl.DisplayNames(i18n.language, { type: 'language' });
         const collator = new Intl.Collator(i18n.language);
-        return LOCALE_CODES.map(code => ({ code, name: getLocaleName(names, code) }))
+        return LOCALE_CODES.map(code => ({ code, name: getLocaleName(names, code) ?? t('studioUi.unknown') }))
             .sort((a, b) => collator.compare(a.name, b.name));
-    }, [i18n.language]);
+    }, [i18n.language, names, t]);
     const used = new Set(usedCodes.map(normalizeLocaleKey));
-    const query = search.trim().toLowerCase();
-    const codeQuery = normalizeLocaleKey(query);
+    const query = search.trim().toLocaleLowerCase(i18n.language);
+    const codeQuery = normalizeLocaleKey(search);
     const filtered = locales.filter(({ code, name }) => {
         const key = normalizeLocaleKey(code);
-        return !used.has(key) && (name.toLowerCase().includes(query) || key.includes(codeQuery));
+        return !used.has(key) && (name.toLocaleLowerCase(i18n.language).includes(query) || key.includes(codeQuery));
     });
 
     return (
@@ -100,8 +94,7 @@ const LangPicker = ({ usedCodes, onAdd, onClose }: PickerProps) => {
                         type="button"
                         onClick={() => { onAdd(l.code); onClose(); }}
                     >
-                        <span>{l.name}</span>
-                        <span className="mono muted">{l.code}</span>
+                        {l.name}
                     </button>
                 ))}
             </div>
@@ -117,7 +110,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
     const navigate = useNavigate();
     const [saving, setSaving] = useState(false);
     const [saveSuccess, setSaveSuccess] = useState(false);
-    const [saveError, setSaveError] = useState<string | null>(null);
+    const [saveError, setSaveError] = useState<ParseKeys | null>(null);
     const [name, setName] = useState(plugin.name);
     const [descriptions, setDescriptions] = useState(() =>
         withDefaultDescription(descriptionDrafts(plugin.translated_descriptions))
@@ -149,12 +142,20 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
         if (activeLocale === code) setActiveLocale(defaultLocale);
     };
 
-    const languageNames = React.useMemo(() => new Intl.DisplayNames(i18n.language, { type: 'language' }), [i18n.language]);
+    const languageNames = React.useMemo(
+        () => new Intl.DisplayNames(i18n.language, { type: 'language', fallback: 'none' }),
+        [i18n.language],
+    );
+    const tabs = usedCodes.map((code, index) => ({
+        code,
+        name: getLocaleName(languageNames, code) ?? `${t('studioUi.unknown')} ${index + 1}`,
+    }));
+    const activeLanguage = tabs.find(tab => tab.code === activeLocale)?.name ?? t('studioUi.unknown');
 
     const [iconFile, setIconFile] = useState<File | null>(null);
     const [iconPreview, setIconPreview] = useState<string | null>(plugin.preview_path || null);
-    const [iconValidationErr, setIconValidationErr] = useState<string | null>(null);
-    const [screenshotValidationErr, setScreenshotValidationErr] = useState<string | null>(null);
+    const [iconValidationErr, setIconValidationErr] = useStudioMessage(t);
+    const [screenshotValidationErr, setScreenshotValidationErr] = useStudioMessage(t);
     const [processingImage, setProcessingImage] = useState(false);
 
     const [commands, setCommands] = useState<Array<{
@@ -227,13 +228,13 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     minHeight: 32,
                 });
                 if (!res.valid || !res.file) {
-                    setIconValidationErr(res.error || t('studioUi.invalid_icon'));
+                    setIconValidationErr(res.error ?? 'studioUi.invalid_icon');
                     return;
                 }
                 setIconFile(res.file);
                 setIconPreview(res.previewUrl || URL.createObjectURL(res.file));
-            } catch (err: any) {
-                setIconValidationErr(err.message || t('studioUi.process_icon_failed'));
+            } catch {
+                setIconValidationErr('studioUi.process_icon_failed');
             } finally {
                 setProcessingImage(false);
             }
@@ -282,9 +283,8 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
             setSaveSuccess(true);
             onSaved();
             setTimeout(() => setSaveSuccess(false), 3000);
-        } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.save_details_failed');
-            setSaveError(msg);
+        } catch (err) {
+            setSaveError(studioError(err, 'studioUi.save_details_failed'));
         } finally {
             setSaving(false);
         }
@@ -295,9 +295,8 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
         try {
             await api.delete(`/plugins/screenshots/${screenId}`);
             setScreenshots(prev => prev.filter(s => s.id !== screenId));
-        } catch (err: any) {
-            const msg = err.response?.data?.error || err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('studioUi.delete_screenshot_failed');
-            setSaveError(msg);
+        } catch (err) {
+            setSaveError(studioError(err, 'studioUi.delete_screenshot_failed'));
         }
     };
 
@@ -317,7 +316,8 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     minHeight: 100,
                 });
                 if (!res.valid || !res.file) {
-                    setScreenshotValidationErr(res.error || t('studioUi.invalid_screenshot', { name: f.name }));
+                    const name = f.name;
+                    setScreenshotValidationErr(res.error ?? (translate => translate('studioUi.invalid_screenshot', { name })));
                     continue;
                 }
                 validFiles.push(res.file);
@@ -330,14 +330,14 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                 setScreenshots(prev => [...prev, ...(res.data.screenshots || [])]);
             }
         } catch {
-            setScreenshotValidationErr(t('studioUi.upload_screenshot_failed'));
+            setScreenshotValidationErr('studioUi.upload_screenshot_failed');
         } finally {
             setProcessingImage(false);
             e.target.value = '';
         }
     };
 
-    const needs2fa = (msg: string) => msg.toLowerCase().includes('2fa') || msg.toLowerCase().includes('two-factor');
+    const twoFaError = saveError === 'studio.readiness.check_security_missing';
 
     return (
         <div className="st-tab">
@@ -466,10 +466,10 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     <div className="panel-head"><h3 className="h3">{t('studio.listing.descriptions')}</h3></div>
                     <div className="panel-body stack">
                         <div className="st-listing-langs">
-                            {usedCodes.map(code => (
+                            {tabs.map(({ code, name }) => (
                                 <span key={code} className="st-listing-lang" data-active={activeLocale === code || undefined}>
                                     <button type="button" onClick={() => setActiveLocale(code)}>
-                                        {getLocaleName(languageNames, code)}
+                                        {name}
                                         {code === defaultLocale && <span className="st-listing-default">{t('studio.listing.default_badge')}</span>}
                                     </button>
                                     {code !== defaultLocale && (
@@ -477,8 +477,8 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                             type="button"
                                             className="st-listing-lang-x"
                                             onClick={() => removeLanguage(code)}
-                                            title={t('studioUi.remove_language', { name: getLocaleName(languageNames, code) })}
-                                            aria-label={t('studioUi.remove_language', { name: getLocaleName(languageNames, code) })}
+                                            title={t('studioUi.remove_language', { name })}
+                                            aria-label={t('studioUi.remove_language', { name })}
                                         >
                                             <X />
                                         </button>
@@ -498,6 +498,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                 {pickerOpen && (
                                     <LangPicker
                                         usedCodes={usedCodes}
+                                        names={languageNames}
                                         onAdd={addLanguage}
                                         onClose={() => setPickerOpen(false)}
                                     />
@@ -514,12 +515,12 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                     onChange={e => setDescriptions(prev => ({
                                         ...prev, [activeLocale]: { ...prev[activeLocale], text: e.target.value },
                                     }))}
-                                    placeholder={t('studio.listing.desc_placeholder', { lang: getLocaleName(languageNames, activeLocale) })}
-                                    aria-label={t('studio.listing.cmd_desc_label', { lang: getLocaleName(languageNames, activeLocale) })}
+                                    placeholder={t('studio.listing.desc_placeholder', { lang: activeLanguage })}
+                                    aria-label={t('studio.listing.cmd_desc_label', { lang: activeLanguage })}
                                 />
                             </span>
                             <span className="field-hint">
-                                {t('studio.listing.editing_locale')} <span className="mono label-fg">{activeLocale}</span>
+                                {t('studio.listing.editing_locale')} <span className="label-fg">{activeLanguage}</span>
                                 {activeLocale === defaultLocale && ` · ${t('studio.listing.default_locale_hint')}`}
                             </span>
                         </div>
@@ -536,7 +537,7 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     </div>
                     <div className="panel-body stack">
                         <p className="small">
-                            {t('studio.listing.commands_desc', { lang: getLocaleName(languageNames, activeLocale) })}
+                            {t('studio.listing.commands_desc', { lang: activeLanguage })}
                         </p>
 
                         {commands.length === 0 ? (
@@ -598,11 +599,11 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                                     </div>
 
                                     <label className="field">
-                                        <span className="field-label">{t('studio.listing.cmd_desc_label', { lang: getLocaleName(languageNames, activeLocale) })}</span>
+                                        <span className="field-label">{t('studio.listing.cmd_desc_label', { lang: activeLanguage })}</span>
                                         <span className="control">
                                             <input
                                                 className="input"
-                                                placeholder={t('studio.listing.cmd_desc_placeholder', { lang: getLocaleName(languageNames, activeLocale) })}
+                                                placeholder={t('studio.listing.cmd_desc_placeholder', { lang: activeLanguage })}
                                                 value={cmd.descriptions[commandLocale]?.text ?? ''}
                                                 onChange={e => updateCommandDescription(idx, commandLocale, e.target.value)}
                                             />
@@ -621,9 +622,9 @@ const StoreListing = ({ plugin, onSaved }: Props) => {
                     <div className="notice notice-danger">
                         <span className="mark-box mark-box-danger"><Lock /></span>
                         <p className="notice-text">
-                            <strong>{needs2fa(saveError) ? t('studio.listing.tfa_required') : t('studio.listing.save_error')}</strong> {saveError}
+                            <strong>{twoFaError ? t('studio.listing.tfa_required') : t('studio.listing.save_error')}</strong> {t(saveError)}
                         </p>
-                        {(needs2fa(saveError) || !user?.totp_enabled) && (
+                        {(twoFaError || !user?.totp_enabled) && (
                             <button
                                 type="button"
                                 className="button button-primary button-sm"

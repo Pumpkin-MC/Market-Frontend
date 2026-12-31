@@ -1,4 +1,18 @@
 import i18n from './i18n';
+import type { TFunction } from 'i18next';
+
+// Translate generic names supplied by the sessions API, preserving product names and versions.
+export function sessionLabel(value: string, t: TFunction): string {
+  switch (value) {
+    case 'Unknown Device': return t('accountUi.unknown_device');
+    case 'Web Device': return t('accountUi.web_device');
+    case 'Unknown OS': return t('accountUi.unknown_os');
+    case 'Web Browser': return t('accountUi.browser');
+    case 'Android Phone': return t('accountUi.android_phone');
+    case 'Unknown IP': return t('accountUi.unknown_ip');
+    default: return value.replace(/^(OnePlus|Xiaomi) Device \((.+)\)$/, '$1 ($2)');
+  }
+}
 
 /**
  * Returns a human-friendly default name for a passkey based on the current platform and browser.
