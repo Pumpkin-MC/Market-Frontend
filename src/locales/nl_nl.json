@@ -25,7 +25,7 @@
     "team": "Team"
   },
   "home": {
-    "hero_title": "Volgende Generatie Minecraft Server Plugins",
+    "hero_title": "Minecraft-serverplugins van de nieuwe generatie",
     "hero_subtitle": "Ontdek, koop en installeer razendsnelle WebAssembly-plugins gebouwd voor PumpkinMC.",
     "search_cta": "Vind je volgende plugin...",
     "trending": "Populaire Plugins",
@@ -54,14 +54,14 @@
       "not_applicable_detail": "Wasm-kernmodules declareren geen componentrechten. De toegangsrechten worden afgeleid uit de imports.",
       "unknown": "Onbekend",
       "shutdown": "Server afsluiten",
-      "shutdown_detail": "De plugin mag de Minecraft-server afsluiten."
+      "shutdown_detail": "Deze plugin vraagt toestemming om de Minecraft-server af te sluiten."
     },
     "buy_now": "Nu Kopen",
-    "pre_order": "Pre-Orderen",
+    "pre_order": "Voorbestellen",
     "in_library": "In je bibliotheek",
     "download_wasm": "Download .wasm",
-    "early_access": "Pre-Order / Vroege Toegang",
-    "expected_release": "Verwachte Release:",
+    "early_access": "Voorbestelling / vroege toegang",
+    "expected_release": "Verwachte verschijningsdatum:",
     "free": "Gratis",
     "version": "Versie",
     "author": "Ontwikkelaar",
@@ -144,7 +144,7 @@
       },
       "network_udp_connect": {
         "label": "Verbonden UDP-sockets",
-        "description": "De plugin mag via verbonden UDP-sockets datagrammen verzenden en ontvangen."
+        "description": "De plugin mag via een verbonden UDP-socket datagrammen naar het externe eindpunt sturen en van dat eindpunt ontvangen."
       },
       "network_udp_bind": {
         "label": "UDP-poorten binden",
@@ -152,7 +152,7 @@
       },
       "network_udp_outgoingdatagram": {
         "label": "Uitgaande UDP-datagrammen",
-        "description": "Dit recht staat alleen het verzenden van datagrammen via een niet-verbonden UDP-socket toe."
+        "description": "De plugin mag datagrammen via een niet-verbonden UDP-socket versturen. Dit recht alleen geeft geen toestemming om antwoorden te ontvangen."
       },
       "network_loopback": {
         "label": "Alleen loopback",
@@ -164,7 +164,7 @@
       },
       "http_outbound": {
         "label": "Uitgaande HTTP- en HTTPS-verzoeken",
-        "description": "De plugin mag via WASI HTTP verzoeken versturen over HTTP en HTTPS."
+        "description": "De plugin mag via WASI HTTP verzoeken over HTTP en HTTPS naar externe servers sturen."
       },
       "fs_read_data": {
         "label": "Gegevensmap van de plugin (lezen)",
@@ -196,7 +196,7 @@
       },
       "server_shutdown": {
         "label": "Server afsluiten",
-        "description": "De plugin mag de Minecraft-server afsluiten."
+        "description": "Deze plugin vraagt toestemming om de Minecraft-server af te sluiten."
       },
       "env_variable": {
         "label": "Omgevingsvariabele ({{name}})",
@@ -227,7 +227,7 @@
       "empty": "Je hebt nog geen plugins aangeschaft.",
       "browse_btn": "Ontdek Plugins",
       "purchased_on": "Aangeschaft op:",
-      "preorder_badge": "Gepre-orderd",
+      "preorder_badge": "Voorbesteld",
       "download_latest": "Download Nieuwste .wasm"
     },
     "security": {
@@ -277,7 +277,7 @@
       "country_label": "Land *",
       "vat_label": "Btw-identificatienummer / KvK (Optioneel)",
       "links_title": "Ondersteuning en Sociale Links",
-      "support_email_label": "Support E-mailadres",
+      "support_email_label": "E-mailadres voor ondersteuning",
       "website_label": "Websiteadres",
       "github_label": "GitHub Profiel- / Organisatie-URL",
       "agreement_label": "Ik ga akkoord met de Ontwikkelaarsdistributieovereenkomst en verklaar dat alle gegevens juist zijn.",
@@ -351,8 +351,8 @@
       "price_paid": "Betaald",
       "price_cents": "Prijs (EUR €)",
       "wasm_file": "WebAssembly Bestand (.wasm) *",
-      "preorder_mode": "Pre-Order / Vroege Toegang",
-      "preorder_desc": "Laat gebruikers vooraf kopen vóór de officiële release",
+      "preorder_mode": "Voorbestelling / vroege toegang",
+      "preorder_desc": "Laat gebruikers voor de officiële publicatie een voorbestelling plaatsen",
       "release_date": "Verwachte Releasedatum",
       "publish_btn": "Plugin Publiceren ->",
       "publishing": "Bestand uploaden en verifiëren..."
@@ -381,7 +381,7 @@
   },
   "cookie": {
     "banner_title": "Cookievoorkeuren",
-    "banner_desc": "We gebruiken noodzakelijke cookies voor je sessie en optionele cookies om de website te verbeteren.",
+    "banner_desc": "We gebruiken noodzakelijke cookies om je aangemeld te houden en optionele cookies om het websiteverkeer te analyseren en de prestaties te verbeteren.",
     "accept_all": "Alles Accepteren",
     "reject_non_essential": "Alleen Noodzakelijk",
     "customize": "Aanpassen",
@@ -454,11 +454,11 @@
     "items": {
       "1_1_1": {
         "title": "Lasterlijk of discriminerend",
-        "desc": "Inhoud die lasterlijk, discriminerend of kwaadaardig is, inclusief verwijzingen naar religie, ras, seksuele geaardheid, geslacht of etnische afkomst."
+        "desc": "Lasterlijke, discriminerende of kwetsende inhoud, waaronder verwijzingen naar of opmerkingen over religie, ras, seksuele geaardheid, gender, nationale of etnische afkomst of andere groepen die het doelwit zijn."
       },
       "1_1_2": {
         "title": "Geweld",
-        "desc": "Realistische weergaven van fysiek geweld tegen mensen of dieren, of inhoud die zelfbeschadiging of illegale handelingen aanmoedigt."
+        "desc": "Realistische weergaven van lichamelijk letsel of geweld tegen mensen of dieren. Inhoud die zelfbeschadiging of illegale handelingen aanmoedigt."
       },
       "1_1_3": {
         "title": "Seksuele inhoud",
@@ -466,7 +466,7 @@
       },
       "1_1_4": {
         "title": "Intimidatie",
-        "desc": "Functies die zijn ontworpen om doxxing, stalking of gerichte intimidatie van spelers mogelijk te maken."
+        "desc": "Functies die zijn ontworpen om het openbaar maken van privégegevens, stalking of gerichte intimidatie van spelers op de server te vergemakkelijken."
       },
       "1_2_1": {
         "title": "Malware",
@@ -478,7 +478,7 @@
       },
       "1_2_3": {
         "title": "Externe code-uitvoering",
-        "desc": "Plugins mogen geen willekeurige code van externe bronnen downloaden en uitvoeren die niet in de goedgekeurde WASM-binary zat."
+        "desc": "Plugins mogen geen willekeurige code van externe bronnen downloaden en uitvoeren die geen deel uitmaakte van het oorspronkelijke, door de marktplaats goedgekeurde WASM-bestand."
       },
       "1_3_1": {
         "title": "Transparantie",
@@ -494,15 +494,15 @@
       },
       "2_1_1": {
         "title": "Minimale functionaliteit",
-        "desc": "Plugins moeten een zinvolle aanvulling bieden op de serverervaring. Lege plugins, triviale wrappers voor één commando of ongeteste AI-scripts worden afgewezen."
+        "desc": "Plugins moeten de server zinvol uitbreiden. Plugins die alleen één commando aanroepen, lege plugins en met AI gegenereerde scripts die slordig zijn gemaakt of niet zijn nagekeken, worden afgewezen."
       },
       "2_1_2": {
         "title": "Stabiliteit",
-        "desc": "Plugins die tijdens normaal gebruik zorgen dat de server crasht of vastloopt, worden verwijderd of afgewezen."
+        "desc": "Plugins die de server tijdens normaal gebruik laten crashen of vastlopen, worden verwijderd."
       },
       "2_2_1": {
         "title": "Screenshots",
-        "desc": "Screenshots moeten een getrouw beeld geven van de daadwerkelijke interface of in-game effecten van de plugin. Gebruik geen ongerelateerde stockfoto's of misleidende AI-afbeeldingen."
+        "desc": "Schermafbeeldingen moeten de werkelijke interface van de plugin, de aangepaste gebruikersinterface of het webpaneel, of de effecten in het spel nauwkeurig weergeven. Gebruik geen ongerelateerde stockfoto's of misleidende, door AI gemaakte afbeeldingen in plaats van echte schermafbeeldingen."
       },
       "2_2_2": {
         "title": "Categorisering",
@@ -518,11 +518,11 @@
       },
       "2_3_2": {
         "title": "Geheugenlekken",
-        "desc": "Zorg ervoor dat je WASM-binary geen geheugen lekt tijdens langdurig gebruik."
+        "desc": "Zorg ervoor dat je WASM-bestand ook bij langdurig gebruik geen geheugenlekken veroorzaakt."
       },
       "3_1_1": {
         "title": "Geïntegreerde betalingen",
-        "desc": "Alle transacties voor plugins moeten via het PumpkinMarket-systeem verlopen. Verwijzingen naar Patreon, PayPal of andere externe betaalsites zijn niet toegestaan."
+        "desc": "Alle transacties voor plugins moeten via PumpkinMarket verlopen. Links naar Patreon, PayPal of andere externe betaalsites zijn niet toegestaan in de plugin of de beschrijving ervan."
       },
       "3_1_2": {
         "title": "Digitale goederen",
@@ -538,11 +538,11 @@
       },
       "3_2_3": {
         "title": "Oplichting",
-        "desc": "Elke plugin die oplichting of \"vaporware\" blijkt te zijn, leidt tot een onmiddellijke permanente ban en mogelijke terugbetaling aan getroffen gebruikers."
+        "desc": "Wie met een plugin gebruikers oplicht of een aangekondigde plugin nooit levert, wordt onmiddellijk en permanent geblokkeerd. Alle gedupeerde gebruikers kunnen hun geld terugkrijgen."
       },
       "4_1_1": {
         "title": "Originaliteit",
-        "desc": "Simpele klonen of sjabloonduplicaten die minder functionaliteit bieden dan gevestigde plugins worden afgewezen."
+        "desc": "Concurrerende plugins in bestaande categorieën zijn welkom als ze wezenlijke verbeteringen bieden, zoals betere prestaties, uitgebreidere configuratiemogelijkheden, databaseondersteuning of actief onderhoud. Eenvoudige kopieën en duplicaten van sjablonen die minder functies bieden dan gevestigde plugins worden afgewezen."
       },
       "4_1_2": {
         "title": "Spam",
@@ -558,15 +558,15 @@
       },
       "5_1": {
         "title": "Intellectueel eigendom",
-        "desc": "Je moet de oorspronkelijke auteur van de code zijn of het wettelijke recht hebben om deze te verspreiden. Het gebruik van gelekte of gestolen code (\"leaks\") leidt tot een onmiddellijke ban."
+        "desc": "Je moet de oorspronkelijke auteur van de code zijn of het recht hebben om deze te verspreiden. Het gebruik van gelekte of gestolen code leidt tot onmiddellijke blokkering."
       },
       "5_2": {
         "title": "Open-sourcelicenties",
-        "desc": "Als je plugin open-sourcecomponenten bevat, moet je voldoen aan de voorwaarden van die licenties en de vereiste bronvermeldingen opnemen."
+        "desc": "Als je plugin opensourcecomponenten bevat, moet je aan de bijbehorende licentievoorwaarden voldoen. Neem de vereiste naamsvermeldingen en licentiebestanden op in het pluginarchief."
       },
       "5_3": {
         "title": "Recht op verwijdering",
-        "desc": "PumpkinMarket behoudt zich het recht voor om elke plugin naar eigen goeddunken te verwijderen als deze schadelijk wordt geacht voor de reputatie van de marktplaats of de veiligheid van gebruikers."
+        "desc": "PumpkinMarket behoudt zich het recht voor om naar eigen inzicht elke plugin te verwijderen die de reputatie van de marktplaats of de veiligheid van gebruikers schaadt, ook als er formeel geen specifieke richtlijn is overtreden."
       }
     },
     "page": {
@@ -580,13 +580,13 @@
       "before_submit_1": "Zorg ervoor dat je plugin compleet en volledig functioneel is.",
       "before_submit_2": "Test op crashes en de impact op serverprestaties.",
       "before_submit_3": "Controleer of alle links, iconen en metadata kloppen en definitief zijn.",
-      "before_submit_4": "Verifieer dat je plugin alle best practices voor beveiliging volgt.",
+      "before_submit_4": "Controleer of je plugin alle aanbevolen beveiligingsrichtlijnen volgt.",
       "safety_lead": "Wanneer gebruikers een plugin van PumpkinMarket downloaden, moeten ze erop kunnen vertrouwen dat dit veilig is. Je plugin mag geen zelfreplicerende code, achterdeurtjes of functies bevatten die een server of de gegevens ervan kunnen beschadigen.",
       "group_1_1_lead": "Plugins mogen geen inhoud bevatten die aanstootgevend, ongevoelig, verontrustend, walgelijk of uiterst smakeloos is. Voorbeelden van dergelijke inhoud zijn:",
       "group_1_2_lead": "PumpkinMarket zet zich in voor het voorkomen van \"griefing\" en kwaadaardig misbruik op platformniveau.",
       "group_1_3_lead": "Gegevensprivacy is een fundamenteel recht. Plugins moeten transparant zijn over gegevensverzameling.",
       "performance_lead": "Gebruikers verwachten dat plugins betrouwbaar en efficiënt zijn. Niet-geoptimaliseerde plugins kunnen servers laten crashen of aanzienlijke lag veroorzaken, wat leidt tot een slechte gebruikerservaring.",
-      "group_2_1_lead": "PumpkinMarket wijst plugins af die nog niet compleet zijn. We accepteren geen \"placeholder\"-plugins of versies die niet werken.",
+      "group_2_1_lead": "PumpkinMarket wijst onvoltooide plugins af. We accepteren geen plugins die alleen een plaats reserveren of versies die niet werken.",
       "group_2_2_lead": "De informatie die je over je plugin verstrekt, moet nauwkeurig en eerlijk zijn.",
       "group_2_3_lead": "PumpkinMC-servers draaien in omgevingen met hoge gelijktijdigheid. Prestaties zijn van cruciaal belang.",
       "business_lead": "Monetisatie op PumpkinMarket moet transparant zijn en duidelijke waarde bieden aan de gebruiker.",
@@ -596,8 +596,8 @@
   },
   "staff": {
     "header_label": "Vertrouwen, Veiligheid & Releasebeheer",
-    "title_lead": "Beheer",
-    "title_mark": "Console",
+    "title_lead": "Console voor",
+    "title_mark": "beheerders",
     "scanning_wasm": "WASM scannen...",
     "rescan_failed": "Het opnieuw scannen van de Wasm-metagegevens van plugins is mislukt.",
     "rescan_wasm": "WASM-metadata opnieuw scannen",
@@ -605,8 +605,8 @@
     "refresh_console": "Console vernieuwen",
     "rescan_notice": "{{scanned}} plug-inbestanden opnieuw gescand en {{updated}} inspectierapporten bijgewerkt.",
     "loading": "Beheerconsole laden…",
-    "mfa_warning": "Beheerdersaccounts vereisen tweefactorauthenticatie (2FA) of een Passkey voor toegang tot moderatie- en beheerfuncties.",
-    "enable_mfa": "2FA / Passkey inschakelen",
+    "mfa_warning": "Voor toegang tot moderatie- en beheerfuncties moeten teamleden tweefactorauthenticatie (2FA) of een toegangssleutel instellen.",
+    "enable_mfa": "2FA of toegangssleutel inschakelen",
     "time_just_now": "Zojuist",
     "time_m_ago": "{{count}}m geleden",
     "time_h_ago": "{{count}}u geleden",
@@ -619,7 +619,7 @@
       "claimed_count": "{{count}} Geclaimd",
       "needs_changes_count": "{{count}} Wijzigingen nodig",
       "all_plugins": "Alle Plugins",
-      "live_count": "{{count}} Live",
+      "live_count": "{{count}} gepubliceerd",
       "drafts_count": "{{count}} Concepten",
       "total_count": "{{count}} Totaal",
       "flagged_content": "Gemelde Inhoud",
@@ -703,7 +703,7 @@
       "developer": "Ontwikkelaar",
       "submitted_updated": "Ingediend / Bijgewerkt",
       "downloads_updated": "Downloads & Bijgewerkt",
-      "prelaunch_checks": "Pre-launch controles",
+      "prelaunch_checks": "Controles vóór publicatie",
       "license": "Licentie",
       "status": "Status",
       "actions": "Acties",
@@ -713,13 +713,13 @@
       "reporter": "Melder",
       "user": "Gebruiker",
       "email": "E-mail",
-      "security_dev": "Beveiliging & Dev",
+      "security_dev": "Beveiliging en ontwikkelaarsprofiel",
       "role": "Rol",
       "date": "Datum",
       "moderator": "Moderator",
       "action": "Actie",
       "reason_policy": "Reden / Beleidsnotitie",
-      "update_details": "Update- / Releasedetails",
+      "update_details": "Details van de update of versie",
       "when": "Wanneer",
       "no_build": "Geen build",
       "verified": "Geverifieerd",
@@ -748,7 +748,7 @@
     },
     "checks": {
       "wasm": "WASM",
-      "docs": "Docs",
+      "docs": "Documentatie",
       "icon": "Icoon",
       "media": "Media"
     },
@@ -810,7 +810,7 @@
       "onboarded_developers": "Aangesloten ontwikkelaars",
       "verified_count": "({{count}} geverifieerd)",
       "stripe_ready_sellers": "Stripe-klare verkopers",
-      "mfa_secured": "Beveiligd met 2FA / Passkey",
+      "mfa_secured": "Beveiligd met 2FA of een toegangssleutel",
       "adoption_pct": "({{pct}}% adoptie)",
       "staff_reviewers": "Beheer & Beoordelaars",
       "admins_count": "{{count}} Beheerders",
@@ -829,15 +829,15 @@
       "new_uploads": "Nieuwe uploads",
       "badge_updated": "BIJGEWERKT",
       "badge_new_upload": "NIEUWE UPLOAD",
-      "releases_count": "{{count}} release(s)"
+      "releases_count": "Versies: {{count}}"
     },
     "inspection": {
       "plugin_title": "{{name}} — Inspectie",
-      "item_title": "{{type}} Details",
-      "prelaunch_heading": "Geautomatiseerde pre-launch- & beleidsgereedheid",
-      "wasm_binary": "WASM-binary",
-      "wasm_uploaded": "Geüpload ({{size}}) · {{count}} release(s)",
-      "wasm_missing": "Ontbrekende WASM-binary",
+      "item_title": "Details van {{type}}",
+      "prelaunch_heading": "Automatische controle van publicatievereisten en naleving van de richtlijnen",
+      "wasm_binary": "WASM-bestand",
+      "wasm_uploaded": "Geüpload ({{size}}) · Versies: {{count}}",
+      "wasm_missing": "WASM-bestand ontbreekt",
       "store_docs": "Winkeldocumentatie",
       "docs_ready": "Beschrijving gereed · {{count}} commando('s)",
       "docs_missing": "Lege of ontbrekende beschrijving",
@@ -846,16 +846,16 @@
       "icon_missing": "Geen winkelicoon",
       "screenshots_count": "{{count}} screenshot(s)",
       "dev_trust": "Ontwikkelaarsvertrouwen",
-      "mfa_active": "2FA/Passkey actief",
-      "mfa_none": "Geen 2FA/Passkey",
+      "mfa_active": "2FA of toegangssleutel actief",
+      "mfa_none": "Geen 2FA of toegangssleutel",
       "open_reports_count": "{{count}} open melding(en)",
       "clean_reports": "Schone meldingsgeschiedenis",
       "yes": "Ja",
       "no": "Nee",
       "none": "Geen",
       "not_provided": "Niet opgegeven",
-      "no_binary": "Geen binary geüpload",
-      "standard_sandbox": "Standaard sandbox (events, commando's)",
+      "no_binary": "Geen binair bestand geüpload",
+      "standard_sandbox": "Standaardsandbox (gebeurtenissen en commando's)",
       "deleted_at": "Verwijderd op {{date}}",
       "no_reason": "Geen reden opgegeven",
       "fields": {
@@ -876,7 +876,7 @@
         "name": "Naam",
         "version": "Versie",
         "api_target": "Pumpkin API-doelversie",
-        "file_size": "Bestandsgrootte binary",
+        "file_size": "Grootte van het binaire bestand",
         "sha256": "SHA-256-hash",
         "dependencies": "Afhankelijkheden",
         "wasm_capabilities": "WASM-mogelijkheden",
@@ -916,7 +916,7 @@
       "title_resolve_report": "Melding oplossen — {{name}}",
       "preset_label": "Voorinstelling verwijderingsbeleid",
       "preset_malware_label": "Malware / Kwaadaardige WASM",
-      "preset_malware_text": "Verwijderd wegens schending van het PumpkinMarket-beveiligingsbeleid (kwaadaardige of schadelijke binary).",
+      "preset_malware_text": "Verwijderd wegens schending van het beveiligingsbeleid van PumpkinMarket (kwaadaardig of schadelijk binair bestand).",
       "preset_dmca_label": "DMCA / Gestolen inhoud",
       "preset_dmca_text": "Verwijderd wegens ongeautoriseerde herdistributie / inbreuk op het auteursrecht.",
       "preset_spam_label": "Spam / Dubbele vermelding",
@@ -1064,9 +1064,9 @@
       "meta_display": "Weergavenaam:",
       "meta_email": "E-mail:",
       "security_verified_title": "Beveiliging geverifieerd:",
-      "security_verified_desc": "2FA- / Passkey-bescherming is actief op je account.",
+      "security_verified_desc": "Je account is beveiligd met 2FA of een toegangssleutel.",
       "security_req_title": "Beveiligingsvereiste voor ontwikkelaars",
-      "security_req_desc": "Stel een Passkey of 2FA-authenticator in voordat je afrondt om plugins te kunnen publiceren.",
+      "security_req_desc": "Stel voor het afronden een toegangssleutel of een authenticatie-app voor 2FA in om plugins te kunnen publiceren.",
       "terms_prefix": "Ik ga akkoord met de",
       "terms_dda": "Distributieovereenkomst voor ontwikkelaars",
       "terms_tos": "Servicevoorwaarden",
@@ -1089,7 +1089,7 @@
       "nav_danger": "Gevarenzone",
       "notice_live": "Deze plugin is openbaar. Je kunt updates publiceren of winkelgegevens beheren.",
       "notice_under_review": "Je plugin is ingediend en wacht momenteel op handmatige beoordeling.",
-      "notice_draft": "Conceptwijzigingen zijn privé. Vul je winkelvermelding, screenshots en binary aan en dien deze daarna in ter beoordeling.",
+      "notice_draft": "Wijzigingen in het concept zijn privé. Vul de winkelvermelding aan, upload schermafbeeldingen en het binaire bestand en dien de plugin ter beoordeling in.",
       "preview_draft": "Voorbeeld van conceptpagina",
       "cancelling": "Annuleren…",
       "cancel_review": "Beoordeling annuleren",
@@ -1108,7 +1108,7 @@
     "readiness": {
       "badge_publish": "Publiceren",
       "badge_error": "Fout",
-      "badge_live": "Live",
+      "badge_live": "Gepubliceerd",
       "badge_ready": "Gereed",
       "badge_missing": "Ontbreekt",
       "checking": "Winkelvereisten controleren…",
@@ -1127,18 +1127,18 @@
       "check_icon_title": "Winkelicoon / Avatar",
       "check_icon_ok": "Icoon geüpload",
       "check_icon_missing": "Winkelicoon is vereist",
-      "check_wasm_title": "WebAssembly-binary (.wasm)",
-      "check_wasm_ok": "Geldige binary geüpload ({{info}})",
-      "check_wasm_missing": "Nog geen .wasm-binary geüpload",
+      "check_wasm_title": "WebAssembly-bestand (.wasm)",
+      "check_wasm_ok": "Geldig binair bestand geüpload ({{info}})",
+      "check_wasm_missing": "Nog geen .wasm-bestand geüpload",
       "check_pricing_title": "Prijzen & Uitbetalingen",
       "check_pricing_ok": "Geldige prijsconfiguratie",
       "check_pricing_missing": "Betaalde plugin vereist een prijs > 0 en een gekoppeld uitbetalingsaccount",
       "check_security_title": "Accountbeveiliging",
-      "check_security_ok": "2FA of Passkey geverifieerd",
-      "check_security_missing": "2FA of Passkey vereist in gebruikersinstellingen",
+      "check_security_ok": "2FA of toegangssleutel geverifieerd",
+      "check_security_missing": "Stel 2FA of een toegangssleutel in bij je accountinstellingen",
       "fix_listing": "Aanpassen in vermelding",
       "fix_icon": "Icoon uploaden",
-      "fix_binary": "Binary uploaden",
+      "fix_binary": "Binair bestand uploaden",
       "fix_pricing": "Prijs instellen"
     },
     "listing": {
@@ -1193,29 +1193,29 @@
     },
     "update": {
       "title": "Update publiceren",
-      "subtitle": "Breng een nieuwe versie van je plugin uit. Kies je releasetrack, upload de binary en voeg releasenotities toe.",
+      "subtitle": "Breng een nieuwe versie van je plugin uit. Kies het publicatiekanaal, upload het binaire bestand en voeg versienotities toe.",
       "published_title": "Update gepubliceerd!",
       "published_desc": "Je nieuwe versie is succesvol gepubliceerd op het {{track}}-kanaal.",
       "tfa_required_title": "Tweefactorauthenticatie (2FA) vereist.",
       "tfa_required_desc": "Om servers te beschermen en ongeautoriseerde plugin-uploads te voorkomen, is 2FA vereist voordat je updates publiceert.",
-      "release_track": "Releasetrack",
+      "release_track": "Publicatiekanaal",
       "track_stable_label": "Productie (Stabiel)",
       "track_stable_desc": "Beschikbaar voor alle gebruikers op de marktplaats.",
       "track_beta_label": "Bèta",
-      "track_beta_desc": "Openbare bètarelease voor tests door de community.",
+      "track_beta_desc": "Openbare bètaversie om door de community te laten testen.",
       "track_alpha_label": "Alfa / Testen",
       "track_alpha_desc": "Vroege testversie voor testers.",
-      "stable_warning": "Productiereleases zijn direct zichtbaar voor alle gebruikers. Zorg ervoor dat je build goed is getest.",
-      "prerelease_notice": "Pre-releasekanalen ({{track}}) maken testen door de community mogelijk voordat je naar productie promoveert.",
+      "stable_warning": "Stabiele versies zijn direct zichtbaar voor alle gebruikers. Test je versie grondig voordat je deze publiceert.",
+      "prerelease_notice": "Via testkanalen ({{track}}) kan de community een versie uitproberen voordat je die voor iedereen publiceert.",
       "version_details": "Versiegegevens",
       "version_tag": "Versietag",
       "version_tag_hint": "(optioneel — bijv. 1.2.3)",
-      "release_notes": "Releasenotities",
-      "release_notes_placeholder": "Wat is er nieuw in deze release?\n\n- Crash bij opstarten opgelost\n- Ondersteuning voor multi-world toegevoegd\n- Prestaties met 30% verbeterd",
-      "plugin_binary": "Plugin-binary",
-      "validating_wasm": "WebAssembly-binarystructuur valideren…",
+      "release_notes": "Versienotities",
+      "release_notes_placeholder": "Wat is er nieuw in deze versie?\n\n- Crash bij opstarten opgelost\n- Ondersteuning voor meerdere werelden toegevoegd\n- Prestaties met 30% verbeterd",
+      "plugin_binary": "Binair pluginbestand",
+      "validating_wasm": "Structuur van het WebAssembly-bestand controleren…",
       "drop_wasm": "Sleep je .wasm-bestand hierheen of klik om te bladeren",
-      "wasm_hint": "Alleen .wasm · max. 5 MB · API-versie automatisch gedetecteerd uit binary",
+      "wasm_hint": "Alleen .wasm · max. 5 MB · API-versie automatisch uit het bestand afgeleid",
       "verified_wasm": "Geverifieerd: {{format}}",
       "publish_failed": "Publiceren mislukt",
       "publishing": "Publiceren…",
@@ -1246,9 +1246,9 @@
       "earnings_at_sale": "Jouw inkomsten bij actieprijs",
       "start_sale": "Start uitverkoop met -{{percent}}%",
       "end_sale": "Uitverkoop beëindigen",
-      "preorder_title": "Pre-ordermodus",
-      "accept_preorders": "Pre-orders accepteren",
-      "accept_preorders_desc": "Markeer deze plugin als beschikbaar voor pre-order. Zodra je de eerste release publiceert of pre-order uitschakelt, ontvangen alle pre-orderkopers automatisch een e-mail.",
+      "preorder_title": "Voorbestellingen",
+      "accept_preorders": "Voorbestellingen accepteren",
+      "accept_preorders_desc": "Maak deze plugin beschikbaar voor voorbestellingen. Zodra je de eerste versie publiceert of voorbestellingen uitschakelt, krijgt iedereen die een voorbestelling heeft geplaatst automatisch een e-mail.",
       "expected_release_date": "Verwachte releasedatum",
       "expected_release_hint": "Wordt weergegeven op de winkelpagina zodat kopers weten wanneer de release wordt verwacht.",
       "pricing_error": "Prijsfout",
@@ -1391,7 +1391,7 @@
       "title": "Gevarenzone",
       "subtitle": "Onomkeerbare acties bevinden zich hier. Ga voorzichtig te werk.",
       "delete_title": "Plugin verwijderen",
-      "delete_warning": "Dit is definitief en kan niet ongedaan worden gemaakt. Alle gebruikersinstallaties, aankoopgegevens, screenshots en binaries worden gewist. Actieve abonnees krijgen automatisch hun geld terug.",
+      "delete_warning": "Deze actie is definitief en kan niet ongedaan worden gemaakt. Alle gebruikersinstallaties, aankoopgegevens, schermafbeeldingen en binaire bestanden worden gewist. Actieve abonnees krijgen automatisch hun geld terug.",
       "tfa_required_desc": "Om onbedoelde of ongeautoriseerde verwijdering van gepubliceerde plugins te voorkomen, moet je eerst 2FA inschakelen op je account.",
       "step_1_label": "1. Typ de pluginnaam {{name}} ter bevestiging:",
       "step_2_label": "2. Voer je 6-cijferige tweefactorauthenticatiecode (2FA) in:",
@@ -1425,7 +1425,7 @@
       "postal_code": "Postcode",
       "vat_id": "Btw- / Belastingnummer",
       "vat_id_hint": "Optioneel voor bedrijven",
-      "support_email": "Support-e-mailadres",
+      "support_email": "E-mailadres voor ondersteuning",
       "support_email_hint": "Openbaar e-mailadres waarmee kopers van plugins contact met je kunnen opnemen",
       "website_url": "Website-URL",
       "github_profile": "GitHub-profiel",
@@ -1550,7 +1550,7 @@
       "role_admin": "Beheerder",
       "role_developer": "Ontwikkelaar",
       "role_marketing": "Marketing",
-      "role_support": "Support",
+      "role_support": "Ondersteuning",
       "role_viewer": "Kijker",
       "perm_view_analytics": "Analyses bekijken",
       "perm_view_earnings": "Inkomsten bekijken",

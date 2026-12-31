@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { ParseKeys, TFunction } from 'i18next';
 import type en from '../locales/en_us.json';
 
 type PermissionKey = keyof typeof en.plugin.host_permissions;
@@ -43,4 +43,28 @@ export function hostPermissionText(id: string, t: TFunction) {
     label: t(`plugin.host_permissions.${key}.label`, { id, name }),
     description: t(`plugin.host_permissions.${key}.description`, { name }),
   };
+}
+
+export function staffPermissionLabel(id: string, t: TFunction) {
+  const { label } = hostPermissionText(id, t);
+  // Generic labels already include the raw identifier.
+  return permissionKeys.has(id) || id.startsWith('sys.env.') ? `${label} (${id})` : label;
+}
+
+const capabilityKeys = new Map<string, ParseKeys>([
+  ['network', 'storeUi.network'],
+  ['filesystem', 'storeUi.filesystem'],
+  ['system', 'staffUi.system'],
+  ['commands', 'plugin.commands.title'],
+  ['player', 'serversUi.players'],
+  ['world', 'staffUi.world'],
+  ['events', 'staffUi.events'],
+  ['config', 'staffUi.config'],
+  ['scheduler', 'staffUi.scheduler'],
+  ['database', 'staffUi.database'],
+]);
+
+export function wasmCapabilityLabel(id: string, t: TFunction) {
+  const key = capabilityKeys.get(id);
+  return key ? t(key) : id;
 }

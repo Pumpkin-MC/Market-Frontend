@@ -54,7 +54,7 @@
       "not_applicable_detail": "Çekirdek Wasm modülleri bileşen izinlerini bildirmez. Erişim kapsamı, içe aktarılan öğelere göre belirlenir.",
       "unknown": "Bilinmiyor",
       "shutdown": "Sunucuyu kapatma",
-      "shutdown_detail": "Minecraft sunucusunun kapanma işlemini başlatabilir."
+      "shutdown_detail": "Bu eklenti Minecraft sunucusunu kapatmak için izin istiyor."
     },
     "buy_now": "Hemen Satın Al",
     "pre_order": "Ön Sipariş Ver",
@@ -144,7 +144,7 @@
       },
       "network_udp_connect": {
         "label": "Bağlı UDP soketleri",
-        "description": "Bağlı UDP soketleri üzerinden datagram gönderip alabilir."
+        "description": "Bağlı bir UDP soketi üzerinden uzak uç noktaya datagram gönderebilir ve bu uç noktadan datagram alabilir."
       },
       "network_udp_bind": {
         "label": "UDP bağlantı noktası bağlama",
@@ -164,7 +164,7 @@
       },
       "http_outbound": {
         "label": "Giden HTTP ve HTTPS istekleri",
-        "description": "WASI HTTP üzerinden dışarıya HTTP ve HTTPS istekleri gönderebilir."
+        "description": "WASI HTTP üzerinden uzak sunuculara HTTP ve HTTPS istekleri gönderebilir."
       },
       "fs_read_data": {
         "label": "Eklenti veri klasörü (okuma)",
@@ -196,7 +196,7 @@
       },
       "server_shutdown": {
         "label": "Sunucuyu kapatma",
-        "description": "Minecraft sunucusunun kapanma işlemini başlatabilir."
+        "description": "Bu eklenti Minecraft sunucusunu kapatmak için izin istiyor."
       },
       "env_variable": {
         "label": "Ortam değişkeni ({{name}})",
@@ -381,7 +381,7 @@
   },
   "cookie": {
     "banner_title": "Çerez Tercihleri",
-    "banner_desc": "Oturumunuz için zorunlu çerezleri ve deneyimi iyileştirmek için analitik çerezleri kullanıyoruz.",
+    "banner_desc": "Oturumunuzu açık tutmak için zorunlu çerezleri, site trafiğini analiz etmek ve performansı artırmak için ise isteğe bağlı çerezleri kullanıyoruz.",
     "accept_all": "Tümünü Kabul Et",
     "reject_non_essential": "Yalnızca Zorunlu",
     "customize": "Tercihleri Özelleştir",
@@ -454,7 +454,7 @@
     "items": {
       "1_1_1": {
         "title": "Karalayıcı veya Ayrımcı İçerik",
-        "desc": "Din, ırk, cinsel yönelim, cinsiyet veya etnik kökene yönelik ifadeler dahil olmak üzere karalayıcı, ayrımcı veya kötü niyetli içerikler."
+        "desc": "Din, ırk, cinsel yönelim, cinsiyet, ulusal veya etnik köken ya da hedef alınan diğer gruplarla ilgili göndermeler veya yorumlar dâhil olmak üzere karalayıcı, ayrımcı veya kötü niyetli içerikler."
       },
       "1_1_2": {
         "title": "Şiddet",
@@ -474,11 +474,11 @@
       },
       "1_2_2": {
         "title": "Kimlik Avı",
-        "desc": "Eklentiler kullanıcı kimlik bilgilerini, belirteçleri (Discord tokenleri gibi) veya sunucu üzerindeki hassas yapılandırma dosyalarını çalmaya çalışamaz."
+        "desc": "Eklentiler, sunucunun barındırıldığı sistemden kullanıcıların oturum açma bilgilerini, erişim belirteçlerini (örneğin Discord belirteçlerini) veya hassas yapılandırma dosyalarını çalmaya çalışamaz."
       },
       "1_2_3": {
         "title": "Uzaktan Kod Çalıştırma",
-        "desc": "Eklentiler, onaylanan orijinal WASM dosyasında yer almayan harici kaynaklardan rastgele kod indirip çalıştıramaz."
+        "desc": "Eklentiler, mağazanın onayladığı özgün WASM ikili dosyasında yer almayan herhangi bir kodu harici kaynaklardan indirip çalıştıramaz."
       },
       "1_3_1": {
         "title": "Şeffaflık",
@@ -494,15 +494,15 @@
       },
       "2_1_1": {
         "title": "Minimum İşlevsellik",
-        "desc": "Eklentiler sunucu deneyimine anlamlı bir katkı sağlamalıdır. Basit tek komutluk sarmalayıcılar, \"boş\" eklentiler veya incelenmemiş yapay zeka çıktıları reddedilir."
+        "desc": "Eklentiler sunucu deneyimine anlamlı bir katkı sağlamalıdır. Yalnızca tek bir komutu çağıran basit eklentiler, boş eklentiler ve yapay zekâyla oluşturulmuş özensiz veya incelenmemiş betikler reddedilir."
       },
       "2_1_2": {
         "title": "Kararlılık",
-        "desc": "Normal çalışma sırasında sunucunun çökmesine veya donmasına neden olan eklentiler reddedilir veya kaldırılır."
+        "desc": "Normal çalışma sırasında sunucunun çökmesine veya donmasına neden olan eklentiler kaldırılır."
       },
       "2_2_1": {
         "title": "Ekran Görüntüleri",
-        "desc": "Ekran görüntüleri eklentinin gerçek arayüzünü veya oyun içi etkilerini doğru yansıtmalıdır. Alakasız stok görseller veya yanıltıcı yapay zeka görselleri kullanmayın."
+        "desc": "Ekran görüntüleri eklentinin gerçek arayüzünü, özel kullanıcı arayüzünü veya web panelini ya da oyun içindeki etkilerini doğru biçimde yansıtmalıdır. Gerçek ekran görüntüleri yerine ilgisiz stok görseller veya yapay zekâyla üretilmiş yanıltıcı görseller kullanmayın."
       },
       "2_2_2": {
         "title": "Kategorilendirme",
@@ -538,11 +538,11 @@
       },
       "3_2_3": {
         "title": "Dolandırıcılık",
-        "desc": "Dolandırıcılık veya \"vaporware\" olduğu tespit edilen herhangi bir eklenti, derhal kalıcı yasaklama ve etkilenen kullanıcılara olası geri ödeme ile sonuçlanır."
+        "desc": "Dolandırıcılık amacıyla sunulan veya duyurulduğu hâlde hiç teslim edilmeyen eklentiler, hesabın derhâl ve kalıcı olarak engellenmesine yol açar. Etkilenen tüm kullanıcılara para iadesi yapılabilir."
       },
       "4_1_1": {
         "title": "Özgünlük",
-        "desc": "Mevcut eklentilerden daha az işlevsellik sunan basit klonlar veya şablon kopyaları reddedilir."
+        "desc": "Daha iyi performans, daha kapsamlı yapılandırma seçenekleri, veri tabanı desteği veya düzenli bakım gibi önemli iyileştirmeler sunan rakip eklentiler mevcut kategorilerde memnuniyetle karşılanır. Yerleşik eklentilerden daha az işlev sunan basit kopyalar veya şablon kopyaları reddedilir."
       },
       "4_1_2": {
         "title": "Spam",
@@ -558,15 +558,15 @@
       },
       "5_1": {
         "title": "Fikri Mülkiyet",
-        "desc": "Kodun orijinal yazarı olmalı veya dağıtmak için yasal hakka sahip olmalısınız. Sızdırılmış veya çalıntı kod (\"leaks\") kullanımı anında yasaklanma ile sonuçlanır."
+        "desc": "Kodun asıl yazarı olmanız veya kodu dağıtma hakkına sahip olmanız gerekir. Sızdırılmış veya çalınmış kod kullanırsanız hesabınız derhâl engellenir."
       },
       "5_2": {
         "title": "Açık Kaynak Lisansları",
-        "desc": "Eklentiniz açık kaynaklı bileşenler içeriyorsa, bu lisansların koşullarına uymalı ve gerekli atıfları eklemelisiniz."
+        "desc": "Eklentiniz açık kaynaklı bileşenler içeriyorsa bunların lisans koşullarına uymalısınız. Gerekli atıfları ve lisans dosyalarını eklenti arşivine ekleyin."
       },
       "5_3": {
         "title": "Kaldırma Hakkı",
-        "desc": "PumpkinMarket, mağazanın itibarına veya kullanıcı güvenliğine zarar verdiği tespit edilen herhangi bir eklentiyi kendi takdirine bağlı olarak kaldırma hakkını saklı tutar."
+        "desc": "PumpkinMarket, belirli bir yönerge teknik olarak ihlal edilmemiş olsa bile mağazanın itibarına veya kullanıcı güvenliğine zarar verdiği tespit edilen herhangi bir eklentiyi tamamen kendi takdirine bağlı olarak kaldırma hakkını saklı tutar."
       }
     },
     "page": {
@@ -605,8 +605,8 @@
     "refresh_console": "Konsolu Yenile",
     "rescan_notice": "{{scanned}} eklenti dosyası yeniden tarandı ve {{updated}} inceleme raporu güncellendi.",
     "loading": "Yetkili konsolu yükleniyor…",
-    "mfa_warning": "Yetkili hesaplarının moderasyon ve yönetici uç noktalarına erişebilmesi için İki Faktörlü Kimlik Doğrulama (2FA) veya bir Passkey gereklidir.",
-    "enable_mfa": "2FA / Passkey Etkinleştir",
+    "mfa_warning": "Yetkili hesaplarının moderasyon ve yönetim işlevlerine erişebilmesi için iki faktörlü kimlik doğrulama (2FA) veya geçiş anahtarı gerekir.",
+    "enable_mfa": "2FA veya geçiş anahtarını etkinleştir",
     "time_just_now": "Az önce",
     "time_m_ago": "{{count}}dk önce",
     "time_h_ago": "{{count}}sa önce",
@@ -810,7 +810,7 @@
       "onboarded_developers": "Kayıtlı Geliştiriciler",
       "verified_count": "({{count}} doğrulanmış)",
       "stripe_ready_sellers": "Stripe Hazır Satıcılar",
-      "mfa_secured": "2FA / Passkey Korumalı",
+      "mfa_secured": "2FA veya geçiş anahtarıyla korunanlar",
       "adoption_pct": "(%{{pct}} kullanım)",
       "staff_reviewers": "Yetkililer ve İncelemeciler",
       "admins_count": "{{count}} Yönetici",
@@ -846,8 +846,8 @@
       "icon_missing": "Mağaza Simgesi Yok",
       "screenshots_count": "{{count}} ekran görüntüsü",
       "dev_trust": "Geliştirici Güveni",
-      "mfa_active": "2FA/Passkey Aktif",
-      "mfa_none": "2FA/Passkey Yok",
+      "mfa_active": "2FA veya geçiş anahtarı etkin",
+      "mfa_none": "2FA ve geçiş anahtarı devre dışı",
       "open_reports_count": "{{count}} açık bildirim",
       "clean_reports": "Temiz bildirim geçmişi",
       "yes": "Evet",
@@ -1171,9 +1171,9 @@
       "commands_desc": "Eklentiniz tarafından kaydedilen komutları izinleri ve açıklamalarıyla birlikte listeleyin. Açıklamalar seçili dil sekmesine ({{lang}}) göre yerelleştirilir.",
       "no_commands": "Henüz komut eklenmedi. Komut kaydetmek için yukarıdaki \"Komut Ekle\" düğmesine tıklayın.",
       "command_label": "Komut",
-      "aliases_label": "Alternatifler (Aliases)",
+      "aliases_label": "Alternatif komut adları",
       "aliases_hint": "(isteğe bağlı, virgülle ayrılmış)",
-      "permission_label": "İzin Düğümü (Permission Node)",
+      "permission_label": "İzin düğümü",
       "cmd_desc_label": "Açıklama ({{lang}})",
       "cmd_desc_placeholder": "Bu komut ne işe yarar? ({{lang}})",
       "falls_back_to": "Yedek dil:",

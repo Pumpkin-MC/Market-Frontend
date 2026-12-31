@@ -28,7 +28,7 @@ import {
   Fingerprint, Plus, ShieldAlert, RefreshCw, Copy, Check, Terminal,
   Cloud, Pencil, X, Camera, Upload, Server
 } from 'lucide-react';
-import { getDevicePasskeyName } from '../../lib/deviceInfo';
+import { getDevicePasskeyName, sessionLabel } from '../../lib/deviceInfo';
 import { validateAndSanitizeImage, type ValidationError } from '../../lib/fileValidation';
 import { Select } from '../../components/Select';
 import '../../styles/account.css';
@@ -1617,14 +1617,14 @@ const SettingsPage = () => {
                             <span className={`ac-icon${s.is_current ? ' ac-icon-pumpkin' : ''}`}><DeviceIcon /></span>
                             <div className="ac-item-main">
                               <div className="ac-item-title">
-                                {s.device_name || s.os || t('accountUi.web_device')}
+                                {sessionLabel(s.device_name || s.os || 'Web Device', t)}
                                 {s.is_current && <span className="tag tag-solid tag-success">{t('accountUi.current_device')}</span>}
                               </div>
                               <div className="ac-meta">
-                                <span>{s.browser || t('accountUi.browser')}</span>
-                                {s.os && s.os !== s.device_name && <span>{s.os}</span>}
+                                <span>{sessionLabel(s.browser || 'Web Browser', t)}</span>
+                                {s.os && s.os !== s.device_name && <span>{sessionLabel(s.os, t)}</span>}
                                 {s.country && <span>{regionName(s, i18n.language)}</span>}
-                                {s.ip_address && <span className="mono">IP: {s.ip_address}</span>}
+                                {s.ip_address && <span className="mono">IP: {sessionLabel(s.ip_address, t)}</span>}
                                 <span>
                                   {s.is_current ? t('accountUi.active') : t('accountUi.last_active', { date: new Date(s.last_active_at).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' }) })}
                                 </span>

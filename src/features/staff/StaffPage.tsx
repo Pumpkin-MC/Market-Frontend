@@ -45,7 +45,8 @@ import { DEFAULT_LANGUAGE, languageTag } from '../../lib/languages';
 import { createPluginMatcher } from '../../lib/pluginListSearch';
 import { permissionScanLabel, staffPermissionScan } from '../../lib/wasmPermissions';
 import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
-import { SERVER_TAG_MAP } from '../servers/constants';
+import { serverTagLabel } from '../servers/format';
+import { staffPermissionLabel, wasmCapabilityLabel } from '../../lib/hostPermissionText';
 import { useAuth } from '../../app/auth';
 import { Select } from '../../components/Select';
 import { GuidelineRejectionPicker, RejectionReasonsList } from '../../components/GuidelineRejectionPicker';
@@ -180,6 +181,10 @@ const StaffPage = () => {
         if (role) return t('staffUi.role_log', { role: roleLabel(role[1].toLowerCase()) });
         return Object.hasOwn(STAFF_LABELS, value) ? t(STAFF_LABELS[value as keyof typeof STAFF_LABELS]) : value;
     };
+    const reporterLabel = (username?: string) => {
+        if (!username) return t('staffUi.unknown');
+        return username === 'Deleted User' ? t('staffUi.deleted_user') : `@${username}`;
+    };
     const reportReason = (reason: string) => {
         const preset = reportReasons.find(entry => entry.value === reason);
         return preset ? t(preset.key) : reason;
@@ -202,6 +207,10 @@ const StaffPage = () => {
         if (reason === 'Restored by Pumpkin Staff') return t('staffUi.restore_log');
         if (reason === 'Passed pre-launch & policy review') return t('staffUi.approve_log');
         if (reason === 'Approved during page inspection') return t('staffUi.inspection_log');
+        if (reason === 'Approved for publication') return t('staffUi.approved_for_publication');
+        if (reason === 'Removed via content report') return t('staffUi.removed_after_report');
+        if (reason === 'Report resolved') return t('staffUi.report_resolved');
+        if (reason === 'Report dismissed') return t('staffUi.report_dismissed');
         const role = reason?.match(/^Role updated to (user|reviewer|moderator|admin)$/);
         return role ? t('staffUi.role_log', { role: roleLabel(role[1]) }) : formatRejectionReasonSummary(reason, t);
     };
@@ -712,6 +721,7 @@ const StaffPage = () => {
         const matchesSearch =
             r.plugin_name?.toLowerCase().includes(q) ||
             r.reporter_username?.toLowerCase().includes(q) ||
+            reporterLabel(r.reporter_username).toLowerCase().includes(q) ||
             r.reason?.toLowerCase().includes(q) ||
             reportReason(r.reason)?.toLowerCase().includes(q) ||
             staffLabel(r.target_type)?.toLowerCase().includes(q) ||
@@ -922,7 +932,9 @@ const StaffPage = () => {
                   [t('staff.inspection.fields.sha256'), selectedItem.data.sha256 ? <code className="mono">{selectedItem.data.sha256}</code> : t('staff.inspection.no_binary')],
                   [
                       t('plugin.permission_scan.title'),
-                      scan.permissions?.length ? scan.permissions.join(', ') : permissionScanLabel(scan, t),
+                      scan.permissions?.length
+                          ? scan.permissions.map(id => staffPermissionLabel(id, t)).join(', ')
+                          : permissionScanLabel(scan, t),
                   ],
                   [
                       t('staff.inspection.fields.dependencies'),
@@ -934,7 +946,7 @@ const StaffPage = () => {
                   [
                       t('staff.inspection.fields.wasm_capabilities'),
                       inspection?.capabilities?.length
-                          ? inspection.capabilities.join(', ')
+                          ? inspection.capabilities.map((id: string) => wasmCapabilityLabel(id, t)).join(', ')
                           : scan.status === 'extracted'
                             ? t('staff.inspection.standard_sandbox')
                             : t('plugin.permission_scan.unknown'),
@@ -970,7 +982,7 @@ const StaffPage = () => {
                     [t('serversUi.javaAddress'), selectedItem.data.javaAddress || '—'],
                     [t('staffUi.bedrock'), selectedItem.data.bedrockAddress || '—'],
                     [t('serversUi.tagline'), selectedItem.data.tagline || '—'],
-                    [t('staffUi.tags'), selectedItem.data.tags?.length ? selectedItem.data.tags.map((tag: string) => SERVER_TAG_MAP[tag]?.labelKey ? t(SERVER_TAG_MAP[tag].labelKey) : tag).join(', ') : '—'],
+                    [t('staffUi.tags'), selectedItem.data.tags?.length ? selectedItem.data.tags.map((tag: string) => serverTagLabel(tag, t)).join(', ') : '—'],
                     [t('serversUi.website'), selectedItem.data.websiteUrl || '—'],
                     ['Discord', selectedItem.data.discordUrl || '—'],
                     [t('staffUi.live_status'), serverStatus(selectedItem.data)],
@@ -985,7 +997,7 @@ const StaffPage = () => {
                     [t('staff.inspection.fields.report_id'), selectedItem.data.id],
                     [t('staff.inspection.fields.target_type'), staffLabel(selectedItem.data.target_type)],
                     [t('staff.inspection.fields.plugin'), `${selectedItem.data.plugin_name} (${selectedItem.data.plugin_public_id})`],
-                    [t('staff.inspection.fields.reported_by'), `@${selectedItem.data.reporter_username}`],
+                    [t('staff.inspection.fields.reported_by'), reporterLabel(selectedItem.data.reporter_username)],
                     [t('staff.inspection.fields.reason'), reportReason(selectedItem.data.reason)],
                     ...(selectedItem.data.review_comment
                         ? [
@@ -1779,7 +1791,7 @@ const StaffPage = () => {
                                                 )}
                                             </div>
                                         </td>
-                                        <td>@{r.reporter_username}</td>
+                                        <td>{reporterLabel(r.reporter_username)}</td>
                                         <td>
                                             {r.status === 'open' ? (
                                                 <span className="tag tag-warning">{t('staff.status.open')}</span>

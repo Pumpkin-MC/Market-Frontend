@@ -1,9 +1,22 @@
 import { expect, test } from 'bun:test';
 import { createInstance } from 'i18next';
 import { LANGUAGE_OPTIONS, languageTag } from '../src/lib/languages.ts';
-import { hostPermissionText } from '../src/lib/hostPermissionText.ts';
+import { hostPermissionText, staffPermissionLabel, wasmCapabilityLabel } from '../src/lib/hostPermissionText.ts';
 import en from '../src/locales/en_us.json';
 import zh from '../src/locales/zh_cn.json';
+import zhUi from '../src/locales/ui/zh_cn.json';
+
+test('staff labels translate known Wasm capabilities and retain exact permission IDs', async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: 'zh-CN', resources: { 'zh-CN': { translation: { ...zh, ...zhUi } } } });
+  expect(wasmCapabilityLabel('scheduler', i18n.t)).toBe(zhUi.staffUi.scheduler);
+  expect(wasmCapabilityLabel('constructor', i18n.t)).toBe('constructor');
+  const dns = staffPermissionLabel('network.dns', i18n.t);
+  expect(dns).toContain(zh.plugin.host_permissions.network_dns.label);
+  expect(dns).toContain('network.dns');
+  expect(staffPermissionLabel('sys.env.Java.Home', i18n.t)).toContain('sys.env.Java.Home');
+  expect(staffPermissionLabel('fs.custom', i18n.t).split('fs.custom')).toHaveLength(2);
+});
 
 test('risk labels and inspection hints switch languages without the UI chunk', async () => {
   const i18n = createInstance();

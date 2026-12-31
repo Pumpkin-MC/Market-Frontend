@@ -3,10 +3,26 @@ import { createInstance } from 'i18next';
 import { formErrorText } from '../src/features/account/formError.ts';
 import { validateAndSanitizeImage, validateWasmFile } from '../src/lib/fileValidation.ts';
 import { regionName } from '../src/lib/regions.ts';
+import { playerBreakdownLabel, pluginLanguageLabel } from '../src/features/servers/format.ts';
 import { formatAudienceCount, readAudienceRows } from '../src/features/studio/useAnalytics.ts';
 import { createPluginMatcher } from '../src/lib/pluginListSearch.ts';
 import en from '../src/locales/ui/en_us.json';
 import zh from '../src/locales/ui/zh_cn.json';
+
+test('linked server telemetry translates backend labels without renaming client brands', async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: 'zh-CN', resources: { 'zh-CN': { translation: zh } } });
+  const names = new Intl.DisplayNames('zh-CN', { type: 'language', fallback: 'none' });
+  const label = (key, value) => playerBreakdownLabel(key, value, names, i18n.t);
+  expect(label('locales', 'Chinese Traditional')).toBe(names.of('zh-Hant'));
+  expect(label('locales', 'English (UK)')).toBe(names.of('en-GB'));
+  expect(label('locales', 'af_za')).toBe(names.of('af-ZA'));
+  expect(label('locales', 'unrecognized locale')).toBe('unrecognized locale');
+  expect(label('viewDistances', '12 chunks')).toBe('12 个区块');
+  expect(label('clientBrands', '12 chunks')).toBe('12 chunks');
+  expect(pluginLanguageLabel('Wasm (Unknown)', i18n.t)).toBe(zh.serversUi.unknownWasm);
+  expect(pluginLanguageLabel('MoonBit', i18n.t)).toBe('MoonBit');
+});
 
 test('form errors follow language changes without exposing English API messages', async () => {
   const i18n = createInstance();

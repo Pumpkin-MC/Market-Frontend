@@ -25,7 +25,7 @@
     "team": "Team"
   },
   "home": {
-    "hero_title": "Next-Gen Minecraft Server-Plugins",
+    "hero_title": "Minecraft-Server-Plugins der nächsten Generation",
     "hero_subtitle": "Entdecke, kaufe und nutze blitzschnelle WebAssembly-Plugins für PumpkinMC.",
     "search_cta": "Finde dein nächstes Plugin...",
     "trending": "Beliebte Plugins",
@@ -54,7 +54,7 @@
       "not_applicable_detail": "Wasm-Core-Module deklarieren keine Komponentenberechtigungen. Die Zugriffsrechte werden aus den Importen abgeleitet.",
       "unknown": "Unbekannt",
       "shutdown": "Server herunterfahren",
-      "shutdown_detail": "Das Plugin darf das Herunterfahren des Minecraft-Servers einleiten."
+      "shutdown_detail": "Dieses Plugin fordert die Berechtigung an, den Minecraft-Server herunterzufahren."
     },
     "buy_now": "Jetzt kaufen",
     "pre_order": "Vorbestellen",
@@ -100,7 +100,7 @@
       "modal_title": "Problem melden",
       "reason_malware": "Schadcode oder Sicherheitsrisiko",
       "reason_broken": "Plugin funktioniert überhaupt nicht",
-      "reason_misleading": "Irreführende Beschreibung oder falsche Features",
+      "reason_misleading": "Irreführende Beschreibung oder falsche Angaben zum Funktionsumfang",
       "reason_other": "Sonstiger Richtlinienverstoß",
       "details_placeholder": "Bitte gib weitere Details an...",
       "submit": "Meldung absenden",
@@ -144,7 +144,7 @@
       },
       "network_udp_connect": {
         "label": "Verbundene UDP-Sockets",
-        "description": "Das Plugin darf über verbundene UDP-Sockets Datagramme senden und empfangen."
+        "description": "Das Plugin darf über einen verbundenen UDP-Socket Datagramme an die Gegenstelle senden und von ihr empfangen."
       },
       "network_udp_bind": {
         "label": "UDP-Ports binden",
@@ -152,7 +152,7 @@
       },
       "network_udp_outgoingdatagram": {
         "label": "Ausgehende UDP-Datagramme",
-        "description": "Diese Berechtigung erlaubt nur das Senden von Datagrammen über einen unverbundenen UDP-Socket."
+        "description": "Das Plugin darf Datagramme über einen unverbundenen UDP-Socket senden. Diese Berechtigung allein erlaubt es nicht, Antworten zu empfangen."
       },
       "network_loopback": {
         "label": "Nur lokale Verbindungen",
@@ -164,7 +164,7 @@
       },
       "http_outbound": {
         "label": "Ausgehende HTTP- und HTTPS-Anfragen",
-        "description": "Das Plugin darf über WASI HTTP Anfragen per HTTP und HTTPS senden."
+        "description": "Das Plugin darf über WASI HTTP Anfragen per HTTP und HTTPS an entfernte Server senden."
       },
       "fs_read_data": {
         "label": "Plugin-Datenordner (Lesen)",
@@ -196,7 +196,7 @@
       },
       "server_shutdown": {
         "label": "Server herunterfahren",
-        "description": "Das Plugin darf das Herunterfahren des Minecraft-Servers einleiten."
+        "description": "Dieses Plugin fordert die Berechtigung an, den Minecraft-Server herunterzufahren."
       },
       "env_variable": {
         "label": "Umgebungsvariable ({{name}})",
@@ -250,8 +250,8 @@
     "onboarding": {
       "title": "Entwicklerprofil erstellen",
       "badge": "Entwicklerportal",
-      "subtitle_paid": "Richte dein Creator-Profil und deine Verkäufer-Identität ein, um Plugins zu verkaufen.",
-      "subtitle_free": "Richte dein Creator-Profil ein, um kostenlose Plugins für die Community zu veröffentlichen.",
+      "subtitle_paid": "Richte dein Entwicklerprofil und deine Verkäuferdaten ein, um Plugins zu verkaufen.",
+      "subtitle_free": "Richte dein Entwicklerprofil ein, um kostenlose Plugins für die Community zu veröffentlichen.",
       "step_profile": "Profil",
       "step_seller": "Verkäuferdaten",
       "step_links": "Links",
@@ -283,7 +283,7 @@
       "agreement_label": "Ich akzeptiere die Entwickler-Vertriebsvereinbarung und bestätige die Richtigkeit aller Angaben.",
       "btn_continue": "Weiter ->",
       "btn_back": "Zurück",
-      "btn_complete": "Onboarding abschließen",
+      "btn_complete": "Einrichtung abschließen",
       "btn_connect_stripe": "Speichern & Auszahlungen einrichten ->",
       "step_account_type": "Kontotyp",
       "org_type_label": "Organisationstyp:",
@@ -373,7 +373,7 @@
     "no_account": "Noch kein Konto?",
     "have_account": "Bereits ein Konto?",
     "two_factor_title": "Zwei-Faktor-Authentifizierung",
-    "two_factor_prompt": "Gib den 6-stelligen Code deiner Authenticator-App ein:",
+    "two_factor_prompt": "Gib den sechsstelligen Code aus deiner Authentifizierungs-App ein:",
     "verify_code": "Code bestätigen",
     "reset_password_title": "Passwort zurücksetzen",
     "reset_password_instructions": "Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen.",
@@ -381,7 +381,7 @@
   },
   "cookie": {
     "banner_title": "Cookie-Einstellungen",
-    "banner_desc": "Wir nutzen notwendige Cookies zur Anmeldung und optionale Cookies zur Analyse.",
+    "banner_desc": "Wir verwenden notwendige Cookies, damit du angemeldet bleibst, und optionale Cookies, um den Datenverkehr auf der Website zu analysieren und die Leistung zu verbessern.",
     "accept_all": "Alle akzeptieren",
     "reject_non_essential": "Nur notwendige",
     "customize": "Einstellungen anpassen",
@@ -454,11 +454,11 @@
     "items": {
       "1_1_1": {
         "title": "Diffamierend oder diskriminierend",
-        "desc": "Inhalte, die diffamierend, diskriminierend oder böswillig sind, einschließlich abwertender Bezüge zu Religion, Herkunft, sexueller Orientierung, Geschlecht oder anderen geschützten Gruppen."
+        "desc": "Verleumderische, diskriminierende oder böswillige Inhalte, einschließlich Äußerungen und Anspielungen zu Religion, rassistischen Zuschreibungen, sexueller Orientierung, Geschlecht, nationaler oder ethnischer Herkunft oder anderen gezielt angegriffenen Gruppen."
       },
       "1_1_2": {
         "title": "Gewalt",
-        "desc": "Realistische Darstellungen körperlicher Gewalt gegen Menschen oder Tiere sowie Inhalte, die Selbstverletzung oder illegale Handlungen fördern."
+        "desc": "Realistische Darstellungen von körperlichen Verletzungen oder Gewalt gegen Menschen oder Tiere. Inhalte, die zu Selbstverletzung oder rechtswidrigen Handlungen anregen."
       },
       "1_1_3": {
         "title": "Sexuelle Inhalte",
@@ -466,11 +466,11 @@
       },
       "1_1_4": {
         "title": "Belästigung",
-        "desc": "Funktionen, die Doxxing, Stalking oder gezielte Belästigung von Spielern ermöglichen."
+        "desc": "Funktionen, die gezielt das Veröffentlichen privater Daten, die Nachstellung oder die Belästigung von Spielern auf dem Server erleichtern sollen."
       },
       "1_2_1": {
         "title": "Schadsoftware",
-        "desc": "Plugins dürfen keinen Schadcode enthalten. Dazu gehören Viren, Backdoors, versteckte „OP\"-Befehle oder Code, der ohne Wissen des Serverbetreibers Aktionen ausführt."
+        "desc": "Plugins dürfen keinen Schadcode enthalten. Dazu gehören Viren, Hintertüren, versteckte „OP“-Befehle und Code, der ohne Wissen des Serverbetreibers Aktionen ausführt."
       },
       "1_2_2": {
         "title": "Phishing",
@@ -478,7 +478,7 @@
       },
       "1_2_3": {
         "title": "Remote-Codeausführung",
-        "desc": "Plugins dürfen keinen beliebigen Code aus externen Quellen herunterladen und ausführen, der nicht im geprüften WASM-Binary enthalten war."
+        "desc": "Plugins dürfen keinen Code aus externen Quellen herunterladen und ausführen, der nicht in der ursprünglich vom Marktplatz genehmigten WASM-Binärdatei enthalten war."
       },
       "1_3_1": {
         "title": "Transparenz",
@@ -494,15 +494,15 @@
       },
       "2_1_1": {
         "title": "Mindestfunktionalität",
-        "desc": "Plugins müssen das Servererlebnis sinnvoll erweitern. Triviale Einzelbefehl-Wrapper, leere Platzhalter-Plugins oder ungeprüfte KI-Skripte werden abgelehnt."
+        "desc": "Plugins müssen die Funktionen des Servers sinnvoll erweitern. Wir lehnen Plugins ab, die lediglich einen einzelnen Befehl aufrufen oder keine Funktion haben. Das gilt auch für nachlässig erstellte oder ungeprüfte KI-generierte Skripte."
       },
       "2_1_2": {
         "title": "Stabilität",
-        "desc": "Plugins, die im normalen Betrieb Abstürze oder Einfrieren des Servers verursachen, werden abgelehnt oder entfernt."
+        "desc": "Plugins, die den Server im normalen Betrieb zum Absturz bringen oder einfrieren lassen, werden entfernt."
       },
       "2_2_1": {
         "title": "Screenshots",
-        "desc": "Screenshots müssen die tatsächliche Oberfläche oder Effekte des Plugins im Spiel widerspiegeln. Verwende keine themenfremden Stockbilder oder irreführenden KI-Grafiken."
+        "desc": "Screenshots müssen die tatsächliche Oberfläche des Plugins, eine eigene Benutzeroberfläche oder ein eigenes Webpanel oder die Effekte im Spiel korrekt zeigen. Verwende anstelle echter Screenshots weder unpassende Archivbilder noch irreführende KI-generierte Grafiken."
       },
       "2_2_2": {
         "title": "Kategorisierung",
@@ -510,7 +510,7 @@
       },
       "2_2_3": {
         "title": "Beschreibungen",
-        "desc": "Verwende keine irrelevanten Suchbegriffe oder „Tag-Spam\" in der Beschreibung, um Suchergebnisse zu manipulieren."
+        "desc": "Verwende in der Beschreibung keine irrelevanten Suchbegriffe oder übermäßig viele Schlagwörter, um die Suchergebnisse zu manipulieren."
       },
       "2_3_1": {
         "title": "CPU-Auslastung",
@@ -518,7 +518,7 @@
       },
       "2_3_2": {
         "title": "Speicherlecks",
-        "desc": "Stelle sicher, dass dein WASM-Binary über lange Laufzeiten keinen Arbeitsspeicher verliert."
+        "desc": "Stelle sicher, dass deine WASM-Binärdatei auch bei langen Laufzeiten keine Speicherlecks verursacht."
       },
       "3_1_1": {
         "title": "Integrierte Zahlungen",
@@ -526,10 +526,10 @@
       },
       "3_1_2": {
         "title": "Digitale Güter",
-        "desc": "Plugins dürfen Funktionen nicht über externe „Keys\" oder „Codes\" freischalten, die außerhalb des Marktplatzes erworben wurden."
+        "desc": "Plugins dürfen keine Funktionen über externe Schlüssel oder Codes freischalten, die außerhalb des Marktplatzes erworben wurden."
       },
       "3_2_1": {
-        "title": "Lockvogelangebote (Bait & Switch)",
+        "title": "Lockvogelangebote",
         "desc": "Plugins dürfen nach der Freigabe ihren Hauptzweck nicht ändern oder wesentliche Funktionen hinter unerwarteten Bezahlschranken verbergen."
       },
       "3_2_2": {
@@ -538,11 +538,11 @@
       },
       "3_2_3": {
         "title": "Betrug",
-        "desc": "Betrügerische Plugins oder „Vaporware\" führen zu einer sofortigen dauerhaften Sperre und einer möglichen Rückerstattung an alle betroffenen Nutzer."
+        "desc": "Betrügerische Plugins oder Plugins, die nur angekündigt und nie ausgeliefert werden, führen zu einer sofortigen dauerhaften Sperre. Alle betroffenen Nutzer können eine Rückerstattung erhalten."
       },
       "4_1_1": {
         "title": "Originalität",
-        "desc": "Konkurrierende Plugins sind willkommen, wenn sie echte Verbesserungen bieten. Reine Klone oder Vorlagen-Duplikate mit geringerem Funktionsumfang als bestehende Plugins werden abgelehnt."
+        "desc": "Weitere Plugins in bestehenden Kategorien sind willkommen, wenn sie spürbare Verbesserungen bieten, etwa eine höhere Leistung, mehr Konfigurationsmöglichkeiten, Datenbankunterstützung oder aktive Pflege. Einfache Kopien oder bloße Duplikate von Vorlagen mit weniger Funktionen als etablierte Plugins werden abgelehnt."
       },
       "4_1_2": {
         "title": "Spam",
@@ -558,15 +558,15 @@
       },
       "5_1": {
         "title": "Geistiges Eigentum",
-        "desc": "Du musst der ursprüngliche Urheber des Codes sein oder das rechtliche Nutzungsrecht zur Verbreitung besitzen. Die Verwendung geleakter oder gestohlener Inhalte führt zum sofortigen Ausschluss."
+        "desc": "Du musst den Code selbst geschrieben haben oder zu seiner Verbreitung berechtigt sein. Die Verwendung von unbefugt veröffentlichtem oder gestohlenem Code führt zum sofortigen Ausschluss."
       },
       "5_2": {
         "title": "Open-Source-Lizenzen",
-        "desc": "Wenn dein Plugin Open-Source-Komponenten enthält, musst du deren Lizenzbedingungen einhalten und erforderliche Lizenzhinweise beifügen."
+        "desc": "Wenn dein Plugin Open-Source-Komponenten enthält, musst du deren Lizenzbedingungen einhalten. Lege dem Plugin-Archiv die erforderlichen Urheberhinweise und Lizenzdateien bei."
       },
       "5_3": {
         "title": "Recht auf Entfernung",
-        "desc": "PumpkinMarket behält sich das Recht vor, Plugins nach eigenem Ermessen zu entfernen, wenn sie dem Ruf des Marktplatzes oder der Sicherheit der Nutzer schaden."
+        "desc": "PumpkinMarket behält sich das Recht vor, nach eigenem Ermessen jedes Plugin zu entfernen, das den Ruf des Marktplatzes oder die Sicherheit der Nutzer beeinträchtigt, auch wenn es formal gegen keine konkrete Richtlinie verstößt."
       }
     },
     "page": {
@@ -619,7 +619,7 @@
       "claimed_count": "{{count}} Übernommen",
       "needs_changes_count": "{{count}} Änderungen nötig",
       "all_plugins": "Alle Plugins",
-      "live_count": "{{count}} Live",
+      "live_count": "{{count}} veröffentlicht",
       "drafts_count": "{{count}} Entwürfe",
       "total_count": "{{count}} Gesamt",
       "flagged_content": "Gemeldete Inhalte",
@@ -628,7 +628,7 @@
       "plugin_review_reports": "Plugin- & Bewertungsmeldungen",
       "users_security": "Nutzer & Sicherheit",
       "active_count": "{{count}} Aktiv",
-      "verified_devs_count": "{{count}} Verifizierte Devs",
+      "verified_devs_count": "{{count}} verifizierte Entwickler",
       "mfa_users_count": "{{count}} mit 2FA oder Passkey",
       "platform_analytics": "Plattform-Analysen",
       "uploaded_30d": "+{{count}} (30 T.)",
@@ -713,13 +713,13 @@
       "reporter": "Melder",
       "user": "Nutzer",
       "email": "E-Mail",
-      "security_dev": "Sicherheit & Dev",
+      "security_dev": "Sicherheit und Entwicklerprofil",
       "role": "Rolle",
       "date": "Datum",
       "moderator": "Moderator",
       "action": "Aktion",
       "reason_policy": "Grund / Richtlinienhinweis",
-      "update_details": "Update- / Release-Details",
+      "update_details": "Details zur Aktualisierung oder Veröffentlichung",
       "when": "Wann",
       "no_build": "Kein Build",
       "verified": "Verifiziert",
@@ -789,19 +789,19 @@
       "week_7d": "Woche (7 T.)",
       "month_30d": "Monat (30 T.)",
       "year_365d": "Jahr (365 T.)",
-      "plugin_updates_releases": "Plugin-Updates & Releases",
+      "plugin_updates_releases": "Plugin-Aktualisierungen und Veröffentlichungen",
       "updated": "Aktualisiert",
       "registered_users": "Registrierte Nutzer",
       "total": "Gesamt",
       "platform_downloads": "Plattform-Downloads",
       "all_time": "Gesamtzeitraum",
-      "chart_uploads_title": "Plugin-Uploads & Versions-Releases ({{period}})",
+      "chart_uploads_title": "Plugin-Uploads und neue Versionen ({{period}})",
       "chart_users_title": "Nutzerregistrierungen & eindeutige Downloads ({{period}})",
       "past_7_days": "Letzte 7 Tage",
       "past_30_days": "Letzte 30 Tage",
       "past_12_months": "Letzte 12 Monate",
       "new_plugins": "Neue Plugins",
-      "version_releases": "Versions-Releases",
+      "version_releases": "Neue Versionen",
       "new_users": "Neue Nutzer",
       "downloads": "Downloads",
       "user_dev_breakdown": "Nutzer- & Entwicklerübersicht",
@@ -814,7 +814,7 @@
       "adoption_pct": "({{pct}}% Nutzung)",
       "staff_reviewers": "Team & Prüfer",
       "admins_count": "{{count}} Admins",
-      "mods_count": "{{count}} Mods",
+      "mods_count": "Moderatoren: {{count}}",
       "reviewers_count": "{{count}} Prüfer",
       "catalog_distribution": "Katalog- & Kategorienverteilung",
       "published_count": "{{count}} Veröffentlicht",
@@ -829,14 +829,14 @@
       "new_uploads": "Neue Uploads",
       "badge_updated": "AKTUALISIERT",
       "badge_new_upload": "NEUER UPLOAD",
-      "releases_count": "{{count}} Release(s)"
+      "releases_count": "Versionen: {{count}}"
     },
     "inspection": {
       "plugin_title": "{{name}} — Prüfung",
-      "item_title": "{{type}} Details",
+      "item_title": "Details zu {{type}}",
       "prelaunch_heading": "Automatische Vorab- & Richtlinienprüfung",
       "wasm_binary": "WASM-Binärdatei",
-      "wasm_uploaded": "Hochgeladen ({{size}}) · {{count}} Release(s)",
+      "wasm_uploaded": "Hochgeladen ({{size}}) · Versionen: {{count}}",
       "wasm_missing": "Fehlende WASM-Binärdatei",
       "store_docs": "Store-Dokumentation",
       "docs_ready": "Beschreibung bereit · {{count}} Befehl(e)",
@@ -855,7 +855,7 @@
       "none": "Keine",
       "not_provided": "Nicht angegeben",
       "no_binary": "Keine Binärdatei hochgeladen",
-      "standard_sandbox": "Standard-Sandbox (Events, Befehle)",
+      "standard_sandbox": "Standard-Sandbox (Ereignisse, Befehle)",
       "deleted_at": "Gelöscht am {{date}}",
       "no_reason": "Kein Grund angegeben",
       "fields": {
@@ -1059,14 +1059,14 @@
       "select_country": "Land auswählen...",
       "badge_free": "Kostenlose Uploads",
       "badge_paid": "Kostenpflichtige Plugins",
-      "profile_free": "Kostenloses Creator-Profil",
+      "profile_free": "Kostenloses Entwicklerprofil",
       "profile_paid": "Kommerzielles Verkäuferprofil",
       "meta_display": "Anzeigename:",
       "meta_email": "E-Mail:",
       "security_verified_title": "Sicherheit bestätigt:",
       "security_verified_desc": "2FA- / Passkey-Schutz ist auf deinem Konto aktiv.",
       "security_req_title": "Sicherheitsanforderung für Entwickler",
-      "security_req_desc": "Um Plugins zu veröffentlichen, richte vor dem Abschließen einen Passkey oder eine 2FA-Authenticator-App ein.",
+      "security_req_desc": "Richte vor Abschluss der Einrichtung einen Passkey oder eine Authentifizierungs-App für 2FA ein, um Plugins veröffentlichen zu können.",
       "terms_prefix": "Ich akzeptiere die",
       "terms_dda": "Entwickler-Vertriebsvereinbarung",
       "terms_tos": "Nutzungsbedingungen",
@@ -1108,7 +1108,7 @@
     "readiness": {
       "badge_publish": "Veröffentlichen",
       "badge_error": "Fehler",
-      "badge_live": "Live",
+      "badge_live": "Veröffentlicht",
       "badge_ready": "Bereit",
       "badge_missing": "Fehlt",
       "checking": "Store-Anforderungen werden geprüft…",
@@ -1193,24 +1193,24 @@
     },
     "update": {
       "title": "Update veröffentlichen",
-      "subtitle": "Veröffentliche eine neue Version deines Plugins. Wähle deinen Release-Kanal, lade die Binärdatei hoch und füge Release-Notes hinzu.",
+      "subtitle": "Veröffentliche eine neue Version deines Plugins. Wähle den Veröffentlichungskanal, lade die Binärdatei hoch und füge Versionshinweise hinzu.",
       "published_title": "Update veröffentlicht!",
       "published_desc": "Deine neue Version wurde erfolgreich im Kanal {{track}} veröffentlicht.",
       "tfa_required_title": "Zwei-Faktor-Authentifizierung (2FA) erforderlich.",
       "tfa_required_desc": "Um Server zu schützen und unbefugte Plugin-Uploads zu verhindern, ist vor dem Veröffentlichen von Updates 2FA erforderlich.",
-      "release_track": "Release-Kanal",
+      "release_track": "Veröffentlichungskanal",
       "track_stable_label": "Produktion (Stabil)",
       "track_stable_desc": "Für alle Nutzer auf dem gesamten Marktplatz verfügbar.",
       "track_beta_label": "Beta",
       "track_beta_desc": "Öffentliche Beta-Version zum Testen durch die Community.",
       "track_alpha_label": "Alpha / Test",
       "track_alpha_desc": "Vorab-Build für Tester.",
-      "stable_warning": "Produktions-Releases sind sofort für alle Nutzer sichtbar. Stelle sicher, dass dein Build gründlich getestet wurde.",
+      "stable_warning": "Stabile Versionen sind sofort für alle Nutzer sichtbar. Teste die neue Version vor der Veröffentlichung gründlich.",
       "prerelease_notice": "Vorab-Kanäle ({{track}}) ermöglichen Tests durch die Community vor der Freigabe in der Produktion.",
       "version_details": "Versionsdetails",
       "version_tag": "Versions-Tag",
       "version_tag_hint": "(optional — z. B. 1.2.3)",
-      "release_notes": "Release-Notes",
+      "release_notes": "Versionshinweise",
       "release_notes_placeholder": "Was ist neu in dieser Version?\n\n- Absturz beim Start behoben\n- Unterstützung für Multi-World hinzugefügt\n- Leistung um 30 % verbessert",
       "plugin_binary": "Plugin-Binärdatei",
       "validating_wasm": "WebAssembly-Binärstruktur wird geprüft…",
@@ -1248,9 +1248,9 @@
       "end_sale": "Aktion beenden",
       "preorder_title": "Vorbestellungsmodus",
       "accept_preorders": "Vorbestellungen annehmen",
-      "accept_preorders_desc": "Markiere dieses Plugin als vorbestellbar. Wenn du das erste Release veröffentlichst oder die Vorbestellung deaktivierst, werden alle Vorbesteller automatisch per E-Mail benachrichtigt.",
+      "accept_preorders_desc": "Biete dieses Plugin zur Vorbestellung an. Wenn du die erste Version veröffentlichst oder Vorbestellungen deaktivierst, werden alle Vorbesteller automatisch per E-Mail benachrichtigt.",
       "expected_release_date": "Voraussichtliches Veröffentlichungsdatum",
-      "expected_release_hint": "Wird auf der Store-Seite angezeigt, damit Käufer wissen, wann das Release erscheint.",
+      "expected_release_hint": "Das Datum wird auf der Pluginseite angezeigt, damit Käufer wissen, wann die Version erscheinen soll.",
       "pricing_error": "Preisfehler",
       "save_success": "Preiseinstellungen erfolgreich gespeichert!",
       "saving": "Wird gespeichert…",
@@ -1401,12 +1401,12 @@
     "settings": {
       "lead": "Entwickler-",
       "rest": "Konto & Auszahlungen",
-      "sub": "Verwalte deine Creator-Identität, Support-Informationen und Auszahlungseinstellungen.",
+      "sub": "Verwalte dein Entwicklerprofil, deine Supportdaten und deine Auszahlungseinstellungen.",
       "become_dev_title": "Entwickler werden",
       "become_dev_desc": "Schalte Entwicklerfunktionen frei, um kostenlose oder kostenpflichtige Plugins auf PumpkinMarket zu veröffentlichen.",
       "no_profile_title": "Du hast noch kein Entwicklerprofil eingerichtet.",
-      "no_profile_desc": "Einzelentwickler und Organisationen können Plugins für 0 € veröffentlichen. Starte jetzt dein Onboarding!",
-      "complete_onboarding_btn": "Entwickler-Onboarding abschließen",
+      "no_profile_desc": "Einzelentwickler und Organisationen können Plugins kostenlos veröffentlichen. Richte jetzt dein Profil ein!",
+      "complete_onboarding_btn": "Einrichtung des Entwicklerprofils abschließen",
       "identity_title": "Entwickler-Identität",
       "identity_desc": "Deine öffentlichen Entwicklerinformationen, die auf Plugin-Seiten angezeigt werden.",
       "avatar_label": "Entwickler-Profilbild",
@@ -1436,7 +1436,7 @@
       "payout_connected_desc": "Deine Auszahlungen sind aktiv und bereit, Einnahmen aus kostenpflichtigen Plugin-Verkäufen zu empfangen.",
       "opening": "Wird geöffnet…",
       "go_to_payout_dashboard": "Zum Auszahlungs-Dashboard →",
-      "payout_incomplete": "Auszahlungs-Onboarding unvollständig",
+      "payout_incomplete": "Auszahlungen noch nicht vollständig eingerichtet",
       "payout_incomplete_desc": "Dein Konto wurde erstellt, ist aber noch nicht vollständig aktiviert.",
       "redirecting": "Weiterleitung…",
       "continue_payout_setup": "Auszahlungseinrichtung fortsetzen →",

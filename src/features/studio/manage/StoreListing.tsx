@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Check, CircleAlert, ImageIcon, Plus, Save, Search, X, ShieldCheck, Lock, Trash2 } from 'lucide-react';
 import { categoryOptions } from '../../../lib/categories';
-import { normalizeLocaleKey } from '../../../lib/languages';
+import { getLocaleName, normalizeLocaleKey } from '../../../lib/languages';
 import {
     DEFAULT_LOCALE, descriptionDrafts, listingLocaleKey, serializeDescriptions,
     withDefaultDescription, type DescriptionDrafts,
@@ -37,14 +37,6 @@ const LOCALE_CODES = [
     'su','sw','sv','tg','tl','ta','tt','te','th','tr','tk',
     'uk','ur','ug','uz','vi','cy','xh','yi','yo','zu',
 ];
-
-function getLocaleName(names: Intl.DisplayNames, code: string) {
-    try {
-        return names.of(normalizeLocaleKey(code)) ?? code;
-    } catch {
-        return code;
-    }
-}
 
 type PickerProps = {
     usedCodes: string[];

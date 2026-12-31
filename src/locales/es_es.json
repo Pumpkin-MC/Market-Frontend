@@ -54,7 +54,7 @@
       "not_applicable_detail": "Los módulos Wasm básicos no declaran permisos de componentes. El acceso se deduce de las importaciones.",
       "unknown": "Desconocido",
       "shutdown": "Apagado del servidor",
-      "shutdown_detail": "Permite iniciar el apagado del servidor de Minecraft."
+      "shutdown_detail": "Este plugin solicita permiso para apagar el servidor de Minecraft."
     },
     "buy_now": "Comprar ahora",
     "pre_order": "Reservar",
@@ -196,7 +196,7 @@
       },
       "server_shutdown": {
         "label": "Apagado del servidor",
-        "description": "Permite iniciar el apagado del servidor de Minecraft."
+        "description": "Este plugin solicita permiso para apagar el servidor de Minecraft."
       },
       "env_variable": {
         "label": "Variable de entorno ({{name}})",
@@ -373,7 +373,7 @@
     "no_account": "¿No tienes cuenta?",
     "have_account": "¿Ya tienes una cuenta?",
     "two_factor_title": "Autenticación en Dos Pasos",
-    "two_factor_prompt": "Ingresa el código de 6 dígitos de tu app autenticadora:",
+    "two_factor_prompt": "Introduce el código de 6 dígitos de tu aplicación de autenticación.",
     "verify_code": "Verificar código",
     "reset_password_title": "Restablecer Contraseña",
     "reset_password_instructions": "Introduce tu correo para enviarte el enlace de restablecimiento.",
@@ -381,7 +381,7 @@
   },
   "cookie": {
     "banner_title": "Preferencias de Cookies",
-    "banner_desc": "Usamos cookies esenciales para tu sesión y cookies opcionales para análisis de rendimiento.",
+    "banner_desc": "Usamos cookies esenciales para mantener tu sesión iniciada y cookies opcionales para analizar el tráfico del sitio y mejorar su rendimiento.",
     "accept_all": "Aceptar todas",
     "reject_non_essential": "Solo esenciales",
     "customize": "Personalizar",
@@ -454,7 +454,7 @@
     "items": {
       "1_1_1": {
         "title": "Difamatorio o discriminatorio",
-        "desc": "Contenido difamatorio, discriminatorio o malintencionado, incluidas referencias sobre religión, raza, orientación sexual, género u origen étnico."
+        "desc": "Contenido difamatorio, discriminatorio o malintencionado, incluidas las referencias o los comentarios sobre religión, raza, orientación sexual, género, origen nacional o étnico u otros grupos objeto de ataques."
       },
       "1_1_2": {
         "title": "Violencia",
@@ -466,7 +466,7 @@
       },
       "1_1_4": {
         "title": "Acoso",
-        "desc": "Funciones diseñadas para facilitar el doxxing, el acecho o el acoso dirigido a jugadores del servidor."
+        "desc": "Funciones destinadas a facilitar la divulgación no autorizada de datos personales, el acecho o el acoso dirigido a jugadores del servidor."
       },
       "1_2_1": {
         "title": "Malware",
@@ -478,7 +478,7 @@
       },
       "1_2_3": {
         "title": "Ejecución remota",
-        "desc": "Los plugins no deben descargar ni ejecutar código arbitrario de fuentes externas que no estuviera incluido en el binario WASM aprobado."
+        "desc": "Los plugins no deben descargar y ejecutar código arbitrario de fuentes externas que no estuviera incluido en el binario WASM original aprobado por la tienda."
       },
       "1_3_1": {
         "title": "Transparencia",
@@ -494,15 +494,15 @@
       },
       "2_1_1": {
         "title": "Funcionalidad mínima",
-        "desc": "Los plugins deben aportar una ampliación significativa a la experiencia del servidor. Se rechazarán plugins vacíos, envoltorios triviales de un solo comando o scripts generados por IA sin revisar."
+        "desc": "Los plugins deben mejorar de forma significativa la experiencia en el servidor. Se rechazarán los que se limiten a encapsular un único comando, los plugins vacíos y los scripts generados por IA con poco trabajo o sin revisar."
       },
       "2_1_2": {
         "title": "Estabilidad",
-        "desc": "Los plugins que provoquen cierres inesperados o bloqueos del servidor durante el funcionamiento normal serán rechazados o eliminados."
+        "desc": "Se eliminarán los plugins que provoquen cierres inesperados o bloqueos del servidor durante su funcionamiento normal."
       },
       "2_2_1": {
         "title": "Capturas de pantalla",
-        "desc": "Las capturas de pantalla deben reflejar con precisión la interfaz real o los efectos del plugin en el juego. No utilices imágenes de archivo irrelevantes ni arte engañoso generado por IA."
+        "desc": "Las capturas de pantalla deben mostrar fielmente la interfaz real del plugin, su interfaz personalizada o panel web, o sus efectos en el juego. No sustituyas las capturas reales por imágenes de archivo sin relación con el plugin ni por ilustraciones engañosas generadas por IA."
       },
       "2_2_2": {
         "title": "Categorización",
@@ -522,7 +522,7 @@
       },
       "3_1_1": {
         "title": "Pagos integrados",
-        "desc": "Todas las transacciones de plugins deben realizarse a través del sistema de PumpkinMarket. No se permite enlazar a Patreon, PayPal u otros sitios de pago externos."
+        "desc": "Todas las transacciones de plugins deben realizarse a través del sistema de PumpkinMarket. No se permiten enlaces a Patreon, PayPal u otros sitios de pago externos en el plugin ni en su descripción."
       },
       "3_1_2": {
         "title": "Bienes digitales",
@@ -538,11 +538,11 @@
       },
       "3_2_3": {
         "title": "Estafas",
-        "desc": "Cualquier plugin fraudulento o «vaporware» supondrá una expulsión permanente inmediata y el posible reembolso a todos los usuarios afectados."
+        "desc": "Si se determina que un plugin es fraudulento o se ha anunciado sin llegar a existir, se expulsará a su autor de inmediato y de forma permanente. Se podrá reembolsar el importe a todos los usuarios afectados."
       },
       "4_1_1": {
         "title": "Originalidad",
-        "desc": "Se rechazarán los clones básicos o duplicados de plantillas que ofrezcan menos funcionalidad que los plugins ya establecidos."
+        "desc": "Se admiten plugins que compitan con otros de su categoría si ofrecen mejoras sustanciales, como un mejor rendimiento, más opciones de configuración, compatibilidad con bases de datos o mantenimiento activo. Se rechazarán los clones básicos y las copias de plantillas que ofrezcan menos funciones que los plugins ya establecidos."
       },
       "4_1_2": {
         "title": "Spam",
@@ -558,15 +558,15 @@
       },
       "5_1": {
         "title": "Propiedad intelectual",
-        "desc": "Debes ser el autor original del código o tener el derecho legal para distribuirlo. El uso de código filtrado o robado («leaks») supondrá una expulsión inmediata."
+        "desc": "Debes ser el autor original del código o tener derecho a distribuirlo. El uso de código filtrado o robado supondrá una expulsión inmediata."
       },
       "5_2": {
         "title": "Licencias de código abierto",
-        "desc": "Si tu plugin incluye componentes de código abierto, debes cumplir los términos de dichas licencias e incluir las atribuciones correspondientes."
+        "desc": "Si tu plugin incluye componentes de código abierto, debes cumplir las condiciones de sus licencias. Incluye las atribuciones y los archivos de licencia necesarios en el paquete del plugin."
       },
       "5_3": {
         "title": "Derecho de eliminación",
-        "desc": "PumpkinMarket se reserva el derecho de eliminar cualquier plugin a su entera discreción si se considera perjudicial para la reputación del mercado o la seguridad de los usuarios."
+        "desc": "PumpkinMarket se reserva el derecho de retirar, a su entera discreción, cualquier plugin que considere perjudicial para la reputación de la tienda o la seguridad de los usuarios, incluso si no se ha infringido formalmente ninguna directriz concreta."
       }
     },
     "page": {
@@ -583,7 +583,7 @@
       "before_submit_4": "Verifica que tu plugin cumpla todas las buenas prácticas de seguridad.",
       "safety_lead": "Cuando los usuarios descargan un plugin de PumpkinMarket, deben tener la certeza de que es seguro hacerlo. Tu plugin no debe contener código autorreplicante, puertas traseras ni funciones que puedan dañar un servidor o sus datos.",
       "group_1_1_lead": "Los plugins no deben incluir contenido ofensivo, insensible, perturbador, que busque causar repulsión o de muy mal gusto. Algunos ejemplos de dicho contenido son:",
-      "group_1_2_lead": "PumpkinMarket se dedica a la prevención del «griefing» y la explotación maliciosa a nivel de plataforma.",
+      "group_1_2_lead": "PumpkinMarket trabaja para prevenir el vandalismo en el juego y la explotación malintencionada de la plataforma.",
       "group_1_3_lead": "La privacidad de los datos es un derecho fundamental. Los plugins deben ser transparentes respecto a la recopilación de datos.",
       "performance_lead": "Los usuarios esperan que los plugins sean fiables y eficientes. Los plugins no optimizados pueden bloquear servidores o causar un retraso significativo, afectando negativamente la experiencia del usuario.",
       "group_2_1_lead": "PumpkinMarket rechazará los plugins que aún no estén terminados. No aceptamos plugins «marcadores de posición» ni versiones que no funcionen.",
@@ -605,8 +605,8 @@
     "refresh_console": "Actualizar consola",
     "rescan_notice": "Se volvieron a analizar {{scanned}} archivos de plugins y se actualizaron {{updated}} informes de análisis.",
     "loading": "Cargando consola del equipo…",
-    "mfa_warning": "Las cuentas del equipo requieren autenticación en dos pasos (2FA) o una llave de acceso (Passkey) para acceder a las funciones de moderación y administración.",
-    "enable_mfa": "Activar 2FA / Passkey",
+    "mfa_warning": "Las cuentas del equipo necesitan autenticación en dos pasos (2FA) o una clave de acceso para acceder a las funciones de moderación y administración.",
+    "enable_mfa": "Activar 2FA o clave de acceso",
     "time_just_now": "Justo ahora",
     "time_m_ago": "hace {{count}}m",
     "time_h_ago": "hace {{count}}h",
@@ -621,14 +621,14 @@
       "all_plugins": "Todos los plugins",
       "live_count": "{{count}} Publicados",
       "drafts_count": "{{count}} Borradores",
-      "total_count": "{{count}} Total",
+      "total_count": "{{count}} en total",
       "flagged_content": "Contenido reportado",
       "open_count": "{{count}} Abiertos",
       "resolved_count": "{{count}} Resueltos",
       "plugin_review_reports": "Reportes de plugins y reseñas",
       "users_security": "Usuarios y Seguridad",
       "active_count": "{{count}} Activos",
-      "verified_devs_count": "{{count}} Devs verificados",
+      "verified_devs_count": "Desarrolladores verificados ({{count}})",
       "mfa_users_count": "{{count}} con 2FA o clave de acceso",
       "platform_analytics": "Analíticas de plataforma",
       "uploaded_30d": "+{{count}} (30d)",
@@ -713,7 +713,7 @@
       "reporter": "Reportado por",
       "user": "Usuario",
       "email": "Correo",
-      "security_dev": "Seguridad y Dev",
+      "security_dev": "Seguridad y desarrollo",
       "role": "Rol",
       "date": "Fecha",
       "moderator": "Moderador",
@@ -730,7 +730,7 @@
       "updated_ago": "Actualizado {{time}}",
       "uploaded_on": "Subido el {{date}}",
       "note_prefix": "Nota: {{note}}",
-      "plugins_count": "{{count}} plugin(s)",
+      "plugins_count": "Plugins ({{count}})",
       "dev_badge": "Desarrollador"
     },
     "status": {
@@ -748,7 +748,7 @@
     },
     "checks": {
       "wasm": "WASM",
-      "docs": "Docs",
+      "docs": "Descripción",
       "icon": "Icono",
       "media": "Medios"
     },
@@ -756,7 +756,7 @@
       "user": "Usuario",
       "reviewer": "Revisor",
       "moderator": "Moderador",
-      "admin": "Admin"
+      "admin": "Administrador"
     },
     "actions": {
       "inspect_draft": "Inspeccionar borrador",
@@ -810,11 +810,11 @@
       "onboarded_developers": "Desarrolladores registrados",
       "verified_count": "({{count}} verificados)",
       "stripe_ready_sellers": "Vendedores con Stripe activo",
-      "mfa_secured": "Protegidos con 2FA / Passkey",
+      "mfa_secured": "Protegidos con 2FA o clave de acceso",
       "adoption_pct": "({{pct}}% de adopción)",
       "staff_reviewers": "Equipo y Revisores",
-      "admins_count": "{{count}} Admins",
-      "mods_count": "{{count}} Mods",
+      "admins_count": "Administradores ({{count}})",
+      "mods_count": "Moderadores ({{count}})",
       "reviewers_count": "{{count}} Revisores",
       "catalog_distribution": "Distribución del catálogo y categorías",
       "published_count": "{{count}} Publicados",
@@ -846,8 +846,8 @@
       "icon_missing": "Sin icono de tienda",
       "screenshots_count": "{{count}} captura(s) de pantalla",
       "dev_trust": "Confianza del desarrollador",
-      "mfa_active": "2FA/Passkey activo",
-      "mfa_none": "Sin 2FA/Passkey",
+      "mfa_active": "2FA o clave de acceso activada",
+      "mfa_none": "Sin 2FA ni clave de acceso",
       "open_reports_count": "{{count}} reporte(s) abierto(s)",
       "clean_reports": "Historial de reportes limpio",
       "yes": "Sí",
@@ -855,7 +855,7 @@
       "none": "Ninguno",
       "not_provided": "No proporcionado",
       "no_binary": "Ningún binario subido",
-      "standard_sandbox": "Sandbox estándar (eventos, comandos)",
+      "standard_sandbox": "Entorno aislado estándar (eventos y comandos)",
       "deleted_at": "Eliminado el {{date}}",
       "no_reason": "No se proporcionó ningún motivo",
       "fields": {
@@ -1016,7 +1016,7 @@
     },
     "audience": {
       "loading": "Analizando telemetría global y distribución...",
-      "badge": "Latidos en tiempo real",
+      "badge": "Señales de actividad en tiempo real",
       "title_lead": "Audiencia",
       "title_mark": "del Plugin",
       "title_rest": "y Geografía de Servidores",
@@ -1064,9 +1064,9 @@
       "meta_display": "Nombre visible:",
       "meta_email": "Correo:",
       "security_verified_title": "Seguridad verificada:",
-      "security_verified_desc": "La protección 2FA / Passkey está activa en tu cuenta.",
+      "security_verified_desc": "Tu cuenta está protegida con 2FA o una clave de acceso.",
       "security_req_title": "Requisito de seguridad para desarrolladores",
-      "security_req_desc": "Para publicar plugins, configura una llave Passkey o un autenticador 2FA antes de finalizar.",
+      "security_req_desc": "Para publicar plugins, configura una clave de acceso o una aplicación de autenticación en dos pasos (2FA) antes de terminar.",
       "terms_prefix": "Acepto el",
       "terms_dda": "Contrato de Distribución para Desarrolladores",
       "terms_tos": "los Términos de Servicio",
@@ -1134,8 +1134,8 @@
       "check_pricing_ok": "Configuración de precios válida",
       "check_pricing_missing": "Un plugin de pago requiere un precio > 0 y una cuenta de pagos conectada",
       "check_security_title": "Seguridad de la cuenta",
-      "check_security_ok": "2FA o Passkey verificado",
-      "check_security_missing": "Se requiere 2FA o Passkey en los ajustes de usuario",
+      "check_security_ok": "Se ha verificado la autenticación en dos pasos (2FA) o la clave de acceso",
+      "check_security_missing": "Configura la autenticación en dos pasos (2FA) o una clave de acceso en tu cuenta",
       "fix_listing": "Corregir en la ficha",
       "fix_icon": "Subir icono",
       "fix_binary": "Subir binario",
@@ -1283,7 +1283,7 @@
       "awaiting_heartbeats": "Esperando señales",
       "version_adoption": "Adopción de versiones instaladas",
       "servers_count": "{{count}} servidor(es) ({{pct}}%)",
-      "awaiting_version_heartbeats": "Esperando señales de versión de servidores activos.",
+      "awaiting_version_heartbeats": "Esperando los datos de versión de los servidores activos.",
       "runtime_env": "Entorno de ejecución del servidor",
       "server_software": "Software del servidor",
       "mc_versions": "Versiones de Minecraft",

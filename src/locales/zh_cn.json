@@ -343,7 +343,7 @@
       "version": "初始版本号 *",
       "keywords": "标签与关键词（逗号分隔）",
       "source_code": "开源代码仓库链接（可选）",
-      "preview_image": "插件图标 / Logo *",
+      "preview_image": "插件图标或标志 *",
       "screenshots": "宣传截图（最多 8 张）",
       "youtube_url": "YouTube 演示视频 / 宣传片链接",
       "pricing_type": "定价模式",
@@ -381,7 +381,7 @@
   },
   "cookie": {
     "banner_title": "Cookie 设置",
-    "banner_desc": "我们使用必要 Cookie 保持您的登录状态。经您同意后，我们还会使用分析 Cookie 改进网站。",
+    "banner_desc": "我们使用必要的 Cookie 保持您的登录状态。经您同意后，我们还会使用可选的 Cookie 分析网站流量并改善性能。",
     "accept_all": "全部同意",
     "reject_non_essential": "仅允许必要项",
     "customize": "自定义",
@@ -454,11 +454,11 @@
     "items": {
       "1_1_1": {
         "title": "诽谤或歧视性内容",
-        "desc": "包含诽谤、歧视或恶意的内容，包括针对宗教、种族、性取向、性别、国籍/族裔或其他特定群体的不当言论。"
+        "desc": "诽谤、歧视或恶意中伤的内容，包括涉及宗教、种族、性取向、性别、国籍、族裔出身或针对其他群体的不当言论和评论。"
       },
       "1_1_2": {
         "title": "暴力内容",
-        "desc": "对人或动物造成身体伤害或暴力的逼真描绘，或鼓励自残及违法行为的内容。"
+        "desc": "逼真描绘人或动物遭受身体伤害或暴力的内容，以及鼓励自残或违法行为的内容。"
       },
       "1_1_3": {
         "title": "色情内容",
@@ -490,19 +490,19 @@
       },
       "1_3_3": {
         "title": "敏感文件",
-        "desc": "未经充分理由和明确披露，插件不得访问或上传其指定数据文件夹以外的文件。"
+        "desc": "除非有明确的理由并已清楚披露，否则插件不得访问或上传其指定数据目录以外的文件。"
       },
       "2_1_1": {
         "title": "最低功能要求",
-        "desc": "插件必须为服务器体验提供有意义的扩展。简单的单命令包装、“空白”占位插件或未经审核的低质量 AI 生成脚本将被拒绝。"
+        "desc": "插件必须为服务器提供实用的扩展功能。仅简单封装一条命令的插件、空壳插件，以及粗制滥造或未经审核的 AI 生成脚本均会被拒绝。"
       },
       "2_1_2": {
         "title": "稳定性",
-        "desc": "在正常运行期间导致服务器崩溃或卡死的插件将被拒绝或移除。"
+        "desc": "在正常运行期间导致服务器崩溃或卡死的插件将被移除。"
       },
       "2_2_1": {
         "title": "屏幕截图",
-        "desc": "截图必须真实反映插件的实际界面、自定义面板或游戏内效果。请勿使用无关的素材图片或误导性的 AI 生成图像代替真实截图。"
+        "desc": "截图必须如实展示插件的实际界面、自定义用户界面、网页控制面板或游戏内效果。请勿使用无关的素材图片或由 AI 生成的误导性图像代替真实截图。"
       },
       "2_2_2": {
         "title": "分类准确",
@@ -510,7 +510,7 @@
       },
       "2_2_3": {
         "title": "描述规范",
-        "desc": "请勿在描述中堆砌无关关键词或“标签垃圾”以操纵搜索结果。"
+        "desc": "请勿在描述中添加无关关键词或堆砌标签来操纵搜索结果。"
       },
       "2_3_1": {
         "title": "CPU 占用",
@@ -542,7 +542,7 @@
       },
       "4_1_1": {
         "title": "原创性",
-        "desc": "功能少于现有成熟插件的简单克隆或模板级重复作品将被拒绝。"
+        "desc": "我们欢迎在现有分类中提供实质性改进的同类插件，例如提升性能、提供更丰富的配置选项、支持数据库或持续积极维护。功能少于已有成熟插件的简单仿制品或仅套用模板的重复作品将被拒绝。"
       },
       "4_1_2": {
         "title": "垃圾刷屏",
@@ -558,7 +558,7 @@
       },
       "5_1": {
         "title": "知识产权",
-        "desc": "您必须是代码的原作者或拥有合法的分发权利。使用泄露或盗用的代码（“Leaks”）将导致立即封禁。"
+        "desc": "您必须是代码的原作者或拥有合法的分发权利。使用泄露或盗用的代码将导致立即封禁。"
       },
       "5_2": {
         "title": "开源许可证",
@@ -566,7 +566,7 @@
       },
       "5_3": {
         "title": "移除权利",
-        "desc": "如果 PumpkinMarket 认为某个插件损害了市场声誉或用户安全，即使未在技术上违反特定准则，也保留自行决定将其移除的权利。"
+        "desc": "如果 PumpkinMarket 认为某个插件有损市场声誉或危及用户安全，即使该插件并未明确违反某条具体准则，PumpkinMarket 仍保留自行决定将其移除的权利。"
       }
     },
     "page": {
@@ -605,7 +605,7 @@
     "refresh_console": "刷新控制台",
     "rescan_notice": "已重新扫描 {{scanned}} 个插件文件，更新了 {{updated}} 份检测报告。",
     "loading": "正在加载管理控制台…",
-    "mfa_warning": "工作人员账号需要启用双重身份验证 (2FA) 或通行密钥 才能访问审核与管理接口。",
+    "mfa_warning": "工作人员账号需启用双重身份验证（2FA）或通行密钥，才能访问审核与管理接口。",
     "enable_mfa": "启用 2FA / 通行密钥",
     "time_just_now": "刚刚",
     "time_m_ago": "{{count}} 分钟前",
@@ -723,7 +723,7 @@
       "when": "时间",
       "no_build": "无构建文件",
       "verified": "已认证",
-      "mfa_ok": "2FA / 通行密钥 已启用",
+      "mfa_ok": "已启用 2FA 或通行密钥",
       "no_mfa": "未启用 2FA",
       "stripe_ready": "Stripe 已就绪",
       "no_stripe": "未连接 Stripe",
@@ -810,7 +810,7 @@
       "onboarded_developers": "已入驻开发者",
       "verified_count": "({{count}} 已认证)",
       "stripe_ready_sellers": "Stripe 已就绪卖家",
-      "mfa_secured": "已启用 2FA / 通行密钥 保护",
+      "mfa_secured": "已启用 2FA 或通行密钥",
       "adoption_pct": "({{pct}}% 普及率)",
       "staff_reviewers": "工作人员与审核员",
       "admins_count": "{{count}} 管理员",
@@ -846,7 +846,7 @@
       "icon_missing": "无商店图标",
       "screenshots_count": "{{count}} 张截图",
       "dev_trust": "开发者信任度",
-      "mfa_active": "2FA / 通行密钥 已激活",
+      "mfa_active": "已启用 2FA 或通行密钥",
       "mfa_none": "未启用 2FA / 通行密钥",
       "open_reports_count": "{{count}} 条待处理举报",
       "clean_reports": "无不良举报记录",
@@ -869,7 +869,7 @@
         "published_total_plugins": "已发布 / 总插件数",
         "stripe_ready": "Stripe 就绪状态",
         "totp_enabled": "已启用 2FA",
-        "passkey_enabled": "已启用 通行密钥",
+        "passkey_enabled": "已启用通行密钥",
         "created": "创建时间",
         "status": "状态",
         "id_public_id": "ID / 公开 ID",
@@ -1064,9 +1064,9 @@
       "meta_display": "显示名称：",
       "meta_email": "邮箱：",
       "security_verified_title": "安全已验证：",
-      "security_verified_desc": "您的账号已激活 2FA / 通行密钥 保护。",
+      "security_verified_desc": "您的账号已启用 2FA 或通行密钥保护。",
       "security_req_title": "开发者安全要求",
-      "security_req_desc": "要发布插件，请在完成入驻前设置 通行密钥 或 2FA 身份验证器。",
+      "security_req_desc": "要发布插件，请在完成入驻前设置通行密钥或 2FA 身份验证器。",
       "terms_prefix": "我同意",
       "terms_dda": "《开发者分发协议》",
       "terms_tos": "《服务条款》",
@@ -1134,8 +1134,8 @@
       "check_pricing_ok": "定价配置有效",
       "check_pricing_missing": "付费插件要求价格 > 0 且已绑定收款账户",
       "check_security_title": "账号安全",
-      "check_security_ok": "已验证 2FA 或 通行密钥",
-      "check_security_missing": "需要在用户设置中启用 2FA 或 通行密钥",
+      "check_security_ok": "已验证 2FA 或通行密钥",
+      "check_security_missing": "需要在用户设置中启用 2FA 或通行密钥",
       "fix_listing": "去商店页面完善",
       "fix_icon": "上传图标",
       "fix_binary": "上传二进制文件",
@@ -1199,11 +1199,11 @@
       "tfa_required_title": "需要双重身份验证 (2FA)。",
       "tfa_required_desc": "为了保护服务器并防止未经授权的插件上传，发布更新前必须启用 2FA。",
       "release_track": "发布通道",
-      "track_stable_label": "正式版 (Stable)",
+      "track_stable_label": "正式版",
       "track_stable_desc": "面向市场中的所有用户开放。",
-      "track_beta_label": "测试版 (Beta)",
+      "track_beta_label": "公测版",
       "track_beta_desc": "供社区测试的公开测试版本。",
-      "track_alpha_label": "内测版 (Alpha / Testing)",
+      "track_alpha_label": "内测版",
       "track_alpha_desc": "仅供测试人员使用的早期版本。",
       "stable_warning": "正式版发布后将立即对所有用户可见，请确保您的构建版本已经过充分测试。",
       "prerelease_notice": "预发布 ({{track}}) 通道允许在推广到正式版之前进行社区测试。",

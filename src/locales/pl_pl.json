@@ -54,7 +54,7 @@
       "not_applicable_detail": "Podstawowe moduły Wasm nie deklarują uprawnień komponentów. Zakres dostępu jest określany na podstawie importów.",
       "unknown": "Brak danych",
       "shutdown": "Wyłączenie serwera",
-      "shutdown_detail": "Pozwala rozpocząć wyłączanie serwera Minecraft."
+      "shutdown_detail": "Ta wtyczka prosi o uprawnienie do wyłączenia serwera Minecraft."
     },
     "buy_now": "Kup Teraz",
     "pre_order": "Przedsprzedaż",
@@ -144,7 +144,7 @@
       },
       "network_udp_connect": {
         "label": "Połączone gniazda UDP",
-        "description": "Pozwala wysyłać i odbierać datagramy za pośrednictwem połączonych gniazd UDP."
+        "description": "Pozwala wysyłać datagramy do zdalnego punktu końcowego połączonego gniazda UDP i odbierać je od niego."
       },
       "network_udp_bind": {
         "label": "Wiązanie z portami UDP",
@@ -164,7 +164,7 @@
       },
       "http_outbound": {
         "label": "Wychodzące żądania HTTP i HTTPS",
-        "description": "Pozwala wysyłać żądania HTTP i HTTPS przez interfejs WASI HTTP."
+        "description": "Pozwala wysyłać żądania HTTP i HTTPS do zdalnych serwerów przez interfejs WASI HTTP."
       },
       "fs_read_data": {
         "label": "Odczyt danych wtyczki",
@@ -196,7 +196,7 @@
       },
       "server_shutdown": {
         "label": "Wyłączenie serwera",
-        "description": "Pozwala rozpocząć wyłączanie serwera Minecraft."
+        "description": "Ta wtyczka prosi o uprawnienie do wyłączenia serwera Minecraft."
       },
       "env_variable": {
         "label": "Zmienna środowiskowa ({{name}})",
@@ -381,7 +381,7 @@
   },
   "cookie": {
     "banner_title": "Ustawienia Prywatności",
-    "banner_desc": "Używamy niezbędnych plików cookie do logowania oraz opcjonalnych plików cookie do analizy wydajności.",
+    "banner_desc": "Używamy niezbędnych plików cookie do podtrzymania sesji po zalogowaniu oraz opcjonalnych plików cookie do analizy ruchu w witrynie i poprawy jej wydajności.",
     "accept_all": "Zaakceptuj Wszystkie",
     "reject_non_essential": "Tylko Niezbędne",
     "customize": "Dostosuj",
@@ -454,11 +454,11 @@
     "items": {
       "1_1_1": {
         "title": "Treści zniesławiające lub dyskryminujące",
-        "desc": "Treści zniesławiające, dyskryminujące lub obraźliwe, w tym odniesienia dotyczące religii, rasy, orientacji seksualnej, płci czy pochodzenia etnicznego."
+        "desc": "Treści zniesławiające, dyskryminujące lub złośliwe, w tym odniesienia i komentarze dotyczące religii, rasy, orientacji seksualnej, płci, pochodzenia narodowego lub etnicznego bądź innych grup będących celem ataków."
       },
       "1_1_2": {
         "title": "Przemoc",
-        "desc": "Realistyczne przedstawienia przemocy fizycznej wobec ludzi lub zwierząt oraz treści zachęcające do samookaleczenia lub działań nielegalnych."
+        "desc": "Realistyczne przedstawienia obrażeń ciała lub przemocy wobec ludzi lub zwierząt. Treści zachęcające do samookaleczenia lub działań niezgodnych z prawem."
       },
       "1_1_3": {
         "title": "Treści seksualne",
@@ -478,7 +478,7 @@
       },
       "1_2_3": {
         "title": "Zdalne wykonywanie kodu",
-        "desc": "Wtyczki nie mogą pobierać i uruchamiać dowolnego kodu z zewnętrznych źródeł, który nie był zawarty w zatwierdzonym pliku WASM."
+        "desc": "Wtyczki nie mogą pobierać i wykonywać dowolnego kodu z zewnętrznych źródeł, jeśli nie wchodził on w skład oryginalnego pliku binarnego WASM zatwierdzonego przez sklep."
       },
       "1_3_1": {
         "title": "Przejrzystość",
@@ -494,15 +494,15 @@
       },
       "2_1_1": {
         "title": "Minimalna funkcjonalność",
-        "desc": "Wtyczki muszą wnosić istotne rozszerzenie rozgrywki lub funkcji serwera. Puste wtyczki, trywialne pojedyncze komendy lub niesprawdzone skrypty AI zostaną odrzucone."
+        "desc": "Wtyczki muszą w istotny sposób wzbogacać rozgrywkę lub funkcje serwera. Odrzucamy wtyczki ograniczające się do wywołania jednej komendy, puste wtyczki oraz niedbale przygotowane lub niesprawdzone skrypty wygenerowane przez sztuczną inteligencję."
       },
       "2_1_2": {
         "title": "Stabilność",
-        "desc": "Wtyczki powodujące awarie lub zawieszanie się serwera podczas normalnego działania zostaną odrzucone lub usunięte."
+        "desc": "Wtyczki powodujące awarie lub zawieszanie się serwera podczas normalnej pracy będą usuwane."
       },
       "2_2_1": {
         "title": "Zrzuty ekranu",
-        "desc": "Zrzuty ekranu muszą dokładnie przedstawiać rzeczywisty interfejs lub działanie wtyczki w grze. Nie używaj niepowiązanych zdjęć stockowych ani wprowadzających w błąd grafik AI."
+        "desc": "Zrzuty ekranu muszą wiernie przedstawiać rzeczywisty interfejs wtyczki, własny interfejs użytkownika lub panel internetowy albo efekty w grze. Nie zastępuj autentycznych zrzutów ekranu niepowiązanymi zdjęciami z banków zdjęć ani wprowadzającymi w błąd grafikami wygenerowanymi przez sztuczną inteligencję."
       },
       "2_2_2": {
         "title": "Kategoryzacja",
@@ -522,7 +522,7 @@
       },
       "3_1_1": {
         "title": "Zintegrowane płatności",
-        "desc": "Wszystkie transakcje muszą odbywać się przez system PumpkinMarket. Linkowanie do Patreona, PayPala lub innych zewnętrznych stron płatności jest zabronione."
+        "desc": "Wszystkie transakcje dotyczące wtyczek muszą odbywać się za pośrednictwem PumpkinMarket. W samej wtyczce i jej opisie nie wolno umieszczać odnośników do serwisów Patreon, PayPal ani innych zewnętrznych stron płatności."
       },
       "3_1_2": {
         "title": "Dobra cyfrowe",
@@ -538,11 +538,11 @@
       },
       "3_2_3": {
         "title": "Oszustwa",
-        "desc": "Każda wtyczka będąca oszustwem lub „vaporware” skutkuje natychmiastową trwałą blokadą i możliwym zwrotem środków poszkodowanym użytkownikom."
+        "desc": "W przypadku oszustwa lub oferowania wtyczki, która mimo zapowiedzi nigdy nie zostaje udostępniona, konto zostanie natychmiast i trwale zablokowane. Wszyscy poszkodowani użytkownicy mogą otrzymać zwrot pieniędzy."
       },
       "4_1_1": {
         "title": "Oryginalność",
-        "desc": "Proste klony lub duplikaty szablonów oferujące mniejszą funkcjonalność niż istniejące wtyczki zostaną odrzucone."
+        "desc": "W istniejących kategoriach mile widziane są konkurencyjne wtyczki oferujące istotne ulepszenia, takie jak lepsza wydajność, większe możliwości konfiguracji, obsługa baz danych lub aktywne utrzymanie projektu. Proste kopie lub duplikaty szablonów o mniejszej liczbie funkcji niż znane już wtyczki zostaną odrzucone."
       },
       "4_1_2": {
         "title": "Spam",
@@ -558,15 +558,15 @@
       },
       "5_1": {
         "title": "Własność intelektualna",
-        "desc": "Musisz być oryginalnym autorem kodu lub posiadać pełne prawo do jego dystrybucji. Użycie skradzionego kodu („leaks”) skutkuje natychmiastową blokadą."
+        "desc": "Musisz być autorem kodu lub mieć prawo do jego rozpowszechniania. Użycie kodu pochodzącego z wycieku lub kradzieży skutkuje natychmiastową blokadą."
       },
       "5_2": {
         "title": "Licencje Open Source",
-        "desc": "Jeśli wtyczka zawiera komponenty open source, musisz przestrzegać warunków ich licencji i dołączyć wymagane informacje o autorstwie."
+        "desc": "Jeśli wtyczka zawiera komponenty o otwartym kodzie źródłowym, musisz przestrzegać warunków ich licencji. W archiwum wtyczki umieść wymagane informacje o autorstwie i pliki licencji."
       },
       "5_3": {
         "title": "Prawo do usunięcia",
-        "desc": "PumpkinMarket zastrzega sobie prawo do usunięcia dowolnej wtyczki według własnego uznania, jeśli zostanie uznana za szkodliwą dla reputacji platformy lub bezpieczeństwa użytkowników."
+        "desc": "PumpkinMarket zastrzega sobie prawo do usunięcia według własnego uznania każdej wtyczki uznanej za szkodliwą dla reputacji sklepu lub bezpieczeństwa użytkowników, nawet jeśli formalnie nie naruszono żadnej konkretnej wytycznej."
       }
     },
     "page": {
@@ -586,7 +586,7 @@
       "group_1_2_lead": "PumpkinMarket angażuje się w zapobieganie „griefingowi” i złośliwym nadużyciom na poziomie platformy.",
       "group_1_3_lead": "Prywatność danych to podstawowe prawo. Pluginy muszą w sposób przejrzysty informować o gromadzeniu danych.",
       "performance_lead": "Użytkownicy oczekują, że pluginy będą niezawodne i wydajne. Niezoptymalizowane pluginy mogą powodować awarie serwerów lub znaczne opóźnienia (lagi), co prowadzi do złych doświadczeń użytkowników.",
-      "group_2_1_lead": "PumpkinMarket odrzuci pluginy, które nie są jeszcze ukończone. Nie akceptujemy pluginów typu „placeholder” ani wersji niedziałających.",
+      "group_2_1_lead": "PumpkinMarket odrzuca nieukończone wtyczki. Nie przyjmujemy wtyczek służących jedynie do rezerwowania miejsca ani niedziałających wersji.",
       "group_2_2_lead": "Informacje, które podajesz na temat swojego pluginu, muszą być dokładne i uczciwe.",
       "group_2_3_lead": "Serwery PumpkinMC działają w środowiskach o wysokiej współbieżności. Wydajność ma kluczowe znaczenie.",
       "business_lead": "Monetyzacja na PumpkinMarket powinna być przejrzysta i zapewniać użytkownikowi wyraźną wartość.",
@@ -605,8 +605,8 @@
     "refresh_console": "Odśwież konsolę",
     "rescan_notice": "Ponownie przeskanowano {{scanned}} plików wtyczek. Liczba zaktualizowanych raportów: {{updated}}.",
     "loading": "Ładowanie konsoli zespołu…",
-    "mfa_warning": "Konta członków zespołu wymagają uwierzytelniania dwuskładnikowego (2FA) lub klucza Passkey, aby uzyskać dostęp do funkcji moderacji i administracji.",
-    "enable_mfa": "Włącz 2FA / Passkey",
+    "mfa_warning": "Aby korzystać z funkcji moderacji i administracji, członkowie zespołu muszą włączyć uwierzytelnianie dwuskładnikowe (2FA) lub skonfigurować klucz dostępu.",
+    "enable_mfa": "Włącz 2FA lub skonfiguruj klucz dostępu",
     "time_just_now": "Przed chwilą",
     "time_m_ago": "{{count}} min temu",
     "time_h_ago": "{{count}} godz. temu",
@@ -810,7 +810,7 @@
       "onboarded_developers": "Zarejestrowani twórcy",
       "verified_count": "({{count}} zweryfikowanych)",
       "stripe_ready_sellers": "Sprzedawcy gotowi w Stripe",
-      "mfa_secured": "Zabezpieczeni przez 2FA / Passkey",
+      "mfa_secured": "Zabezpieczone za pomocą 2FA lub klucza dostępu",
       "adoption_pct": "({{pct}}% wdrożenia)",
       "staff_reviewers": "Zespół i recenzenci",
       "admins_count": "{{count}} Adminów",
@@ -846,8 +846,8 @@
       "icon_missing": "Brak ikony sklepu",
       "screenshots_count": "{{count}} zrzut(ów) ekranu",
       "dev_trust": "Zaufanie twórcy",
-      "mfa_active": "2FA/Passkey aktywne",
-      "mfa_none": "Brak 2FA/Passkey",
+      "mfa_active": "Włączono 2FA lub klucz dostępu",
+      "mfa_none": "Brak 2FA i klucza dostępu",
       "open_reports_count": "{{count}} otwartych zgłoszeń",
       "clean_reports": "Czysta historia zgłoszeń",
       "yes": "Tak",
@@ -855,7 +855,7 @@
       "none": "Brak",
       "not_provided": "Nie podano",
       "no_binary": "Nie przesłano pliku binarnego",
-      "standard_sandbox": "Standardowy Sandbox (zdarzenia, komendy)",
+      "standard_sandbox": "Standardowe środowisko izolowane (zdarzenia, polecenia)",
       "deleted_at": "Usunięto {{date}}",
       "no_reason": "Nie podano powodu",
       "fields": {
@@ -1064,9 +1064,9 @@
       "meta_display": "Nazwa wyświetlana:",
       "meta_email": "E-mail:",
       "security_verified_title": "Bezpieczeństwo zweryfikowane:",
-      "security_verified_desc": "Ochrona 2FA / Passkey jest aktywna na Twoim koncie.",
+      "security_verified_desc": "Twoje konto jest chronione za pomocą 2FA lub klucza dostępu.",
       "security_req_title": "Wymóg bezpieczeństwa dla twórców",
-      "security_req_desc": "Aby publikować pluginy, skonfiguruj klucz Passkey lub uwierzytelnianie 2FA przed zakończeniem.",
+      "security_req_desc": "Aby publikować pluginy, przed ukończeniem konfiguracji dodaj klucz dostępu lub włącz uwierzytelnianie dwuskładnikowe (2FA).",
       "terms_prefix": "Akceptuję",
       "terms_dda": "Umowę dystrybucyjną dla twórców",
       "terms_tos": "Regulamin świadczenia usług",
@@ -1134,8 +1134,8 @@
       "check_pricing_ok": "Prawidłowa konfiguracja cennika",
       "check_pricing_missing": "Płatny plugin wymaga ceny > 0 oraz połączonego konta wypłat",
       "check_security_title": "Bezpieczeństwo konta",
-      "check_security_ok": "Zweryfikowano 2FA lub Passkey",
-      "check_security_missing": "Wymagane 2FA lub Passkey w ustawieniach użytkownika",
+      "check_security_ok": "Zweryfikowano 2FA lub klucz dostępu",
+      "check_security_missing": "W ustawieniach konta włącz 2FA lub skonfiguruj klucz dostępu",
       "fix_listing": "Popraw w ofercie",
       "fix_icon": "Prześlij ikonę",
       "fix_binary": "Prześlij plik binarny",
@@ -1173,7 +1173,7 @@
       "command_label": "Komenda",
       "aliases_label": "Aliasy",
       "aliases_hint": "(opcjonalnie, oddzielone przecinkami)",
-      "permission_label": "Węzeł uprawnień (Permission Node)",
+      "permission_label": "Węzeł uprawnień",
       "cmd_desc_label": "Opis ({{lang}})",
       "cmd_desc_placeholder": "Co robi ta komenda? ({{lang}})",
       "falls_back_to": "Domyślnie używa:",
