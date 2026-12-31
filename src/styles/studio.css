@@ -125,7 +125,7 @@
   cursor: not-allowed;
 }
 
-.st-option svg {
+.st-option > svg {
   width: 20px;
   height: 20px;
   stroke-width: 2.5;
@@ -460,7 +460,7 @@
 }
 
 .st-onb {
-  width: min(680px, calc(100% - 32px));
+  width: min(680px, 100%);
 }
 
 .panel.st-onb {
@@ -479,6 +479,7 @@
 
 .st-onb-steps {
   display: flex;
+  min-width: 0;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -553,6 +554,10 @@
   white-space: nowrap;
 }
 
+.st-onb-card {
+  overflow-wrap: anywhere;
+}
+
 .st-onb-card[data-selected] {
   border-color: var(--pumpkin);
   box-shadow: 5px 5px 0 var(--pumpkin);
@@ -567,6 +572,14 @@
 .st-onb-card .field {
   margin-top: var(--s-2);
   cursor: default;
+}
+
+.st-onb-card .dropdown-trigger {
+  font-size: var(--t-14);
+}
+
+.st-onb-card .dropdown-trigger span {
+  white-space: normal;
 }
 
 .st-onb-go {
