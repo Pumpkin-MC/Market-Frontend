@@ -597,6 +597,22 @@
   overflow-wrap: anywhere;
 }
 
+.sf-modal .sf-plugin-specs {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  overflow-wrap: anywhere;
+}
+
+.sf-modal .sf-plugin-specs dd,
+.sf-modal .sf-plugin-link {
+  white-space: normal;
+}
+
+.sf-modal .sf-plugin-link {
+  min-height: var(--h);
+  height: auto;
+  overflow-wrap: anywhere;
+}
+
 .sf-pad {
   padding-block: var(--s-7) var(--s-8);
 }

@@ -84,6 +84,8 @@ export interface RuntimePermissionDetail {
   risk: 'low' | 'medium' | 'high' | string;
 }
 
+export type WasmMetadataStatus = 'extracted' | 'failed' | 'unavailable' | 'pending' | 'not_applicable';
+
 export interface WasmSecurityReport {
   has_binary: boolean;
   binary_format: string;
@@ -93,13 +95,14 @@ export interface WasmSecurityReport {
   sha256?: string | null;
   ed25519_signed: boolean;
   signature_standard: string;
-  sandbox_level: 'strict' | 'elevated' | 'pending' | string;
-  network_access: boolean;
-  filesystem_access: boolean;
-  system_access?: boolean;
+  sandbox_level: 'strict' | 'elevated' | 'pending' | 'unknown';
+  network_access: boolean | null;
+  filesystem_access: boolean | null;
+  system_access?: boolean | null;
   world_access: boolean;
   player_access: boolean;
   capabilities: string[];
+  metadata_status?: WasmMetadataStatus;
   metadata_extracted?: boolean;
   plugin_metadata?: {
     name: string;
@@ -107,9 +110,9 @@ export interface WasmSecurityReport {
     authors: string[];
     description?: string | null;
     dependencies: string[];
-    permissions: string[];
+    permissions: string[] | null;
   };
-  runtime_permissions?: RuntimePermissionDetail[];
+  runtime_permissions?: RuntimePermissionDetail[] | null;
   command_permissions?: string[];
   declared_permissions: string[];
   dependencies?: string[];
@@ -125,5 +128,5 @@ export interface PluginDetail extends Plugin {
   owned?: boolean | null;
   claimed_by_id?: number | null;
   claimed_by_name?: string | null;
-  wasm_security?: WasmSecurityReport;
+  wasm_security?: WasmSecurityReport | null;
 }
