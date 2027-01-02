@@ -7,6 +7,16 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+// Bun's jest compat has no advanceTimersByTimeAsync; settle pending promises around each tick.
+const flush = async () => {
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+};
+const advance = async ms => {
+  await flush();
+  jest.advanceTimersByTime(ms);
+  await flush();
+};
+
 const throttled = seconds => ({
   isAxiosError: true,
   response: { status: 429, headers: { 'retry-after': String(seconds) } },
@@ -18,9 +28,9 @@ test('SSO waits past the rounded-down Retry-After before exchanging a throttled 
     .mockRejectedValueOnce(throttled(4))
     .mockResolvedValueOnce({ data: { token: 'signed in' } });
   const pending = exchangeSsoTicket('ticket', new AbortController().signal);
-  await jest.advanceTimersByTimeAsync(4999);
+  await advance(4999);
   expect(post).toHaveBeenCalledTimes(1);
-  await jest.advanceTimersByTimeAsync(1);
+  await advance(1);
   expect((await pending).data.token).toBe('signed in');
   expect(post.mock.calls[1]).toEqual(post.mock.calls[0]);
 });
@@ -35,7 +45,7 @@ test('SSO retries at most once and never resubmits a possibly consumed ticket', 
   ]) {
     post.mockClear().mockRejectedValue(error);
     const pending = exchangeSsoTicket('ticket', new AbortController().signal).catch(err => err);
-    await jest.advanceTimersByTimeAsync(10000);
+    await advance(10000);
     expect(await pending).toBe(error);
     expect(post).toHaveBeenCalledTimes(attempts);
   }
