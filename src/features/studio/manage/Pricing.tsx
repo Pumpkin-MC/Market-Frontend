@@ -1,5 +1,5 @@
 import type { ParseKeys } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DollarSign, ExternalLink, Save, Zap, Lock, Percent, Tag, AlertTriangle, CheckCircle, ShieldCheck } from 'lucide-react';
@@ -43,7 +43,17 @@ const Pricing = ({ plugin, onSaved }: Props) => {
     );
     const [priceTooLow, setPriceTooLow]   = useState(false);
 
-    const stripeConnected = user.stripe_ready;
+    const [hasBankPayout, setHasBankPayout] = useState(false);
+    useEffect(() => {
+        if (user.stripe_ready) return;
+        let cancelled = false;
+        api.get('/payouts/method')
+            .then(res => { if (!cancelled) setHasBankPayout(Boolean(res.data)); })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, [user.stripe_ready]);
+
+    const payoutReady = user.stripe_ready || hasBankPayout;
 
     const priceCents        = Math.round(price * 100);
     const salePriceCents    = Math.round(priceCents * (1 - discountPercent / 100));
@@ -68,7 +78,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (licenseType === 'paid' && !stripeConnected) return;
+        if (licenseType === 'paid' && !payoutReady) return;
         if (licenseType === 'paid' && price < 0.99) { setPriceTooLow(true); return; }
 
         setSaving(true);
@@ -116,7 +126,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
                     <div className="panel-body stack">
                         <div className="st-pick">
                             {PRICING_OPTIONS.map(opt => {
-                                const isLocked = opt.key === 'paid' && !stripeConnected;
+                                const isLocked = opt.key === 'paid' && !payoutReady;
                                 return (
                                     <div key={opt.key} className="st-pr-option">
                                         <button
@@ -144,7 +154,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
                             })}
                         </div>
 
-                        {licenseType === 'paid' && !stripeConnected && (
+                        {licenseType === 'paid' && !payoutReady && (
                             <p className="status small">
                                 <span className="mark-box mark-box-warning"><Lock /></span>
                                 {t('studio.pricing.connect_payout_hint')}
@@ -153,7 +163,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
                     </div>
                 </section>
 
-                {licenseType === 'paid' && stripeConnected && (
+                {licenseType === 'paid' && payoutReady && (
                     <>
                         <section className="panel">
                             <div className="panel-head">
@@ -333,7 +343,7 @@ const Pricing = ({ plugin, onSaved }: Props) => {
                     <button
                         type="submit"
                         className="button button-primary"
-                        disabled={saving || (licenseType === 'paid' && !stripeConnected) || priceTooLow}
+                        disabled={saving || (licenseType === 'paid' && !payoutReady) || priceTooLow}
                         aria-busy={saving}
                     >
                         <Save />
