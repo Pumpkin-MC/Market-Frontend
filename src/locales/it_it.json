@@ -644,7 +644,8 @@
       "users": "Utenti e Ruoli",
       "logs": "Log di audit",
       "analytics": "Statistiche piattaforma",
-      "notifications": "Notifiche"
+      "notifications": "Notifiche",
+      "payouts": "Pagamenti"
     },
     "search": {
       "queue": "Cerca nella coda per plugin, sviluppatore o ID...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "Ho controllato l’anteprima e desidero inviare le email agli sviluppatori selezionati ({{count}}).",
       "btn_send": "3. Invia agli sviluppatori ({{count}})",
       "sending_campaign": "Inserimento della campagna in coda…"
+    },
+    "payouts": {
+      "title": "Pagamenti agli sviluppatori (Wise)",
+      "subtitle": "Paga l'intero saldo disponibile tramite bonifico. Minimo {{min}}. I saldi superiori a {{review}} vanno pagati singolarmente. I nuovi dati bancari restano bloccati per {{days}} giorni.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise non è configurato. Imposta WISE_API_TOKEN e WISE_PROFILE_ID sul server.",
+      "funding_note": "Avviare i pagamenti addebita i saldi e crea bonifici in bozza su Wise. Nessun denaro viene trasferito finché non finanzi il lotto nell'app Wise. I bonifici non finanziati vengono annullati da Wise dopo 14 giorni e restituiti agli sviluppatori.",
+      "run_all": "Paga tutti gli idonei ({{count}}) · {{total}}",
+      "confirm_run": "Conferma: paga {{total}} a {{count}} sviluppatori",
+      "back": "Indietro",
+      "refresh": "Aggiorna",
+      "run_in_progress": "Creazione dei bonifici su Wise…",
+      "run_started": "{{count}} pagamenti creati ({{total}}). Creazione dei bonifici su Wise: finanzia il lotto nell'app Wise quando compare.",
+      "run_nothing": "Nessuno era idoneo a un pagamento.",
+      "action_failed": "L'azione non è riuscita. Riprova.",
+      "cancelled_notice": "Pagamento annullato. L'importo è stato restituito al saldo dello sviluppatore.",
+      "load_failed": "Impossibile caricare i pagamenti.",
+      "loading": "Caricamento dei pagamenti…",
+      "eligible_title": "Pronti per il pagamento ({{count}})",
+      "eligible_empty": "Nessuno sviluppatore ha ancora raggiunto il pagamento minimo.",
+      "col_developer": "Sviluppatore",
+      "col_bank": "Conto bancario",
+      "col_amount": "Importo",
+      "col_created": "Creato",
+      "col_status": "Stato",
+      "needs_review": "Da verificare",
+      "pay": "Paga",
+      "confirm_pay": "Conferma {{total}}",
+      "history_title": "Pagamenti recenti",
+      "history_empty": "Nessun pagamento finora.",
+      "retry": "Riprova invio a Wise",
+      "sync": "Aggiorna stato da Wise",
+      "cancel": "Annulla",
+      "cancel_confirm_wise": "Annulla il bonifico non finanziato su Wise e restituisce l'importo al saldo dello sviluppatore.",
+      "cancel_confirm_attempted": "Una richiesta di bonifico per il pagamento #{{id}} potrebbe aver raggiunto Wise. Controlla nell'app Wise se esiste un bonifico a questo destinatario (fattura PM-{{id}}) e annullalo prima lì, altrimenti lo sviluppatore potrebbe essere pagato due volte.",
+      "cancel_confirm_local": "Questo pagamento non ha mai raggiunto Wise. Annullandolo, l'importo torna al saldo dello sviluppatore.",
+      "cancel_confirm_button": "Annulla pagamento di {{total}}",
+      "status": {
+        "pending": "Invio in corso",
+        "awaiting_funding": "Da finanziare su Wise",
+        "processing": "In arrivo",
+        "sent": "Inviato",
+        "failed": "Non riuscito",
+        "cancelled": "Annullato"
+      },
+      "log": {
+        "payout": "Pagamento",
+        "payout_run": "Esecuzione pagamenti",
+        "payout_cancel": "Pagamento annullato"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "Chargeback",
         "tx_dispute_won": "Contestazione vinta",
         "tx_payout": "Pagamento",
-        "tx_adjustment": "Rettifica"
+        "tx_adjustment": "Rettifica",
+        "address_line": "Indirizzo",
+        "address_hint_required": "Il tuo indirizzo di residenza. Le banche fuori dall'area IBAN lo richiedono per i bonifici internazionali.",
+        "address_hint_optional": "Facoltativo, ma alcune banche lo richiedono. Se lo inserisci, indica anche città e CAP.",
+        "city": "Città",
+        "post_code": "CAP",
+        "state": "Stato / provincia",
+        "state_hint": "Necessario solo in alcuni paesi, come Stati Uniti, Canada o India.",
+        "tx_payout_reversal": "Pagamento restituito",
+        "payouts": "Pagamenti",
+        "payouts_hint": "I bonifici possono richiedere 1–5 giorni lavorativi. Se un pagamento non va a buon fine, l'importo torna al saldo disponibile.",
+        "col_status": "Stato",
+        "payout_status": {
+          "pending": "In elaborazione",
+          "processing": "In arrivo",
+          "sent": "Inviato",
+          "failed": "Non riuscito – restituito al saldo",
+          "cancelled": "Annullato – restituito al saldo"
+        }
       }
     },
     "author_page": {

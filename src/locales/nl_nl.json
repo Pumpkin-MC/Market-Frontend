@@ -644,7 +644,8 @@
       "users": "Gebruikers & Rollen",
       "logs": "Auditlogboeken",
       "analytics": "Platformstatistieken",
-      "notifications": "Meldingen"
+      "notifications": "Meldingen",
+      "payouts": "Uitbetalingen"
     },
     "search": {
       "queue": "Zoek in wachtrij op plugin, ontwikkelaar of ID...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "Ik heb het voorbeeld gecontroleerd en wil de e-mails naar de betrokken ontwikkelaars ({{count}}) sturen.",
       "btn_send": "3. Naar ontwikkelaars versturen ({{count}})",
       "sending_campaign": "Campagne in de wachtrij plaatsen…"
+    },
+    "payouts": {
+      "title": "Uitbetalingen aan ontwikkelaars (Wise)",
+      "subtitle": "Betaalt het volledige beschikbare saldo per overboeking uit. Minimum {{min}}. Saldi boven {{review}} moeten afzonderlijk worden uitbetaald. Nieuwe bankgegevens worden {{days}} dagen vastgehouden.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise is niet ingesteld. Stel WISE_API_TOKEN en WISE_PROFILE_ID in op de server.",
+      "funding_note": "Een uitbetalingsrun boekt saldi af en maakt conceptoverboekingen in Wise. Er wordt pas geld overgemaakt als je de batch in de Wise-app financiert. Niet-gefinancierde overboekingen worden na 14 dagen door Wise geannuleerd en teruggeboekt.",
+      "run_all": "Alle in aanmerking komenden uitbetalen ({{count}}) · {{total}}",
+      "confirm_run": "Bevestigen: {{total}} aan {{count}} ontwikkelaars uitbetalen",
+      "back": "Terug",
+      "refresh": "Vernieuwen",
+      "run_in_progress": "Overboekingen worden in Wise aangemaakt…",
+      "run_started": "{{count}} uitbetalingen aangemaakt ({{total}}). Overboekingen worden in Wise aangemaakt – financier de batch in de Wise-app zodra die verschijnt.",
+      "run_nothing": "Niemand kwam in aanmerking voor een uitbetaling.",
+      "action_failed": "De actie is mislukt. Probeer het opnieuw.",
+      "cancelled_notice": "Uitbetaling geannuleerd. Het bedrag is teruggeboekt naar het saldo van de ontwikkelaar.",
+      "load_failed": "Uitbetalingen konden niet worden geladen.",
+      "loading": "Uitbetalingen laden…",
+      "eligible_title": "Klaar voor uitbetaling ({{count}})",
+      "eligible_empty": "Nog geen ontwikkelaar heeft het minimumbedrag bereikt.",
+      "col_developer": "Ontwikkelaar",
+      "col_bank": "Bankrekening",
+      "col_amount": "Bedrag",
+      "col_created": "Aangemaakt",
+      "col_status": "Status",
+      "needs_review": "Eerst controleren",
+      "pay": "Uitbetalen",
+      "confirm_pay": "{{total}} bevestigen",
+      "history_title": "Recente uitbetalingen",
+      "history_empty": "Nog geen uitbetalingen.",
+      "retry": "Opnieuw naar Wise sturen",
+      "sync": "Status ophalen bij Wise",
+      "cancel": "Annuleren",
+      "cancel_confirm_wise": "Dit annuleert de niet-gefinancierde overboeking in Wise en boekt het bedrag terug naar de ontwikkelaar.",
+      "cancel_confirm_attempted": "Een overboekingsverzoek voor uitbetaling #{{id}} heeft Wise mogelijk bereikt. Controleer in de Wise-app of er een overboeking naar deze ontvanger is (factuur PM-{{id}}) en annuleer die eerst, anders kan de ontwikkelaar dubbel worden betaald.",
+      "cancel_confirm_local": "Deze uitbetaling heeft Wise nooit bereikt. Annuleren boekt het bedrag terug naar de ontwikkelaar.",
+      "cancel_confirm_button": "Uitbetaling van {{total}} annuleren",
+      "status": {
+        "pending": "Wordt verstuurd",
+        "awaiting_funding": "Financieren in Wise",
+        "processing": "Onderweg",
+        "sent": "Verzonden",
+        "failed": "Mislukt",
+        "cancelled": "Geannuleerd"
+      },
+      "log": {
+        "payout": "Uitbetaling",
+        "payout_run": "Uitbetalingsrun",
+        "payout_cancel": "Uitbetaling geannuleerd"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "Terugboeking",
         "tx_dispute_won": "Geschil gewonnen",
         "tx_payout": "Uitbetaling",
-        "tx_adjustment": "Correctie"
+        "tx_adjustment": "Correctie",
+        "address_line": "Straat en huisnummer",
+        "address_hint_required": "Je woonadres. Banken buiten het IBAN-gebied vereisen dit voor internationale overboekingen.",
+        "address_hint_optional": "Optioneel, maar sommige banken vereisen het. Vul dan ook plaats en postcode in.",
+        "city": "Plaats",
+        "post_code": "Postcode",
+        "state": "Staat / provincie",
+        "state_hint": "Alleen nodig in sommige landen, zoals de VS, Canada of India.",
+        "tx_payout_reversal": "Uitbetaling teruggeboekt",
+        "payouts": "Uitbetalingen",
+        "payouts_hint": "Overboekingen kunnen 1–5 werkdagen duren. Mislukt een uitbetaling, dan gaat het bedrag terug naar je beschikbare saldo.",
+        "col_status": "Status",
+        "payout_status": {
+          "pending": "In behandeling",
+          "processing": "Onderweg",
+          "sent": "Verzonden",
+          "failed": "Mislukt – teruggeboekt",
+          "cancelled": "Geannuleerd – teruggeboekt"
+        }
       }
     },
     "author_page": {

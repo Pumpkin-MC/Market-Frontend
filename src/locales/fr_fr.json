@@ -644,7 +644,8 @@
       "users": "Utilisateurs & Rôles",
       "logs": "Journaux d'audit",
       "analytics": "Analytique plateforme",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "payouts": "Versements"
     },
     "search": {
       "queue": "Rechercher dans la file par plugin, développeur ou ID...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "J’ai vérifié l’aperçu et je souhaite envoyer les e-mails aux développeurs concernés ({{count}}).",
       "btn_send": "3. Envoyer aux développeurs ({{count}})",
       "sending_campaign": "Mise en file d’attente de la campagne…"
+    },
+    "payouts": {
+      "title": "Versements aux développeurs (Wise)",
+      "subtitle": "Verse la totalité du solde disponible par virement. Minimum {{min}}. Les soldes supérieurs à {{review}} doivent être versés individuellement. Les nouvelles coordonnées sont bloquées {{days}} jours.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise n'est pas configuré. Définissez WISE_API_TOKEN et WISE_PROFILE_ID sur le serveur.",
+      "funding_note": "Lancer les versements débite les soldes et crée des virements en brouillon dans Wise. Aucun argent ne circule tant que vous n'avez pas financé le lot dans l'app Wise. Les virements non financés sont annulés par Wise après 14 jours et recrédités aux développeurs.",
+      "run_all": "Verser à tous les éligibles ({{count}}) · {{total}}",
+      "confirm_run": "Confirmer : verser {{total}} à {{count}} développeurs",
+      "back": "Retour",
+      "refresh": "Actualiser",
+      "run_in_progress": "Création des virements dans Wise…",
+      "run_started": "{{count}} versements créés ({{total}}). Création des virements dans Wise – financez le lot dans l'app Wise dès qu'il apparaît.",
+      "run_nothing": "Personne n'était éligible à un versement.",
+      "action_failed": "L'action a échoué. Veuillez réessayer.",
+      "cancelled_notice": "Versement annulé. Le montant a été recrédité sur le solde du développeur.",
+      "load_failed": "Impossible de charger les versements.",
+      "loading": "Chargement des versements…",
+      "eligible_title": "Prêts à être versés ({{count}})",
+      "eligible_empty": "Aucun développeur n'a encore atteint le versement minimum.",
+      "col_developer": "Développeur",
+      "col_bank": "Compte bancaire",
+      "col_amount": "Montant",
+      "col_created": "Créé",
+      "col_status": "Statut",
+      "needs_review": "À vérifier",
+      "pay": "Verser",
+      "confirm_pay": "Confirmer {{total}}",
+      "history_title": "Versements récents",
+      "history_empty": "Aucun versement pour l'instant.",
+      "retry": "Renvoyer à Wise",
+      "sync": "Actualiser le statut depuis Wise",
+      "cancel": "Annuler",
+      "cancel_confirm_wise": "Cela annule le virement non financé dans Wise et recrédite le montant au développeur.",
+      "cancel_confirm_attempted": "Une demande de virement pour le versement #{{id}} a peut-être atteint Wise. Vérifiez dans l'app Wise s'il existe un virement vers ce bénéficiaire (facture PM-{{id}}) et annulez-le d'abord, sinon le développeur pourrait être payé deux fois.",
+      "cancel_confirm_local": "Ce versement n'a jamais atteint Wise. L'annuler recrédite le montant au développeur.",
+      "cancel_confirm_button": "Annuler le versement de {{total}}",
+      "status": {
+        "pending": "Envoi en cours",
+        "awaiting_funding": "À financer dans Wise",
+        "processing": "En route",
+        "sent": "Envoyé",
+        "failed": "Échoué",
+        "cancelled": "Annulé"
+      },
+      "log": {
+        "payout": "Versement",
+        "payout_run": "Lancement des versements",
+        "payout_cancel": "Versement annulé"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "Rétrofacturation",
         "tx_dispute_won": "Litige gagné",
         "tx_payout": "Versement",
-        "tx_adjustment": "Ajustement"
+        "tx_adjustment": "Ajustement",
+        "address_line": "Adresse",
+        "address_hint_required": "Votre adresse personnelle. Les banques hors zone IBAN l'exigent pour les virements internationaux.",
+        "address_hint_optional": "Facultatif, mais certaines banques l'exigent. Si vous la renseignez, indiquez aussi la ville et le code postal.",
+        "city": "Ville",
+        "post_code": "Code postal",
+        "state": "État / province",
+        "state_hint": "Nécessaire uniquement dans certains pays, comme les États-Unis, le Canada ou l'Inde.",
+        "tx_payout_reversal": "Versement retourné",
+        "payouts": "Versements",
+        "payouts_hint": "Les virements peuvent prendre 1 à 5 jours ouvrés. Si un versement échoue, le montant est recrédité sur votre solde disponible.",
+        "col_status": "Statut",
+        "payout_status": {
+          "pending": "En cours",
+          "processing": "En route",
+          "sent": "Envoyé",
+          "failed": "Échoué – recrédité",
+          "cancelled": "Annulé – recrédité"
+        }
       }
     },
     "author_page": {

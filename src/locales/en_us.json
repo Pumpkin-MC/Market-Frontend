@@ -644,7 +644,8 @@
       "users": "Users & Roles",
       "logs": "Audit Logs",
       "analytics": "Platform Analytics",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "payouts": "Payouts"
     },
     "search": {
       "queue": "Search review queue by plugin, developer, or ID...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "I have reviewed the preview and want to send emails to {{count}} developer(s).",
       "btn_send": "3. Send to {{count}} Developer(s)",
       "sending_campaign": "Queueing campaign..."
+    },
+    "payouts": {
+      "title": "Developer payouts (Wise)",
+      "subtitle": "Pays each developer's full available balance by bank transfer. Minimum {{min}}. Balances above {{review}} must be paid individually. New bank details are held for {{days}} days.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise is not configured. Set WISE_API_TOKEN and WISE_PROFILE_ID on the server.",
+      "funding_note": "Running payouts debits balances and drafts the transfers in Wise. No money moves until you fund the batch in the Wise app. Transfers left unfunded are cancelled by Wise after 14 days and returned to the developers.",
+      "run_all": "Pay all eligible ({{count}}) · {{total}}",
+      "confirm_run": "Confirm: pay {{count}} developers {{total}}",
+      "back": "Back",
+      "refresh": "Refresh",
+      "run_in_progress": "Drafting transfers in Wise…",
+      "run_started": "{{count}} payouts created ({{total}}). Drafting transfers in Wise – fund the batch in the Wise app when they appear.",
+      "run_nothing": "Nobody was eligible for a payout.",
+      "action_failed": "The action failed. Please try again.",
+      "cancelled_notice": "Payout cancelled. The amount was returned to the developer's balance.",
+      "load_failed": "Could not load payouts.",
+      "loading": "Loading payouts…",
+      "eligible_title": "Ready to pay ({{count}})",
+      "eligible_empty": "No developer has reached the minimum payout yet.",
+      "col_developer": "Developer",
+      "col_bank": "Bank account",
+      "col_amount": "Amount",
+      "col_created": "Created",
+      "col_status": "Status",
+      "needs_review": "Review first",
+      "pay": "Pay",
+      "confirm_pay": "Confirm {{total}}",
+      "history_title": "Recent payouts",
+      "history_empty": "No payouts yet.",
+      "retry": "Retry submitting to Wise",
+      "sync": "Refresh status from Wise",
+      "cancel": "Cancel",
+      "cancel_confirm_wise": "This cancels the unfunded transfer in Wise and returns the amount to the developer's balance.",
+      "cancel_confirm_attempted": "A transfer request for payout #{{id}} may have reached Wise. Check the Wise app for a transfer to this recipient (invoice PM-{{id}}) and cancel it there first, otherwise the developer could be paid twice.",
+      "cancel_confirm_local": "This payout never reached Wise. Cancelling returns the amount to the developer's balance.",
+      "cancel_confirm_button": "Cancel payout of {{total}}",
+      "status": {
+        "pending": "Submitting",
+        "awaiting_funding": "Fund in Wise",
+        "processing": "On its way",
+        "sent": "Sent",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "log": {
+        "payout": "Payout",
+        "payout_run": "Payout run",
+        "payout_cancel": "Payout cancelled"
+      }
     }
   },
   "studio": {
@@ -1539,7 +1590,25 @@
         "tx_chargeback": "Chargeback",
         "tx_dispute_won": "Dispute won",
         "tx_payout": "Payout",
-        "tx_adjustment": "Adjustment"
+        "tx_adjustment": "Adjustment",
+        "address_line": "Street address",
+        "address_hint_required": "Your home address. Banks outside the IBAN area require it for international transfers.",
+        "address_hint_optional": "Optional, but some banks require it. If you fill it in, also enter city and postal code.",
+        "city": "City",
+        "post_code": "Postal code",
+        "state": "State / province",
+        "state_hint": "Only needed in some countries, such as the US, Canada or India.",
+        "tx_payout_reversal": "Payout returned",
+        "payouts": "Payouts",
+        "payouts_hint": "Bank transfers can take 1–5 business days to arrive. If a payout fails, the amount is returned to your available balance.",
+        "col_status": "Status",
+        "payout_status": {
+          "pending": "Processing",
+          "processing": "On its way",
+          "sent": "Sent",
+          "failed": "Failed – returned to balance",
+          "cancelled": "Cancelled – returned to balance"
+        }
       }
     },
     "author_page": {

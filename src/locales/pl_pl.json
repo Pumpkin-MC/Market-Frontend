@@ -644,7 +644,8 @@
       "users": "Użytkownicy i role",
       "logs": "Dzienniki audytu",
       "analytics": "Statystyki platformy",
-      "notifications": "Powiadomienia"
+      "notifications": "Powiadomienia",
+      "payouts": "Wypłaty"
     },
     "search": {
       "queue": "Szukaj w kolejce według pluginu, twórcy lub ID...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "Potwierdzam sprawdzenie podglądu i chcę wysłać wiadomości do wybranych twórców ({{count}}).",
       "btn_send": "3. Wyślij do twórców ({{count}})",
       "sending_campaign": "Dodawanie kampanii do kolejki…"
+    },
+    "payouts": {
+      "title": "Wypłaty dla twórców (Wise)",
+      "subtitle": "Wypłaca całe dostępne saldo przelewem. Minimum {{min}}. Salda powyżej {{review}} trzeba wypłacać osobno. Nowe dane bankowe są blokowane na {{days}} dni.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise nie jest skonfigurowany. Ustaw WISE_API_TOKEN i WISE_PROFILE_ID na serwerze.",
+      "funding_note": "Uruchomienie wypłat obciąża salda i tworzy wersje robocze przelewów w Wise. Pieniądze nie zostaną wysłane, dopóki nie sfinansujesz paczki w aplikacji Wise. Niesfinansowane przelewy Wise anuluje po 14 dniach, a kwoty wracają do twórców.",
+      "run_all": "Wypłać wszystkim uprawnionym ({{count}}) · {{total}}",
+      "confirm_run": "Potwierdź: wypłać {{total}} dla {{count}} twórców",
+      "back": "Wróć",
+      "refresh": "Odśwież",
+      "run_in_progress": "Tworzenie przelewów w Wise…",
+      "run_started": "Utworzono {{count}} wypłat ({{total}}). Tworzenie przelewów w Wise – sfinansuj paczkę w aplikacji Wise, gdy się pojawi.",
+      "run_nothing": "Nikt nie kwalifikował się do wypłaty.",
+      "action_failed": "Akcja nie powiodła się. Spróbuj ponownie.",
+      "cancelled_notice": "Wypłata anulowana. Kwota wróciła na saldo twórcy.",
+      "load_failed": "Nie udało się wczytać wypłat.",
+      "loading": "Wczytywanie wypłat…",
+      "eligible_title": "Gotowe do wypłaty ({{count}})",
+      "eligible_empty": "Żaden twórca nie osiągnął jeszcze minimalnej wypłaty.",
+      "col_developer": "Twórca",
+      "col_bank": "Konto bankowe",
+      "col_amount": "Kwota",
+      "col_created": "Utworzono",
+      "col_status": "Status",
+      "needs_review": "Sprawdź najpierw",
+      "pay": "Wypłać",
+      "confirm_pay": "Potwierdź {{total}}",
+      "history_title": "Ostatnie wypłaty",
+      "history_empty": "Brak wypłat.",
+      "retry": "Ponów wysyłkę do Wise",
+      "sync": "Odśwież status z Wise",
+      "cancel": "Anuluj",
+      "cancel_confirm_wise": "Anuluje niesfinansowany przelew w Wise i zwraca kwotę na saldo twórcy.",
+      "cancel_confirm_attempted": "Żądanie przelewu dla wypłaty #{{id}} mogło dotrzeć do Wise. Sprawdź w aplikacji Wise, czy istnieje przelew do tego odbiorcy (faktura PM-{{id}}), i najpierw anuluj go tam – inaczej twórca może dostać wypłatę dwukrotnie.",
+      "cancel_confirm_local": "Ta wypłata nigdy nie dotarła do Wise. Anulowanie zwróci kwotę na saldo twórcy.",
+      "cancel_confirm_button": "Anuluj wypłatę {{total}}",
+      "status": {
+        "pending": "Wysyłanie",
+        "awaiting_funding": "Sfinansuj w Wise",
+        "processing": "W drodze",
+        "sent": "Wysłano",
+        "failed": "Nieudana",
+        "cancelled": "Anulowana"
+      },
+      "log": {
+        "payout": "Wypłata",
+        "payout_run": "Uruchomienie wypłat",
+        "payout_cancel": "Anulowano wypłatę"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "Obciążenie zwrotne",
         "tx_dispute_won": "Wygrany spór",
         "tx_payout": "Wypłata",
-        "tx_adjustment": "Korekta"
+        "tx_adjustment": "Korekta",
+        "address_line": "Ulica i numer",
+        "address_hint_required": "Twój adres zamieszkania. Banki spoza obszaru IBAN wymagają go przy przelewach międzynarodowych.",
+        "address_hint_optional": "Opcjonalne, ale niektóre banki go wymagają. Jeśli go podasz, wpisz też miasto i kod pocztowy.",
+        "city": "Miasto",
+        "post_code": "Kod pocztowy",
+        "state": "Województwo / stan",
+        "state_hint": "Potrzebne tylko w niektórych krajach, np. USA, Kanadzie czy Indiach.",
+        "tx_payout_reversal": "Zwrot wypłaty",
+        "payouts": "Wypłaty",
+        "payouts_hint": "Przelewy mogą trwać 1–5 dni roboczych. Jeśli wypłata się nie powiedzie, kwota wróci do dostępnego salda.",
+        "col_status": "Status",
+        "payout_status": {
+          "pending": "W realizacji",
+          "processing": "W drodze",
+          "sent": "Wysłano",
+          "failed": "Nieudana – zwrócono na saldo",
+          "cancelled": "Anulowana – zwrócono na saldo"
+        }
       }
     },
     "author_page": {

@@ -644,7 +644,8 @@
       "users": "使用者與角色",
       "logs": "審計記錄",
       "analytics": "平台分析",
-      "notifications": "通知"
+      "notifications": "通知",
+      "payouts": "付款"
     },
     "search": {
       "queue": "按外掛程式、開發者或 ID 搜尋審核佇列…",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "我已核對預覽內容，確認向 {{count}} 位開發者傳送郵件。",
       "btn_send": "3. 傳送給 {{count}} 位開發者",
       "sending_campaign": "正在加入傳送佇列…"
+    },
+    "payouts": {
+      "title": "開發者付款（Wise）",
+      "subtitle": "以銀行匯款支付全部可用餘額。最低 {{min}}。超過 {{review}} 的餘額須個別支付。新銀行資料將凍結 {{days}} 天。",
+      "sandbox": "沙盒",
+      "not_configured": "Wise 尚未設定。請在伺服器上設定 WISE_API_TOKEN 與 WISE_PROFILE_ID。",
+      "funding_note": "執行付款會扣減餘額並在 Wise 中建立匯款草稿。在 Wise App 中為批次注資之前不會匯出任何資金。14 天內未注資的匯款將被 Wise 取消並退回給開發者。",
+      "run_all": "支付全部符合資格者（{{count}}）· {{total}}",
+      "confirm_run": "確認：向 {{count}} 位開發者支付 {{total}}",
+      "back": "返回",
+      "refresh": "重新整理",
+      "run_in_progress": "正在 Wise 中建立匯款…",
+      "run_started": "已建立 {{count}} 筆付款（{{total}}）。正在 Wise 中建立匯款，出現後請在 Wise App 中為批次注資。",
+      "run_nothing": "沒有符合付款資格的人。",
+      "action_failed": "操作失敗，請重試。",
+      "cancelled_notice": "付款已取消，款項已退回開發者餘額。",
+      "load_failed": "無法載入付款。",
+      "loading": "正在載入付款…",
+      "eligible_title": "可付款（{{count}}）",
+      "eligible_empty": "尚無開發者達到最低付款額。",
+      "col_developer": "開發者",
+      "col_bank": "銀行帳戶",
+      "col_amount": "金額",
+      "col_created": "建立時間",
+      "col_status": "狀態",
+      "needs_review": "需先審核",
+      "pay": "付款",
+      "confirm_pay": "確認 {{total}}",
+      "history_title": "最近付款",
+      "history_empty": "尚無付款。",
+      "retry": "重新提交至 Wise",
+      "sync": "從 Wise 重新整理狀態",
+      "cancel": "取消",
+      "cancel_confirm_wise": "這將取消 Wise 中未注資的匯款，並將款項退回開發者餘額。",
+      "cancel_confirm_attempted": "付款 #{{id}} 的匯款請求可能已送達 Wise。請先在 Wise App 中查找給該收款人的匯款（發票 PM-{{id}}）並取消，否則開發者可能會收到兩次付款。",
+      "cancel_confirm_local": "此付款從未送達 Wise。取消後款項將退回開發者餘額。",
+      "cancel_confirm_button": "取消 {{total}} 的付款",
+      "status": {
+        "pending": "提交中",
+        "awaiting_funding": "待在 Wise 注資",
+        "processing": "匯款中",
+        "sent": "已匯出",
+        "failed": "失敗",
+        "cancelled": "已取消"
+      },
+      "log": {
+        "payout": "付款",
+        "payout_run": "執行付款",
+        "payout_cancel": "付款已取消"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "扣款爭議",
         "tx_dispute_won": "爭議勝訴",
         "tx_payout": "付款",
-        "tx_adjustment": "調整"
+        "tx_adjustment": "調整",
+        "address_line": "街道地址",
+        "address_hint_required": "您的住址。IBAN 地區以外的銀行進行國際匯款時需要此資訊。",
+        "address_hint_optional": "選填，但部分銀行需要。如填寫，請一併填寫城市與郵遞區號。",
+        "city": "城市",
+        "post_code": "郵遞區號",
+        "state": "州 / 省",
+        "state_hint": "僅部分國家/地區需要，例如美國、加拿大或印度。",
+        "tx_payout_reversal": "付款退回",
+        "payouts": "付款",
+        "payouts_hint": "銀行匯款可能需要 1–5 個工作天入帳。如付款失敗，款項將退回您的可用餘額。",
+        "col_status": "狀態",
+        "payout_status": {
+          "pending": "處理中",
+          "processing": "匯款中",
+          "sent": "已匯出",
+          "failed": "失敗 – 已退回餘額",
+          "cancelled": "已取消 – 已退回餘額"
+        }
       }
     },
     "author_page": {

@@ -644,7 +644,8 @@
       "users": "Nutzer & Rollen",
       "logs": "Audit-Protokolle",
       "analytics": "Plattform-Analysen",
-      "notifications": "Benachrichtigungen"
+      "notifications": "Benachrichtigungen",
+      "payouts": "Auszahlungen"
     },
     "search": {
       "queue": "Warteschlange nach Plugin, Entwickler oder ID durchsuchen...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "Ich habe die Vorschau geprüft und möchte die E-Mails versenden ({{count}} Entwickler).",
       "btn_send": "3. An {{count}} Entwickler senden",
       "sending_campaign": "Kampagne wird eingereiht…"
+    },
+    "payouts": {
+      "title": "Entwickler-Auszahlungen (Wise)",
+      "subtitle": "Zahlt das gesamte verfügbare Guthaben per Überweisung aus. Minimum {{min}}. Guthaben über {{review}} müssen einzeln ausgezahlt werden. Neue Bankdaten werden {{days}} Tage gesperrt.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise ist nicht eingerichtet. Setze WISE_API_TOKEN und WISE_PROFILE_ID auf dem Server.",
+      "funding_note": "Ein Auszahlungslauf bucht die Guthaben ab und legt die Überweisungen in Wise als Entwurf an. Geld fließt erst, wenn du den Stapel in der Wise-App bezahlst. Nicht bezahlte Überweisungen storniert Wise nach 14 Tagen; die Beträge gehen an die Entwickler zurück.",
+      "run_all": "Alle berechtigten auszahlen ({{count}}) · {{total}}",
+      "confirm_run": "Bestätigen: {{count}} Entwicklern {{total}} auszahlen",
+      "back": "Zurück",
+      "refresh": "Aktualisieren",
+      "run_in_progress": "Überweisungen werden in Wise angelegt…",
+      "run_started": "{{count}} Auszahlungen erstellt ({{total}}). Überweisungen werden in Wise angelegt – bezahle den Stapel in der Wise-App, sobald er erscheint.",
+      "run_nothing": "Niemand war für eine Auszahlung berechtigt.",
+      "action_failed": "Die Aktion ist fehlgeschlagen. Bitte versuche es erneut.",
+      "cancelled_notice": "Auszahlung storniert. Der Betrag wurde dem Guthaben des Entwicklers gutgeschrieben.",
+      "load_failed": "Auszahlungen konnten nicht geladen werden.",
+      "loading": "Auszahlungen werden geladen…",
+      "eligible_title": "Bereit zur Auszahlung ({{count}})",
+      "eligible_empty": "Noch kein Entwickler hat den Mindestbetrag erreicht.",
+      "col_developer": "Entwickler",
+      "col_bank": "Bankkonto",
+      "col_amount": "Betrag",
+      "col_created": "Erstellt",
+      "col_status": "Status",
+      "needs_review": "Erst prüfen",
+      "pay": "Auszahlen",
+      "confirm_pay": "{{total}} bestätigen",
+      "history_title": "Letzte Auszahlungen",
+      "history_empty": "Noch keine Auszahlungen.",
+      "retry": "Erneut an Wise senden",
+      "sync": "Status von Wise abrufen",
+      "cancel": "Stornieren",
+      "cancel_confirm_wise": "Dies storniert die unbezahlte Überweisung in Wise und schreibt den Betrag dem Entwickler gut.",
+      "cancel_confirm_attempted": "Eine Überweisung für Auszahlung #{{id}} hat Wise eventuell erreicht. Prüfe in der Wise-App, ob es eine Überweisung an diesen Empfänger gibt (Rechnung PM-{{id}}), und storniere sie zuerst dort – sonst könnte doppelt ausgezahlt werden.",
+      "cancel_confirm_local": "Diese Auszahlung hat Wise nie erreicht. Stornieren schreibt den Betrag dem Entwickler wieder gut.",
+      "cancel_confirm_button": "Auszahlung über {{total}} stornieren",
+      "status": {
+        "pending": "Wird übermittelt",
+        "awaiting_funding": "In Wise bezahlen",
+        "processing": "Unterwegs",
+        "sent": "Gesendet",
+        "failed": "Fehlgeschlagen",
+        "cancelled": "Storniert"
+      },
+      "log": {
+        "payout": "Auszahlung",
+        "payout_run": "Auszahlungslauf",
+        "payout_cancel": "Auszahlung storniert"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "Rückbuchung",
         "tx_dispute_won": "Streitfall gewonnen",
         "tx_payout": "Auszahlung",
-        "tx_adjustment": "Korrektur"
+        "tx_adjustment": "Korrektur",
+        "address_line": "Straße und Hausnummer",
+        "address_hint_required": "Deine Wohnadresse. Banken außerhalb des IBAN-Raums verlangen sie für Auslandsüberweisungen.",
+        "address_hint_optional": "Optional, aber manche Banken verlangen sie. Wenn du sie angibst, trage auch Stadt und Postleitzahl ein.",
+        "city": "Stadt",
+        "post_code": "Postleitzahl",
+        "state": "Bundesland / Region",
+        "state_hint": "Nur in manchen Ländern nötig, z. B. USA, Kanada oder Indien.",
+        "tx_payout_reversal": "Auszahlung zurückgebucht",
+        "payouts": "Auszahlungen",
+        "payouts_hint": "Banküberweisungen können 1–5 Werktage dauern. Schlägt eine Auszahlung fehl, wird der Betrag deinem verfügbaren Guthaben gutgeschrieben.",
+        "col_status": "Status",
+        "payout_status": {
+          "pending": "In Bearbeitung",
+          "processing": "Unterwegs",
+          "sent": "Gesendet",
+          "failed": "Fehlgeschlagen – Guthaben erstattet",
+          "cancelled": "Storniert – Guthaben erstattet"
+        }
       }
     },
     "author_page": {

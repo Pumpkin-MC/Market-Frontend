@@ -2,6 +2,7 @@ import SEO from '../../components/SEO';
 import { useState, useEffect, useMemo, useRef, Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import ApiNoticePanel from './ApiNoticePanel';
+import PayoutsPanel from './PayoutsPanel';
 import {
     AreaChart,
     Area,
@@ -106,6 +107,9 @@ const STAFF_LABELS = {
     hide_server: 'staffUi.hide',
     ban_server: 'staffUi.ban',
     restore_server: 'staffUi.restore',
+    payout: 'staff.payouts.log.payout',
+    payout_run: 'staff.payouts.log.payout_run',
+    payout_cancel: 'staff.payouts.log.payout_cancel',
 } as const;
 
 const reportReasons = [...REPORT_REASONS, ...REVIEW_REPORT_REASONS];
@@ -137,7 +141,7 @@ const StaffChartTip = ({ active, payload, label }: any) => {
     );
 };
 
-type StaffTab = 'queue' | 'plugins' | 'servers' | 'reports' | 'users' | 'logs' | 'analytics' | 'notifications';
+type StaffTab = 'queue' | 'plugins' | 'servers' | 'reports' | 'users' | 'logs' | 'analytics' | 'notifications' | 'payouts';
 type AnalyticsTimeframe = '7d' | '30d' | '365d';
 
 interface ActionModalState {
@@ -1046,6 +1050,7 @@ const StaffPage = () => {
             ? [
                   ['analytics', t('staff.tabs.analytics')] as [StaffTab, string],
                   ['notifications', t('staff.tabs.notifications', 'Notifications')] as [StaffTab, string],
+                  ['payouts', t('staff.tabs.payouts')] as [StaffTab, string],
               ]
             : []),
     ];
@@ -1375,7 +1380,7 @@ const StaffPage = () => {
                 </div>
             </header>
 
-            {activeTab !== 'notifications' && (
+            {activeTab !== 'notifications' && activeTab !== 'payouts' && (
             <div className="row sf-staff-controls">
                 <label className="search">
                     <Search />
@@ -2385,6 +2390,8 @@ const StaffPage = () => {
                 </div>
             ) : activeTab === 'notifications' && isAdmin ? (
                 <ApiNoticePanel defaultTestEmail={currentUser?.email} />
+            ) : activeTab === 'payouts' && isAdmin ? (
+                <PayoutsPanel />
             ) : (
                 <div className="scroll-x">
                     <table className="ledger">

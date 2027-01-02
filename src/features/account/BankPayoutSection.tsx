@@ -23,7 +23,20 @@ interface PayoutMethod {
   payoutsHeldUntil: string | null;
 }
 
-type EntryType = 'sale' | 'refund' | 'chargeback' | 'dispute_won' | 'payout' | 'adjustment';
+type EntryType = 'sale' | 'refund' | 'chargeback' | 'dispute_won' | 'payout' | 'payout_reversal' | 'adjustment';
+
+type PayoutStatus = 'pending' | 'awaiting_funding' | 'processing' | 'sent' | 'failed' | 'cancelled';
+
+interface PayoutRecord {
+  id: number;
+  status: PayoutStatus;
+  amountCents: number;
+  currency: string;
+  targetCurrency: string;
+  detailsMasked: string;
+  createdAt: string;
+  sentAt: string | null;
+}
 
 interface Transaction {
   id: number;
@@ -72,6 +85,10 @@ const emptyForm = (country: string) => ({
   accountNumber: '',
   bankCode: '',
   bankName: '',
+  addressLine: '',
+  city: '',
+  postCode: '',
+  state: '',
   password: '',
 });
 
@@ -84,6 +101,7 @@ export const BankPayoutSection: React.FC<{
   const [balance, setBalance] = useState<Balance | null>(null);
   const [method, setMethod] = useState<PayoutMethod | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [payouts, setPayouts] = useState<PayoutRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -103,14 +121,16 @@ export const BankPayoutSection: React.FC<{
 
   const load = useCallback(async () => {
     try {
-      const [b, m, tx] = await Promise.all([
+      const [b, m, tx, history] = await Promise.all([
         api.get<Balance>('/payouts/balance'),
         api.get<PayoutMethod | null>('/payouts/method'),
         api.get<Transaction[]>('/payouts/transactions'),
+        api.get<PayoutRecord[]>('/payouts/history'),
       ]);
       setBalance(b.data);
       setMethod(m.data);
       setTransactions(tx.data);
+      setPayouts(history.data);
     } catch {
       onToast('studio.settings.bank.load_failed', 'error');
     } finally {
@@ -154,6 +174,10 @@ export const BankPayoutSection: React.FC<{
         accountNumber: iban ? null : form.accountNumber,
         bankCode: iban ? null : form.bankCode,
         bankName: form.bankName || null,
+        addressLine: form.addressLine || null,
+        city: form.city || null,
+        postCode: form.postCode || null,
+        state: form.state || null,
       });
       setMethod(res.data);
       setEditing(false);
@@ -186,8 +210,27 @@ export const BankPayoutSection: React.FC<{
     chargeback: t('studio.settings.bank.tx_chargeback'),
     dispute_won: t('studio.settings.bank.tx_dispute_won'),
     payout: t('studio.settings.bank.tx_payout'),
+    payout_reversal: t('studio.settings.bank.tx_payout_reversal'),
     adjustment: t('studio.settings.bank.tx_adjustment'),
   };
+
+  const statusLabel: Record<PayoutStatus, string> = {
+    pending: t('studio.settings.bank.payout_status.pending'),
+    awaiting_funding: t('studio.settings.bank.payout_status.pending'),
+    processing: t('studio.settings.bank.payout_status.processing'),
+    sent: t('studio.settings.bank.payout_status.sent'),
+    failed: t('studio.settings.bank.payout_status.failed'),
+    cancelled: t('studio.settings.bank.payout_status.cancelled'),
+  };
+  const statusTag: Record<PayoutStatus, string> = {
+    pending: 'tag',
+    awaiting_funding: 'tag',
+    processing: 'tag tag-info',
+    sent: 'tag tag-success',
+    failed: 'tag tag-danger',
+    cancelled: 'tag tag-warning',
+  };
+  const addressRequired = form.mode === 'account';
 
   return (
     <div className="stack">
@@ -374,6 +417,69 @@ export const BankPayoutSection: React.FC<{
           </label>
 
           <label className="field ac-span">
+            <span className="field-label">{t('studio.settings.bank.address_line')}</span>
+            <span className="control">
+              <input
+                className="input"
+                type="text"
+                value={form.addressLine}
+                onChange={e => setForm({ ...form, addressLine: e.target.value })}
+                autoComplete="street-address"
+                maxLength={100}
+                required={addressRequired}
+              />
+            </span>
+            <span className="field-hint">
+              {addressRequired ? t('studio.settings.bank.address_hint_required') : t('studio.settings.bank.address_hint_optional')}
+            </span>
+          </label>
+
+          <label className="field">
+            <span className="field-label">{t('studio.settings.bank.city')}</span>
+            <span className="control">
+              <input
+                className="input"
+                type="text"
+                value={form.city}
+                onChange={e => setForm({ ...form, city: e.target.value })}
+                autoComplete="address-level2"
+                maxLength={60}
+                required={addressRequired || !!form.addressLine}
+              />
+            </span>
+          </label>
+
+          <label className="field">
+            <span className="field-label">{t('studio.settings.bank.post_code')}</span>
+            <span className="control">
+              <input
+                className="input"
+                type="text"
+                value={form.postCode}
+                onChange={e => setForm({ ...form, postCode: e.target.value })}
+                autoComplete="postal-code"
+                maxLength={20}
+                required={addressRequired || !!form.addressLine}
+              />
+            </span>
+          </label>
+
+          <label className="field ac-span">
+            <span className="field-label">{t('studio.settings.bank.state')}</span>
+            <span className="control">
+              <input
+                className="input"
+                type="text"
+                value={form.state}
+                onChange={e => setForm({ ...form, state: e.target.value })}
+                autoComplete="address-level1"
+                maxLength={60}
+              />
+            </span>
+            <span className="field-hint">{t('studio.settings.bank.state_hint')}</span>
+          </label>
+
+          <label className="field ac-span">
             <span className="field-label">{t('studio.settings.bank.password')}</span>
             <span className="control">
               <input
@@ -401,6 +507,36 @@ export const BankPayoutSection: React.FC<{
             </button>
           </div>
         </form>
+      )}
+
+      {payouts.length > 0 && (
+        <div className="stack">
+          <p className="h3">{t('studio.settings.bank.payouts')}</p>
+          <div className="scroll-x">
+            <table className="ledger">
+              <thead>
+                <tr>
+                  <th>{t('studio.settings.bank.col_date')}</th>
+                  <th>{t('studio.settings.bank.col_status')}</th>
+                  <th className="end">{t('studio.settings.bank.col_amount')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payouts.map(p => (
+                  <tr key={p.id}>
+                    <td>
+                      {dateFormat.format(new Date(p.sentAt ?? p.createdAt))}
+                      <span className="ledger-sub">{p.detailsMasked}</span>
+                    </td>
+                    <td><span className={statusTag[p.status] ?? 'tag'}>{statusLabel[p.status] ?? p.status}</span></td>
+                    <td className="end">{money(p.amountCents, p.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">{t('studio.settings.bank.payouts_hint')}</p>
+        </div>
       )}
 
       <div className="stack">

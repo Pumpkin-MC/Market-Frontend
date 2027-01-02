@@ -644,7 +644,8 @@
       "users": "用户与角色",
       "logs": "审计日志",
       "analytics": "平台分析",
-      "notifications": "通知"
+      "notifications": "通知",
+      "payouts": "付款"
     },
     "search": {
       "queue": "按插件、开发者或 ID 搜索审核队列...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "我已核对预览内容，确认向 {{count}} 位开发者发送邮件。",
       "btn_send": "3. 发送给 {{count}} 位开发者",
       "sending_campaign": "正在加入发送队列…"
+    },
+    "payouts": {
+      "title": "开发者付款（Wise）",
+      "subtitle": "通过银行转账支付全部可用余额。最低 {{min}}。超过 {{review}} 的余额须单独支付。新银行信息将冻结 {{days}} 天。",
+      "sandbox": "沙盒",
+      "not_configured": "Wise 尚未配置。请在服务器上设置 WISE_API_TOKEN 和 WISE_PROFILE_ID。",
+      "funding_note": "执行付款会扣减余额并在 Wise 中创建转账草稿。在 Wise 应用中为批次注资之前不会转出任何资金。14 天内未注资的转账将被 Wise 取消并退回给开发者。",
+      "run_all": "支付全部符合条件者（{{count}}）· {{total}}",
+      "confirm_run": "确认：向 {{count}} 位开发者支付 {{total}}",
+      "back": "返回",
+      "refresh": "刷新",
+      "run_in_progress": "正在 Wise 中创建转账…",
+      "run_started": "已创建 {{count}} 笔付款（{{total}}）。正在 Wise 中创建转账，出现后请在 Wise 应用中为批次注资。",
+      "run_nothing": "没有符合付款条件的人。",
+      "action_failed": "操作失败，请重试。",
+      "cancelled_notice": "付款已取消，金额已退回开发者余额。",
+      "load_failed": "无法加载付款。",
+      "loading": "正在加载付款…",
+      "eligible_title": "可付款（{{count}}）",
+      "eligible_empty": "尚无开发者达到最低付款额。",
+      "col_developer": "开发者",
+      "col_bank": "银行账户",
+      "col_amount": "金额",
+      "col_created": "创建时间",
+      "col_status": "状态",
+      "needs_review": "需先审核",
+      "pay": "付款",
+      "confirm_pay": "确认 {{total}}",
+      "history_title": "最近付款",
+      "history_empty": "暂无付款。",
+      "retry": "重新提交至 Wise",
+      "sync": "从 Wise 刷新状态",
+      "cancel": "取消",
+      "cancel_confirm_wise": "这将取消 Wise 中未注资的转账，并将金额退回开发者余额。",
+      "cancel_confirm_attempted": "付款 #{{id}} 的转账请求可能已到达 Wise。请先在 Wise 应用中查找发给该收款人的转账（发票 PM-{{id}}）并取消，否则开发者可能会收到两次付款。",
+      "cancel_confirm_local": "此付款从未到达 Wise。取消后金额将退回开发者余额。",
+      "cancel_confirm_button": "取消 {{total}} 的付款",
+      "status": {
+        "pending": "提交中",
+        "awaiting_funding": "待在 Wise 注资",
+        "processing": "转账中",
+        "sent": "已发送",
+        "failed": "失败",
+        "cancelled": "已取消"
+      },
+      "log": {
+        "payout": "付款",
+        "payout_run": "执行付款",
+        "payout_cancel": "付款已取消"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "拒付",
         "tx_dispute_won": "争议胜诉",
         "tx_payout": "付款",
-        "tx_adjustment": "调整"
+        "tx_adjustment": "调整",
+        "address_line": "街道地址",
+        "address_hint_required": "您的住址。IBAN 地区以外的银行进行国际转账时需要此信息。",
+        "address_hint_optional": "可选，但部分银行需要。如填写，请同时填写城市和邮政编码。",
+        "city": "城市",
+        "post_code": "邮政编码",
+        "state": "州 / 省",
+        "state_hint": "仅部分国家/地区需要，例如美国、加拿大或印度。",
+        "tx_payout_reversal": "付款退回",
+        "payouts": "付款",
+        "payouts_hint": "银行转账可能需要 1–5 个工作日到账。如付款失败，金额将退回您的可用余额。",
+        "col_status": "状态",
+        "payout_status": {
+          "pending": "处理中",
+          "processing": "转账中",
+          "sent": "已发送",
+          "failed": "失败 – 已退回余额",
+          "cancelled": "已取消 – 已退回余额"
+        }
       }
     },
     "author_page": {

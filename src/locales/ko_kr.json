@@ -644,7 +644,8 @@
       "users": "사용자 및 역할",
       "logs": "감사 로그",
       "analytics": "플랫폼 분석",
-      "notifications": "알림"
+      "notifications": "알림",
+      "payouts": "지급"
     },
     "search": {
       "queue": "플러그인, 개발자 또는 ID로 심사 대기열 검색...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "미리보기를 확인했으며 개발자 {{count}}명에게 이메일을 보내겠습니다.",
       "btn_send": "3. 개발자 {{count}}명에게 보내기",
       "sending_campaign": "발송 대기열에 추가하는 중…"
+    },
+    "payouts": {
+      "title": "개발자 지급 (Wise)",
+      "subtitle": "사용 가능 잔액 전액을 은행 송금으로 지급합니다. 최소 {{min}}. {{review}}를 초과하는 잔액은 개별 지급해야 합니다. 새 계좌 정보는 {{days}}일간 보류됩니다.",
+      "sandbox": "샌드박스",
+      "not_configured": "Wise가 설정되지 않았습니다. 서버에 WISE_API_TOKEN과 WISE_PROFILE_ID를 설정하세요.",
+      "funding_note": "지급을 실행하면 잔액이 차감되고 Wise에 송금 초안이 생성됩니다. Wise 앱에서 배치에 자금을 넣기 전까지 돈은 이동하지 않습니다. 14일간 자금이 없는 송금은 Wise가 취소하고 개발자에게 반환됩니다.",
+      "run_all": "대상자 전원 지급 ({{count}}) · {{total}}",
+      "confirm_run": "확인: 개발자 {{count}}명에게 {{total}} 지급",
+      "back": "뒤로",
+      "refresh": "새로고침",
+      "run_in_progress": "Wise에서 송금 생성 중…",
+      "run_started": "지급 {{count}}건 생성됨 ({{total}}). Wise에서 송금을 생성 중입니다. 표시되면 Wise 앱에서 배치에 자금을 넣으세요.",
+      "run_nothing": "지급 대상자가 없습니다.",
+      "action_failed": "작업에 실패했습니다. 다시 시도하세요.",
+      "cancelled_notice": "지급이 취소되었습니다. 금액이 개발자 잔액으로 반환되었습니다.",
+      "load_failed": "지급 정보를 불러올 수 없습니다.",
+      "loading": "지급 정보를 불러오는 중…",
+      "eligible_title": "지급 가능 ({{count}})",
+      "eligible_empty": "아직 최소 지급액에 도달한 개발자가 없습니다.",
+      "col_developer": "개발자",
+      "col_bank": "은행 계좌",
+      "col_amount": "금액",
+      "col_created": "생성일",
+      "col_status": "상태",
+      "needs_review": "검토 필요",
+      "pay": "지급",
+      "confirm_pay": "{{total}} 확인",
+      "history_title": "최근 지급",
+      "history_empty": "아직 지급 내역이 없습니다.",
+      "retry": "Wise로 다시 제출",
+      "sync": "Wise에서 상태 새로고침",
+      "cancel": "취소",
+      "cancel_confirm_wise": "Wise에서 자금이 없는 송금을 취소하고 금액을 개발자 잔액으로 반환합니다.",
+      "cancel_confirm_attempted": "지급 #{{id}}의 송금 요청이 Wise에 도달했을 수 있습니다. Wise 앱에서 이 수취인에 대한 송금(인보이스 PM-{{id}})을 확인하고 먼저 취소하세요. 그렇지 않으면 이중 지급될 수 있습니다.",
+      "cancel_confirm_local": "이 지급은 Wise에 도달하지 않았습니다. 취소하면 금액이 개발자 잔액으로 반환됩니다.",
+      "cancel_confirm_button": "{{total}} 지급 취소",
+      "status": {
+        "pending": "제출 중",
+        "awaiting_funding": "Wise에서 자금 필요",
+        "processing": "송금 중",
+        "sent": "송금 완료",
+        "failed": "실패",
+        "cancelled": "취소됨"
+      },
+      "log": {
+        "payout": "지급",
+        "payout_run": "지급 실행",
+        "payout_cancel": "지급 취소"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "지불 거절",
         "tx_dispute_won": "분쟁 승소",
         "tx_payout": "지급",
-        "tx_adjustment": "조정"
+        "tx_adjustment": "조정",
+        "address_line": "도로명 주소",
+        "address_hint_required": "자택 주소입니다. IBAN 지역 외 은행은 해외 송금 시 이를 요구합니다.",
+        "address_hint_optional": "선택 사항이지만 일부 은행은 요구합니다. 입력하는 경우 도시와 우편번호도 입력하세요.",
+        "city": "도시",
+        "post_code": "우편번호",
+        "state": "주/도",
+        "state_hint": "미국, 캐나다, 인도 등 일부 국가에서만 필요합니다.",
+        "tx_payout_reversal": "지급 반환",
+        "payouts": "지급",
+        "payouts_hint": "은행 송금은 도착까지 영업일 기준 1~5일이 걸릴 수 있습니다. 지급에 실패하면 금액이 사용 가능 잔액으로 반환됩니다.",
+        "col_status": "상태",
+        "payout_status": {
+          "pending": "처리 중",
+          "processing": "송금 중",
+          "sent": "송금 완료",
+          "failed": "실패 – 잔액으로 반환",
+          "cancelled": "취소됨 – 잔액으로 반환"
+        }
       }
     },
     "author_page": {

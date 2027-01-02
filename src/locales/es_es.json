@@ -644,7 +644,8 @@
       "users": "Usuarios y Roles",
       "logs": "Registros de auditoría",
       "analytics": "Analíticas de plataforma",
-      "notifications": "Notificaciones"
+      "notifications": "Notificaciones",
+      "payouts": "Pagos"
     },
     "search": {
       "queue": "Buscar en la cola por plugin, desarrollador o ID...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "He revisado la vista previa y quiero enviar los correos a los desarrolladores seleccionados ({{count}}).",
       "btn_send": "3. Enviar a los desarrolladores ({{count}})",
       "sending_campaign": "Añadiendo la campaña a la cola…"
+    },
+    "payouts": {
+      "title": "Pagos a desarrolladores (Wise)",
+      "subtitle": "Paga todo el saldo disponible por transferencia. Mínimo {{min}}. Los saldos superiores a {{review}} deben pagarse individualmente. Los datos bancarios nuevos se retienen {{days}} días.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise no está configurado. Define WISE_API_TOKEN y WISE_PROFILE_ID en el servidor.",
+      "funding_note": "Ejecutar los pagos descuenta los saldos y crea borradores de transferencia en Wise. No se mueve dinero hasta que financies el lote en la app de Wise. Wise cancela las transferencias sin financiar a los 14 días y se devuelven a los desarrolladores.",
+      "run_all": "Pagar a todos los elegibles ({{count}}) · {{total}}",
+      "confirm_run": "Confirmar: pagar {{total}} a {{count}} desarrolladores",
+      "back": "Volver",
+      "refresh": "Actualizar",
+      "run_in_progress": "Creando transferencias en Wise…",
+      "run_started": "{{count}} pagos creados ({{total}}). Creando transferencias en Wise: financia el lote en la app de Wise cuando aparezca.",
+      "run_nothing": "Nadie cumplía los requisitos para un pago.",
+      "action_failed": "La acción falló. Inténtalo de nuevo.",
+      "cancelled_notice": "Pago cancelado. El importe se devolvió al saldo del desarrollador.",
+      "load_failed": "No se pudieron cargar los pagos.",
+      "loading": "Cargando pagos…",
+      "eligible_title": "Listos para pagar ({{count}})",
+      "eligible_empty": "Ningún desarrollador ha alcanzado aún el pago mínimo.",
+      "col_developer": "Desarrollador",
+      "col_bank": "Cuenta bancaria",
+      "col_amount": "Importe",
+      "col_created": "Creado",
+      "col_status": "Estado",
+      "needs_review": "Revisar primero",
+      "pay": "Pagar",
+      "confirm_pay": "Confirmar {{total}}",
+      "history_title": "Pagos recientes",
+      "history_empty": "Aún no hay pagos.",
+      "retry": "Reintentar envío a Wise",
+      "sync": "Actualizar estado desde Wise",
+      "cancel": "Cancelar",
+      "cancel_confirm_wise": "Esto cancela la transferencia sin financiar en Wise y devuelve el importe al saldo del desarrollador.",
+      "cancel_confirm_attempted": "Es posible que una transferencia del pago #{{id}} haya llegado a Wise. Busca en la app de Wise una transferencia a este destinatario (factura PM-{{id}}) y cancélala allí primero; si no, el desarrollador podría cobrar dos veces.",
+      "cancel_confirm_local": "Este pago nunca llegó a Wise. Al cancelarlo, el importe vuelve al saldo del desarrollador.",
+      "cancel_confirm_button": "Cancelar pago de {{total}}",
+      "status": {
+        "pending": "Enviando",
+        "awaiting_funding": "Financiar en Wise",
+        "processing": "En camino",
+        "sent": "Enviado",
+        "failed": "Fallido",
+        "cancelled": "Cancelado"
+      },
+      "log": {
+        "payout": "Pago",
+        "payout_run": "Ejecución de pagos",
+        "payout_cancel": "Pago cancelado"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "Contracargo",
         "tx_dispute_won": "Disputa ganada",
         "tx_payout": "Pago",
-        "tx_adjustment": "Ajuste"
+        "tx_adjustment": "Ajuste",
+        "address_line": "Dirección",
+        "address_hint_required": "Tu domicilio. Los bancos fuera del área IBAN lo exigen para transferencias internacionales.",
+        "address_hint_optional": "Opcional, pero algunos bancos la exigen. Si la indicas, añade también ciudad y código postal.",
+        "city": "Ciudad",
+        "post_code": "Código postal",
+        "state": "Estado / provincia",
+        "state_hint": "Solo necesario en algunos países, como EE. UU., Canadá o India.",
+        "tx_payout_reversal": "Pago devuelto",
+        "payouts": "Pagos",
+        "payouts_hint": "Las transferencias pueden tardar de 1 a 5 días hábiles. Si un pago falla, el importe vuelve a tu saldo disponible.",
+        "col_status": "Estado",
+        "payout_status": {
+          "pending": "En proceso",
+          "processing": "En camino",
+          "sent": "Enviado",
+          "failed": "Fallido: devuelto al saldo",
+          "cancelled": "Cancelado: devuelto al saldo"
+        }
       }
     },
     "author_page": {

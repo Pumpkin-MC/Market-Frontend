@@ -644,7 +644,8 @@
       "users": "Kullanıcılar ve Roller",
       "logs": "Denetim Kayıtları",
       "analytics": "Platform İstatistikleri",
-      "notifications": "Bildirimler"
+      "notifications": "Bildirimler",
+      "payouts": "Ödemeler"
     },
     "search": {
       "queue": "İnceleme kuyruğunda eklenti, geliştirici veya ID ile ara...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "Önizlemeyi kontrol ettim ve {{count}} geliştiriciye e-posta göndermek istiyorum.",
       "btn_send": "3. {{count}} geliştiriciye gönder",
       "sending_campaign": "Kampanya sıraya alınıyor…"
+    },
+    "payouts": {
+      "title": "Geliştirici ödemeleri (Wise)",
+      "subtitle": "Kullanılabilir bakiyenin tamamını banka transferiyle öder. En az {{min}}. {{review}} üzerindeki bakiyeler tek tek ödenmelidir. Yeni banka bilgileri {{days}} gün bekletilir.",
+      "sandbox": "Sandbox",
+      "not_configured": "Wise yapılandırılmamış. Sunucuda WISE_API_TOKEN ve WISE_PROFILE_ID ayarlayın.",
+      "funding_note": "Ödeme çalıştırmak bakiyeleri düşer ve Wise'da taslak transferler oluşturur. Wise uygulamasında toplu ödemeyi fonlayana kadar para hareket etmez. Fonlanmayan transferler 14 gün sonra Wise tarafından iptal edilir ve geliştiricilere iade edilir.",
+      "run_all": "Tüm uygunlara öde ({{count}}) · {{total}}",
+      "confirm_run": "Onayla: {{count}} geliştiriciye {{total}} öde",
+      "back": "Geri",
+      "refresh": "Yenile",
+      "run_in_progress": "Wise'da transferler oluşturuluyor…",
+      "run_started": "{{count}} ödeme oluşturuldu ({{total}}). Transferler Wise'da oluşturuluyor – göründüğünde Wise uygulamasında toplu ödemeyi fonlayın.",
+      "run_nothing": "Ödemeye uygun kimse yoktu.",
+      "action_failed": "İşlem başarısız oldu. Lütfen tekrar deneyin.",
+      "cancelled_notice": "Ödeme iptal edildi. Tutar geliştiricinin bakiyesine iade edildi.",
+      "load_failed": "Ödemeler yüklenemedi.",
+      "loading": "Ödemeler yükleniyor…",
+      "eligible_title": "Ödemeye hazır ({{count}})",
+      "eligible_empty": "Henüz hiçbir geliştirici minimum ödeme tutarına ulaşmadı.",
+      "col_developer": "Geliştirici",
+      "col_bank": "Banka hesabı",
+      "col_amount": "Tutar",
+      "col_created": "Oluşturulma",
+      "col_status": "Durum",
+      "needs_review": "Önce incele",
+      "pay": "Öde",
+      "confirm_pay": "{{total}} onayla",
+      "history_title": "Son ödemeler",
+      "history_empty": "Henüz ödeme yok.",
+      "retry": "Wise'a yeniden gönder",
+      "sync": "Durumu Wise'dan yenile",
+      "cancel": "İptal et",
+      "cancel_confirm_wise": "Bu, Wise'daki fonlanmamış transferi iptal eder ve tutarı geliştiricinin bakiyesine iade eder.",
+      "cancel_confirm_attempted": "#{{id}} ödemesi için bir transfer isteği Wise'a ulaşmış olabilir. Wise uygulamasında bu alıcıya bir transfer (fatura PM-{{id}}) olup olmadığını kontrol edin ve önce orada iptal edin; aksi halde geliştiriciye iki kez ödeme yapılabilir.",
+      "cancel_confirm_local": "Bu ödeme Wise'a hiç ulaşmadı. İptal etmek tutarı geliştiricinin bakiyesine iade eder.",
+      "cancel_confirm_button": "{{total}} tutarındaki ödemeyi iptal et",
+      "status": {
+        "pending": "Gönderiliyor",
+        "awaiting_funding": "Wise'da fonla",
+        "processing": "Yolda",
+        "sent": "Gönderildi",
+        "failed": "Başarısız",
+        "cancelled": "İptal edildi"
+      },
+      "log": {
+        "payout": "Ödeme",
+        "payout_run": "Ödeme çalıştırma",
+        "payout_cancel": "Ödeme iptal edildi"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "Ters ibraz",
         "tx_dispute_won": "İtiraz kazanıldı",
         "tx_payout": "Ödeme",
-        "tx_adjustment": "Düzeltme"
+        "tx_adjustment": "Düzeltme",
+        "address_line": "Açık adres",
+        "address_hint_required": "Ev adresiniz. IBAN bölgesi dışındaki bankalar uluslararası transferler için bunu ister.",
+        "address_hint_optional": "İsteğe bağlı, ancak bazı bankalar ister. Doldurursanız şehir ve posta kodunu da girin.",
+        "city": "Şehir",
+        "post_code": "Posta kodu",
+        "state": "Eyalet / il",
+        "state_hint": "Yalnızca ABD, Kanada veya Hindistan gibi bazı ülkelerde gerekir.",
+        "tx_payout_reversal": "Ödeme iadesi",
+        "payouts": "Ödemeler",
+        "payouts_hint": "Banka transferlerinin ulaşması 1–5 iş günü sürebilir. Bir ödeme başarısız olursa tutar kullanılabilir bakiyenize iade edilir.",
+        "col_status": "Durum",
+        "payout_status": {
+          "pending": "İşleniyor",
+          "processing": "Yolda",
+          "sent": "Gönderildi",
+          "failed": "Başarısız – bakiyeye iade edildi",
+          "cancelled": "İptal edildi – bakiyeye iade edildi"
+        }
       }
     },
     "author_page": {

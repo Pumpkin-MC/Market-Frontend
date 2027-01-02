@@ -644,7 +644,8 @@
       "users": "ユーザーとロール",
       "logs": "監査ログ",
       "analytics": "プラットフォーム分析",
-      "notifications": "通知"
+      "notifications": "通知",
+      "payouts": "支払い"
     },
     "search": {
       "queue": "プラグイン名、開発者、またはIDで審査キューを検索...",
@@ -977,6 +978,56 @@
       "confirm_checkbox": "プレビューを確認しました。開発者 {{count}} 人にメールを送信します。",
       "btn_send": "3. 開発者 {{count}} 人に送信",
       "sending_campaign": "配信待ちに登録中…"
+    },
+    "payouts": {
+      "title": "開発者への支払い（Wise）",
+      "subtitle": "利用可能残高の全額を銀行振込で支払います。最低額 {{min}}。{{review}} を超える残高は個別に支払う必要があります。新しい口座情報は {{days}} 日間保留されます。",
+      "sandbox": "サンドボックス",
+      "not_configured": "Wiseが未設定です。サーバーで WISE_API_TOKEN と WISE_PROFILE_ID を設定してください。",
+      "funding_note": "支払いを実行すると残高が引き落とされ、Wiseに送金の下書きが作成されます。Wiseアプリでバッチに入金するまで資金は動きません。14日間入金されない送金はWiseによりキャンセルされ、開発者に返却されます。",
+      "run_all": "対象者全員に支払う（{{count}}）· {{total}}",
+      "confirm_run": "確認：{{count}} 人の開発者に {{total}} を支払う",
+      "back": "戻る",
+      "refresh": "更新",
+      "run_in_progress": "Wiseで送金を作成中…",
+      "run_started": "{{count}} 件の支払いを作成しました（{{total}}）。Wiseで送金を作成中です。表示されたらWiseアプリでバッチに入金してください。",
+      "run_nothing": "支払い対象者はいませんでした。",
+      "action_failed": "操作に失敗しました。もう一度お試しください。",
+      "cancelled_notice": "支払いをキャンセルしました。金額は開発者の残高に戻りました。",
+      "load_failed": "支払いを読み込めませんでした。",
+      "loading": "支払いを読み込み中…",
+      "eligible_title": "支払い可能（{{count}}）",
+      "eligible_empty": "最低支払額に達した開発者はまだいません。",
+      "col_developer": "開発者",
+      "col_bank": "銀行口座",
+      "col_amount": "金額",
+      "col_created": "作成日時",
+      "col_status": "ステータス",
+      "needs_review": "要確認",
+      "pay": "支払う",
+      "confirm_pay": "{{total}} を確定",
+      "history_title": "最近の支払い",
+      "history_empty": "支払いはまだありません。",
+      "retry": "Wiseへ再送信",
+      "sync": "Wiseからステータスを更新",
+      "cancel": "キャンセル",
+      "cancel_confirm_wise": "Wiseの未入金の送金をキャンセルし、金額を開発者の残高に戻します。",
+      "cancel_confirm_attempted": "支払い #{{id}} の送金リクエストがWiseに届いている可能性があります。Wiseアプリでこの受取人への送金（請求書 PM-{{id}}）を確認し、先にそちらでキャンセルしてください。そうしないと二重払いになる恐れがあります。",
+      "cancel_confirm_local": "この支払いはWiseに届いていません。キャンセルすると金額は開発者の残高に戻ります。",
+      "cancel_confirm_button": "{{total}} の支払いをキャンセル",
+      "status": {
+        "pending": "送信中",
+        "awaiting_funding": "Wiseで入金待ち",
+        "processing": "送金中",
+        "sent": "送金済み",
+        "failed": "失敗",
+        "cancelled": "キャンセル済み"
+      },
+      "log": {
+        "payout": "支払い",
+        "payout_run": "支払い実行",
+        "payout_cancel": "支払いキャンセル"
+      }
     }
   },
   "studio": {
@@ -1496,7 +1547,25 @@
         "tx_chargeback": "チャージバック",
         "tx_dispute_won": "異議申し立て勝訴",
         "tx_payout": "支払い",
-        "tx_adjustment": "調整"
+        "tx_adjustment": "調整",
+        "address_line": "住所（番地）",
+        "address_hint_required": "ご自宅の住所。IBAN圏外の銀行では国際送金に必要です。",
+        "address_hint_optional": "任意ですが、一部の銀行では必要です。入力する場合は市区町村と郵便番号も入力してください。",
+        "city": "市区町村",
+        "post_code": "郵便番号",
+        "state": "都道府県・州",
+        "state_hint": "米国、カナダ、インドなど一部の国でのみ必要です。",
+        "tx_payout_reversal": "支払い返却",
+        "payouts": "支払い",
+        "payouts_hint": "銀行振込の着金には1〜5営業日かかる場合があります。支払いに失敗した場合、金額は利用可能残高に戻ります。",
+        "col_status": "ステータス",
+        "payout_status": {
+          "pending": "処理中",
+          "processing": "送金中",
+          "sent": "送金済み",
+          "failed": "失敗（残高に返却）",
+          "cancelled": "キャンセル（残高に返却）"
+        }
       }
     },
     "author_page": {
