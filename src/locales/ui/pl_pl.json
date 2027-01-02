@@ -416,8 +416,6 @@
     "language_failed": "Nie udało się zmienić preferowanego języka.",
     "account_saved": "Zaktualizowano dane konta!",
     "no_changes": "Brak zmian do zapisania.",
-    "payout_setup_failed": "Nie udało się rozpocząć konfiguracji wypłat.",
-    "payout_open_failed": "Nie udało się otworzyć panelu wypłat.",
     "invalid_image": "Nieprawidłowy plik obrazu.",
     "avatar_updated": "Zaktualizowano zdjęcie profilowe!",
     "avatar_upload_failed": "Nie udało się przesłać zdjęcia profilowego.",

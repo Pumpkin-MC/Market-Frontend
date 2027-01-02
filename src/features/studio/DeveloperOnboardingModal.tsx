@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { ParseKeys } from 'i18next';
 import { Trans, useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { getCountryOptions } from '../../lib/regions';
 import {
   Check, CheckCircle2, ChevronRight,
@@ -30,6 +31,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
 }) => {
   const { t, i18n } = useTranslation();
   const { user, login, refreshUser } = useAuth();
+  const navigate = useNavigate();
   const [step, setStep] = useState<number>(1);
   const [entityType, setEntityType] = useState<'individual' | 'organization'>('individual');
   const [orgType, setOrgType] = useState<string>('');
@@ -149,7 +151,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
 
   if (!embedded && !isOpen) return null;
 
-  const handleCompleteOnboarding = async (connectStripe: boolean) => {
+  const handleCompleteOnboarding = async (setUpPayouts: boolean) => {
     if (!acceptedTerms) {
       setError('studioUi.require_agreement');
       return;
@@ -177,16 +179,9 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
         login(res.data.token);
       }
 
-      if (connectStripe) {
-        const stripeRes = await api.post('/stripe/onboard');
-        if (stripeRes.data.url) {
-          window.location.href = stripeRes.data.url;
-          return;
-        }
-      }
-
       onSuccess?.();
       onClose?.();
+      if (setUpPayouts) navigate('/settings?tab=developer');
     } catch (err) {
       setError(studioError(err, 'studioUi.onboarding_failed'));
     } finally {
@@ -736,7 +731,7 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
                     disabled={loading || !acceptedTerms || !hasSecureAuth}
                     onClick={() => handleCompleteOnboarding(true)}
                   >
-                    <CreditCard />{loading ? t('studio.onboarding.connecting_payouts') : t('developer.onboarding.btn_connect_stripe')}
+                    <CreditCard />{loading ? t('studio.onboarding.completing_registration') : t('developer.onboarding.btn_connect_stripe')}
                   </button>
                 </>
               ) : (

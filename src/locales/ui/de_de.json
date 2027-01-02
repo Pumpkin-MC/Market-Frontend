@@ -416,8 +416,6 @@
     "language_failed": "Bevorzugte Sprache konnte nicht geändert werden.",
     "account_saved": "Kontodaten aktualisiert!",
     "no_changes": "Keine Änderungen zum Speichern.",
-    "payout_setup_failed": "Einrichtung der Auszahlungen konnte nicht gestartet werden.",
-    "payout_open_failed": "Auszahlungsübersicht konnte nicht geöffnet werden.",
     "invalid_image": "Ungültige Bilddatei.",
     "avatar_updated": "Profilbild aktualisiert!",
     "avatar_upload_failed": "Profilbild konnte nicht hochgeladen werden.",

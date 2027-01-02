@@ -48,7 +48,7 @@ export interface StaffPlugin {
     dev_id?: number;
     dev_name?: string;
     dev_verified?: boolean;
-    dev_stripe_ready?: boolean;
+    dev_payouts_ready?: boolean;
     dev_secure_auth?: boolean;
     created_at: string;
     updated_at: string;
@@ -65,7 +65,7 @@ export interface StaffUser {
     username: string;
     email?: string | null;
     role: string;
-    stripe_ready?: boolean;
+    payouts_ready?: boolean;
     is_developer: boolean;
     is_verified: boolean;
     plugin_count: number;
@@ -175,7 +175,7 @@ export interface StaffAnalytics {
         new_365d: number;
         developers_count: number;
         verified_devs_count: number;
-        stripe_ready_devs_count: number;
+        payouts_ready_devs_count: number;
         mfa_enabled_count: number;
         admins_count: number;
         moderators_count: number;

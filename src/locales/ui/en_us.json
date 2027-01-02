@@ -416,8 +416,6 @@
     "language_failed": "Failed to update preferred language.",
     "account_saved": "Account details updated successfully!",
     "no_changes": "No changes to save.",
-    "payout_setup_failed": "Failed to start payout onboarding.",
-    "payout_open_failed": "Failed to open payout dashboard.",
     "invalid_image": "Invalid image file.",
     "avatar_updated": "Profile picture updated successfully!",
     "avatar_upload_failed": "Failed to upload profile picture.",

@@ -416,8 +416,6 @@
     "language_failed": "優先言語を変更できませんでした。",
     "account_saved": "アカウント情報を更新しました。",
     "no_changes": "保存する変更はありません。",
-    "payout_setup_failed": "売上金受取の初期設定を開始できませんでした。",
-    "payout_open_failed": "売上金受取ダッシュボードを開けませんでした。",
     "invalid_image": "画像ファイルが無効です。",
     "avatar_updated": "プロフィール画像を更新しました。",
     "avatar_upload_failed": "プロフィール画像をアップロードできませんでした。",

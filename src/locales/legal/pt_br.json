@@ -88,7 +88,7 @@
       },
       "service-providers": {
         "title": "4. Prestadores de serviços terceirizados",
-        "content": "Trabalhamos com prestadores de confiança que tratam dados em nosso nome sob acordos rigorosos de proteção de dados:\n\nStripe (pagamentos e repasses)\nProcessa pagamentos e o cadastro de criadores para recebimentos de forma segura, em conformidade com o PCI-DSS nível 1.\n\nCloudflare (segurança e CDN)\nOferece entrega rápida de conteúdo, proteção contra DDoS e detecção de robôs que preserva a privacidade (Turnstile).\n\nGoogle Analytics (análises apenas com consentimento)\nColeta métricas agregadas de visitas apenas se você ativar os cookies de análise. A anonimização de IP é obrigatória.\n\nServiço de envio de e-mails\nEnvia avisos essenciais da conta, atualizações de segurança e e-mails de verificação.\n\nNunca vendemos, alugamos ou trocamos seus dados pessoais com anunciantes externos nem intermediários de dados."
+        "content": "Trabalhamos com prestadores de confiança que tratam dados em nosso nome sob acordos rigorosos de proteção de dados:\n\nStripe (Pagamentos)\nProcessa pagamentos com cartão com segurança, em conformidade com o PCI-DSS Nível 1.\n\nWise (Repasses a desenvolvedores)\nEnvia os ganhos dos desenvolvedores por transferência bancária. Compartilhamos o nome do titular, os dados bancários e o endereço necessários para concluir cada transferência. Os dados bancários são armazenados criptografados em nossos servidores.\n\nCloudflare (segurança e CDN)\nOferece entrega rápida de conteúdo, proteção contra DDoS e detecção de robôs que preserva a privacidade (Turnstile).\n\nGoogle Analytics (análises apenas com consentimento)\nColeta métricas agregadas de visitas apenas se você ativar os cookies de análise. A anonimização de IP é obrigatória.\n\nServiço de envio de e-mails\nEnvia avisos essenciais da conta, atualizações de segurança e e-mails de verificação.\n\nNunca vendemos, alugamos ou trocamos seus dados pessoais com anunciantes externos nem intermediários de dados."
       },
       "international-transfers": {
         "title": "5. Transferências internacionais",
@@ -123,7 +123,7 @@
     "heading": "Sua privacidade,",
     "mark": "nosso compromisso",
     "lede": "Saiba como coletamos, usamos e protegemos suas informações pessoais e quais são suas opções em relação aos dados.",
-    "updated": "Última atualização em agosto de 2026 · Vigência imediata",
+    "updated": "Última atualização em janeiro de 2027 · Vigência imediata",
     "questions": "Dúvidas sobre privacidade ou dados? Fale conosco a qualquer momento pelo e-mail",
     "manage": "Gerenciar preferências de cookies",
     "register": "Criar conta"
@@ -187,7 +187,7 @@
       },
       "commercial-terms": {
         "title": "6. Condições comerciais, divisão da receita (70/30) e repasses",
-        "content": "6.1 Divisão da receita:\nPara todas as vendas e pré-vendas de Plugins pagos processadas pela Loja, a distribuição padrão da receita é:\n• 70% da receita líquida para o Desenvolvedor.\n• 30% de taxa de plataforma para o Pumpkin Marketplace por hospedagem, infraestrutura de licenciamento criptográfico, largura de banda, distribuição do catálogo e manutenção.\n\n6.2 Repasses pelo Stripe Connect:\nOs vendedores devem manter uma conta conectada da Stripe ativa e totalmente verificada em uma jurisdição elegível. A Stripe transfere os repasses automaticamente conforme o calendário regional da Stripe.\n\n6.3 Processamento de pagamentos e moeda:\nAs transações são realizadas em EUR. As taxas padrão de processamento do intermediador de pagamento (como as da Stripe) e os tributos obrigatórios (como o IVA quando aplicável) são deduzidos da receita bruta antes da distribuição líquida.\n\n6.4 Compensação de reembolsos e estornos (recuperação de valores):\nSe houver reembolso de acordo com nossa Política de Renúncia ao Direito de Desistência de Conteúdo Digital e Reembolso ou se um comprador iniciar um estorno fraudulento, o valor reembolsado e as taxas de contestação relacionadas serão deduzidos do saldo da conta de desenvolvedor ou compensados com ganhos futuros."
+        "content": "6.1 Divisão da receita:\nPara todas as vendas e pré-vendas de Plugins pagos processadas pela Loja, a distribuição padrão da receita é:\n• 70% da receita líquida para o Desenvolvedor.\n• 30% de taxa de plataforma para o Pumpkin Marketplace por hospedagem, infraestrutura de licenciamento criptográfico, largura de banda, distribuição do catálogo e manutenção.\n\n6.2 Repasses por transferência bancária:\nOs ganhos de cada venda são creditados no seu saldo de desenvolvedor e ficam disponíveis após um período de retenção que cobre reembolsos e estornos. Saldos disponíveis acima do valor mínimo de repasse são pagos mensalmente por transferência bancária para a conta que você informar, por meio do nosso provedor de pagamentos Wise. Você deve fornecer dados bancários corretos de uma conta em seu próprio nome; podemos reter ou adiar repasses para verificar os dados da conta, prevenir fraudes ou cumprir obrigações legais.\n\n6.3 Processamento de pagamentos e moeda:\nAs transações são realizadas em EUR. As taxas padrão de processamento do intermediador de pagamento (como as da Stripe) e os tributos obrigatórios (como o IVA quando aplicável) são deduzidos da receita bruta antes da distribuição líquida.\n\n6.4 Compensação de reembolsos e estornos (recuperação de valores):\nSe houver reembolso de acordo com nossa Política de Renúncia ao Direito de Desistência de Conteúdo Digital e Reembolso ou se um comprador iniciar um estorno fraudulento, o valor reembolsado e as taxas de contestação relacionadas serão deduzidos do saldo da conta de desenvolvedor ou compensados com ganhos futuros."
       },
       "support-sla": {
         "title": "7. Compromissos de suporte ao cliente e manutenção",
@@ -215,7 +215,7 @@
     "heading": "Contrato de Distribuição ",
     "mark": "para Desenvolvedores",
     "lede": "Termos, direitos de distribuição e governança da plataforma para criadores do Pumpkin Marketplace.",
-    "updated": "Vigente desde junho de 2026 • Versão 2026.1",
+    "updated": "Vigente desde janeiro de 2027 • Versão 2027.1",
     "summary": "Resumo para criadores",
     "ownershipLabel": "Seu código pertence a você:",
     "ownership": "Você mantém a propriedade do código-fonte original e dos recursos do Plugin.",
@@ -224,7 +224,7 @@
     "controlLabel": "Controle total da plataforma:",
     "control": "O Pumpkin Marketplace mantém padrões rigorosos de qualidade e segurança e se reserva o direito de retirar do catálogo ou colocar em quarentena plugins em desacordo com as regras, inseguros ou abandonados.",
     "revenueLabel": "Receita e repasses:",
-    "revenue": "Os plugins pagos seguem uma divisão padrão de 70/30 entre desenvolvedor e plataforma, com repasses automáticos.",
+    "revenue": "Plugins pagos seguem a divisão padrão de 70/30 entre desenvolvedor e plataforma, com repasses bancários mensais.",
     "securityLabel": "Segurança e EULA:",
     "security": "O código deve ser livre de portas dos fundos, spyware ou conteúdo malicioso e cumprir o EULA do Minecraft da Mojang.",
     "general": "Termos Gerais de Serviço",

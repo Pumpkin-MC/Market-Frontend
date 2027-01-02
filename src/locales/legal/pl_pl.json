@@ -88,7 +88,7 @@
       },
       "service-providers": {
         "title": "4. Zewnętrzni usługodawcy",
-        "content": "Współpracujemy z zaufanymi podmiotami zewnętrznymi, które przetwarzają dane w naszym imieniu na podstawie rygorystycznych umów o ochronie danych:\n\nStripe (płatności i wypłaty)\nBezpiecznie obsługuje płatności i konfigurację wypłat dla twórców zgodnie ze standardem PCI-DSS poziomu 1.\n\nCloudflare (bezpieczeństwo i CDN)\nZapewnia szybkie dostarczanie treści, ochronę przed DDoS i wykrywanie botów z poszanowaniem prywatności (Turnstile).\n\nGoogle Analytics (analityka tylko za zgodą)\nZbiera zbiorcze statystyki odwiedzin wyłącznie po włączeniu analitycznych plików cookie. Anonimizacja adresów IP jest wymuszona.\n\nUsługa dostarczania poczty elektronicznej\nPrzesyła niezbędne powiadomienia o koncie, aktualizacje bezpieczeństwa i wiadomości weryfikacyjne.\n\nNigdy nie sprzedajemy, nie wynajmujemy ani nie wymieniamy twoich danych osobowych z zewnętrznymi reklamodawcami lub brokerami danych."
+        "content": "Współpracujemy z zaufanymi podmiotami zewnętrznymi, które przetwarzają dane w naszym imieniu na podstawie rygorystycznych umów o ochronie danych:\n\nStripe (Płatności)\nBezpiecznie przetwarza płatności kartą zgodnie ze standardem PCI-DSS Level 1.\n\nWise (Wypłaty dla deweloperów)\nPrzekazuje zarobki deweloperów przelewem bankowym. Udostępniamy imię i nazwisko właściciela konta, dane bankowe oraz adres niezbędne do zrealizowania każdego przelewu. Dane bankowe są przechowywane w postaci zaszyfrowanej na naszych serwerach.\n\nCloudflare (bezpieczeństwo i CDN)\nZapewnia szybkie dostarczanie treści, ochronę przed DDoS i wykrywanie botów z poszanowaniem prywatności (Turnstile).\n\nGoogle Analytics (analityka tylko za zgodą)\nZbiera zbiorcze statystyki odwiedzin wyłącznie po włączeniu analitycznych plików cookie. Anonimizacja adresów IP jest wymuszona.\n\nUsługa dostarczania poczty elektronicznej\nPrzesyła niezbędne powiadomienia o koncie, aktualizacje bezpieczeństwa i wiadomości weryfikacyjne.\n\nNigdy nie sprzedajemy, nie wynajmujemy ani nie wymieniamy twoich danych osobowych z zewnętrznymi reklamodawcami lub brokerami danych."
       },
       "international-transfers": {
         "title": "5. Międzynarodowe przekazywanie danych",
@@ -123,7 +123,7 @@
     "heading": "Twoja prywatność,",
     "mark": "nasze zobowiązanie",
     "lede": "Dowiedz się, jak zbieramy, wykorzystujemy i chronimy twoje dane osobowe oraz jakie masz możliwości wyboru.",
-    "updated": "Ostatnia aktualizacja: sierpień 2026 r. · Obowiązuje od razu",
+    "updated": "Ostatnia aktualizacja: styczeń 2027 r. · Obowiązuje od razu",
     "questions": "Pytania dotyczące prywatności lub danych? W każdej chwili możesz napisać na",
     "manage": "Zarządzaj preferencjami plików cookie",
     "register": "Utwórz konto"
@@ -187,7 +187,7 @@
       },
       "commercial-terms": {
         "title": "6. Warunki handlowe, podział przychodów (70/30) i wypłaty",
-        "content": "6.1 Podział przychodów:\nDla wszystkich sprzedaży i zamówień przedpremierowych płatnych Wtyczek obsługiwanych w Sklepie standardowy podział przychodów wynosi:\n• 70% przychodu netto dla Dewelopera.\n• 30% opłaty platformowej dla Pumpkin Marketplace za hosting, infrastrukturę licencji kryptograficznych, transfer danych, dystrybucję katalogu i utrzymanie.\n\n6.2 Wypłaty przez Stripe Connect:\nSprzedawcy muszą utrzymywać aktywne, w pełni zweryfikowane połączone konto Stripe w uprawnionej jurysdykcji. Stripe automatycznie przekazuje wypłaty według harmonogramu obowiązującego w twoim regionie.\n\n6.3 Obsługa płatności i waluta:\nTransakcje realizowane są w EUR. Standardowe opłaty bramki płatniczej (np. opłaty Stripe) oraz obowiązkowe podatki (np. VAT, jeśli dotyczy) odlicza się od wpływów brutto przed podziałem kwoty netto.\n\n6.4 Rozliczenie zwrotów i obciążeń zwrotnych (odzyskiwanie środków):\nJeśli zwrot nastąpi zgodnie z naszą polityką zrzeczenia się prawa do odstąpienia przy treściach cyfrowych i zwrotów lub jeśli kupujący zainicjuje obciążenie zwrotne z tytułu oszukańczej płatności, zwrócona kwota wraz z opłatami związanymi ze sporem płatniczym zostanie odliczona z salda twojego konta dewelopera lub potrącona z przyszłych zarobków."
+        "content": "6.1 Podział przychodów:\nDla wszystkich sprzedaży i zamówień przedpremierowych płatnych Wtyczek obsługiwanych w Sklepie standardowy podział przychodów wynosi:\n• 70% przychodu netto dla Dewelopera.\n• 30% opłaty platformowej dla Pumpkin Marketplace za hosting, infrastrukturę licencji kryptograficznych, transfer danych, dystrybucję katalogu i utrzymanie.\n\n6.2 Wypłaty przelewem bankowym:\nPrzychody z każdej sprzedaży są dopisywane do Twojego salda dewelopera i stają się dostępne po okresie wstrzymania obejmującym zwroty i obciążenia zwrotne. Dostępne saldo powyżej minimalnej kwoty wypłaty jest wypłacane co miesiąc przelewem bankowym na wskazane przez Ciebie konto za pośrednictwem naszego dostawcy wypłat Wise. Musisz podać prawidłowe dane konta bankowego prowadzonego na Twoje nazwisko; możemy wstrzymać lub opóźnić wypłaty w celu weryfikacji danych konta, zapobiegania oszustwom lub wypełnienia obowiązków prawnych.\n\n6.3 Obsługa płatności i waluta:\nTransakcje realizowane są w EUR. Standardowe opłaty bramki płatniczej (np. opłaty Stripe) oraz obowiązkowe podatki (np. VAT, jeśli dotyczy) odlicza się od wpływów brutto przed podziałem kwoty netto.\n\n6.4 Rozliczenie zwrotów i obciążeń zwrotnych (odzyskiwanie środków):\nJeśli zwrot nastąpi zgodnie z naszą polityką zrzeczenia się prawa do odstąpienia przy treściach cyfrowych i zwrotów lub jeśli kupujący zainicjuje obciążenie zwrotne z tytułu oszukańczej płatności, zwrócona kwota wraz z opłatami związanymi ze sporem płatniczym zostanie odliczona z salda twojego konta dewelopera lub potrącona z przyszłych zarobków."
       },
       "support-sla": {
         "title": "7. Zobowiązania w zakresie obsługi klientów i utrzymania",
@@ -215,7 +215,7 @@
     "heading": "Umowa dystrybucyjna ",
     "mark": "dla deweloperów",
     "lede": "Warunki, prawa do dystrybucji i zasady zarządzania platformą dla twórców Pumpkin Marketplace.",
-    "updated": "Obowiązuje od czerwca 2026 r. • Wersja 2026.1",
+    "updated": "Obowiązuje od stycznia 2027 r. • Wersja 2027.1",
     "summary": "Podsumowanie dla twórców",
     "ownershipLabel": "Kod należy do ciebie:",
     "ownership": "Zachowujesz prawa do oryginalnego kodu źródłowego wtyczki i zasobów.",
@@ -224,7 +224,7 @@
     "controlLabel": "Pełna kontrola nad platformą:",
     "control": "Pumpkin Marketplace utrzymuje surowe standardy jakości i bezpieczeństwa oraz zastrzega sobie prawo do wycofania lub objęcia kwarantanną niezgodnych z zasadami, niebezpiecznych lub porzuconych wtyczek.",
     "revenueLabel": "Przychody i wypłaty:",
-    "revenue": "Dla płatnych wtyczek obowiązuje standardowy podział 70/30 między dewelopera a platformę z automatycznymi wypłatami.",
+    "revenue": "Płatne wtyczki podlegają standardowemu podziałowi 70/30 między dewelopera a platformę, z comiesięcznymi wypłatami na konto bankowe.",
     "securityLabel": "Bezpieczeństwo i EULA:",
     "security": "Kod nie może zawierać tylnych furtek, oprogramowania szpiegującego ani szkodliwych elementów i musi być zgodny z EULA Minecrafta firmy Mojang.",
     "general": "Ogólny regulamin świadczenia usług",

@@ -416,8 +416,6 @@
     "language_failed": "更新首选语言失败。",
     "account_saved": "已更新账号信息！",
     "no_changes": "没有需要保存的更改。",
-    "payout_setup_failed": "无法开始设置收款账户。",
-    "payout_open_failed": "无法打开收款控制台。",
     "invalid_image": "图片文件无效。",
     "avatar_updated": "已更新头像！",
     "avatar_upload_failed": "上传头像失败。",

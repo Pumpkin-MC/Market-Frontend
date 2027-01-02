@@ -88,7 +88,7 @@
       },
       "service-providers": {
         "title": "4. Externe dienstverleners",
-        "content": "We werken met vertrouwde externe aanbieders die namens ons gegevens verwerken volgens strikte gegevensbeschermingsovereenkomsten:\n\nStripe (betalingen en uitbetalingen)\nVerwerkt betalingen en de inrichting van uitbetalingen voor makers veilig conform PCI-DSS niveau 1.\n\nCloudflare (beveiliging en CDN)\nBiedt snelle levering van inhoud, DDoS-bescherming en privacyvriendelijke botdetectie (Turnstile).\n\nGoogle Analytics (analyses alleen met toestemming)\nVerzamelt alleen samengevoegde bezoekstatistieken als je analytische cookies inschakelt. IP-anonimisering is verplicht ingeschakeld.\n\nE-mailbezorgdienst\nVerstuurt essentiële accountmeldingen, beveiligingsupdates en verificatieberichten.\n\nWe verkopen, verhuren of verhandelen je persoonsgegevens nooit aan externe adverteerders of gegevenshandelaren."
+        "content": "We werken met vertrouwde externe aanbieders die namens ons gegevens verwerken volgens strikte gegevensbeschermingsovereenkomsten:\n\nStripe (Betalingen)\nVerwerkt kaartbetalingen veilig volgens PCI-DSS Level 1.\n\nWise (Uitbetalingen aan ontwikkelaars)\nMaakt inkomsten van ontwikkelaars over per bankoverschrijving. We delen de naam van de rekeninghouder, de bankgegevens en het adres die nodig zijn om elke overschrijving uit te voeren. Bankgegevens worden versleuteld op onze servers opgeslagen.\n\nCloudflare (beveiliging en CDN)\nBiedt snelle levering van inhoud, DDoS-bescherming en privacyvriendelijke botdetectie (Turnstile).\n\nGoogle Analytics (analyses alleen met toestemming)\nVerzamelt alleen samengevoegde bezoekstatistieken als je analytische cookies inschakelt. IP-anonimisering is verplicht ingeschakeld.\n\nE-mailbezorgdienst\nVerstuurt essentiële accountmeldingen, beveiligingsupdates en verificatieberichten.\n\nWe verkopen, verhuren of verhandelen je persoonsgegevens nooit aan externe adverteerders of gegevenshandelaren."
       },
       "international-transfers": {
         "title": "5. Internationale doorgifte",
@@ -123,7 +123,7 @@
     "heading": "Jouw privacy,",
     "mark": "onze belofte",
     "lede": "Lees hoe we je persoonsgegevens verzamelen, gebruiken en beschermen en welke keuzes je hebt over je gegevens.",
-    "updated": "Laatst bijgewerkt in augustus 2026 · Direct van kracht",
+    "updated": "Laatst bijgewerkt in januari 2027 · Direct van kracht",
     "questions": "Vragen over je privacy of gegevens? Je kunt ons altijd bereiken via",
     "manage": "Cookievoorkeuren beheren",
     "register": "Account maken"
@@ -187,7 +187,7 @@
       },
       "commercial-terms": {
         "title": "6. Commerciële voorwaarden, omzetverdeling (70/30) en uitbetalingen",
-        "content": "6.1 Omzetverdeling:\nVoor alle via de Marktplaats verwerkte verkopen en voorbestellingen van betaalde Plugins geldt standaard de volgende verdeling:\n• 70% van de netto-omzet voor de Ontwikkelaar.\n• 30% platformvergoeding voor Pumpkin Marketplace voor hosting, cryptografische licentie-infrastructuur, bandbreedte, catalogusdistributie en onderhoud.\n\n6.2 Uitbetalingen via Stripe Connect:\nVerkopers moeten een actief, volledig geverifieerd gekoppeld Stripe-account in een toegelaten rechtsgebied aanhouden. Stripe maakt uitbetalingen automatisch over volgens het regionale uitbetalingsschema van Stripe.\n\n6.3 Betalingsverwerking en valuta:\nTransacties vinden plaats in EUR. De gebruikelijke verwerkingskosten van de betaalgateway (zoals Stripe-kosten) en verplichte overheidsheffingen (zoals eventuele btw) worden vóór de nettoverdeling van de bruto-ontvangsten afgetrokken.\n\n6.4 Verrekening van terugbetalingen en terugboekingen (terugvordering):\nBij een terugbetaling conform ons beleid over afstand van het herroepingsrecht voor digitale inhoud en terugbetalingen of wanneer een koper een frauduleuze terugboeking aanvraagt, worden het terugbetaalde bedrag en de bijbehorende geschilkosten van je ontwikkelaarssaldo afgetrokken of met toekomstige inkomsten verrekend."
+        "content": "6.1 Omzetverdeling:\nVoor alle via de Marktplaats verwerkte verkopen en voorbestellingen van betaalde Plugins geldt standaard de volgende verdeling:\n• 70% van de netto-omzet voor de Ontwikkelaar.\n• 30% platformvergoeding voor Pumpkin Marketplace voor hosting, cryptografische licentie-infrastructuur, bandbreedte, catalogusdistributie en onderhoud.\n\n6.2 Uitbetalingen per bankoverschrijving:\nInkomsten uit elke verkoop worden bijgeschreven op je ontwikkelaarssaldo en komen beschikbaar na een wachtperiode die terugbetalingen en terugboekingen dekt. Beschikbare saldi boven het minimale uitbetalingsbedrag worden maandelijks per bankoverschrijving uitbetaald op de rekening die je opgeeft, via onze uitbetalingsdienst Wise. Je moet juiste bankgegevens opgeven van een rekening op je eigen naam; we kunnen uitbetalingen inhouden of uitstellen om rekeninggegevens te controleren, fraude te voorkomen of aan wettelijke verplichtingen te voldoen.\n\n6.3 Betalingsverwerking en valuta:\nTransacties vinden plaats in EUR. De gebruikelijke verwerkingskosten van de betaalgateway (zoals Stripe-kosten) en verplichte overheidsheffingen (zoals eventuele btw) worden vóór de nettoverdeling van de bruto-ontvangsten afgetrokken.\n\n6.4 Verrekening van terugbetalingen en terugboekingen (terugvordering):\nBij een terugbetaling conform ons beleid over afstand van het herroepingsrecht voor digitale inhoud en terugbetalingen of wanneer een koper een frauduleuze terugboeking aanvraagt, worden het terugbetaalde bedrag en de bijbehorende geschilkosten van je ontwikkelaarssaldo afgetrokken of met toekomstige inkomsten verrekend."
       },
       "support-sla": {
         "title": "7. Afspraken over klantondersteuning en onderhoud",
@@ -215,7 +215,7 @@
     "heading": "Distributieovereenkomst ",
     "mark": "voor ontwikkelaars",
     "lede": "Voorwaarden, distributierechten en platformregels voor makers op Pumpkin Marketplace.",
-    "updated": "Van kracht sinds juni 2026 • Versie 2026.1",
+    "updated": "Van kracht sinds januari 2027 • Versie 2027.1",
     "summary": "Samenvatting voor makers",
     "ownershipLabel": "Je code is van jou:",
     "ownership": "Je behoudt de eigendom van je oorspronkelijke pluginbroncode en materialen.",
@@ -224,7 +224,7 @@
     "controlLabel": "Volledige platformcontrole:",
     "control": "Pumpkin Marketplace hanteert strikte kwaliteits- en veiligheidsnormen en mag plugins die niet voldoen, onveilig zijn of niet meer worden onderhouden uit het aanbod halen of in quarantaine plaatsen.",
     "revenueLabel": "Omzet en uitbetalingen:",
-    "revenue": "Voor betaalde plugins geldt standaard een verdeling van 70/30 tussen ontwikkelaar en platform met automatische uitbetalingen.",
+    "revenue": "Betaalde plugins volgen de standaard 70/30-verdeling tussen ontwikkelaar en platform, met maandelijkse bankuitbetalingen.",
     "securityLabel": "Veiligheid en EULA:",
     "security": "Code moet vrij zijn van achterdeuren, spyware en schadelijke onderdelen en voldoen aan de Minecraft-EULA van Mojang.",
     "general": "Algemene gebruiksvoorwaarden",

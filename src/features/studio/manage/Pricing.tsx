@@ -45,15 +45,14 @@ const Pricing = ({ plugin, onSaved }: Props) => {
 
     const [hasBankPayout, setHasBankPayout] = useState(false);
     useEffect(() => {
-        if (user?.stripe_ready) return;
         let cancelled = false;
         api.get('/payouts/method')
             .then(res => { if (!cancelled) setHasBankPayout(Boolean(res.data)); })
             .catch(() => {});
         return () => { cancelled = true; };
-    }, [user?.stripe_ready]);
+    }, []);
 
-    const payoutReady = user?.stripe_ready || hasBankPayout;
+    const payoutReady = hasBankPayout;
 
     const priceCents        = Math.round(price * 100);
     const salePriceCents    = Math.round(priceCents * (1 - discountPercent / 100));

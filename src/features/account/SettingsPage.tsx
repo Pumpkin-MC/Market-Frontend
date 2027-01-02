@@ -61,8 +61,6 @@ interface DeveloperProfile {
   website_url?: string | null;
   github_url?: string | null;
   country?: string | null;
-  stripe_account_id?: string | null;
-  stripe_ready?: boolean | null;
   avatar_path?: string | null;
   avatar_url?: string | null;
 }
@@ -270,7 +268,6 @@ const SettingsPage = () => {
   const [show2faPw, setShow2faPw]           = useState(false);
 
   const [toast, setToast] = useState<{ message: SettingsMessage; type: 'success' | 'error' } | null>(null);
-  const [isStripeLoading, setIsStripeLoading] = useState(false);
   const [saving, setSaving] = useState<Record<string, boolean>>({});
 
   const [library, setLibrary]           = useState<LibraryEntry[]>([]);
@@ -969,29 +966,6 @@ const SettingsPage = () => {
   };
 
   const handleLogout = () => { logout(); navigate('/login'); };
-
-  const handleConnectStripe = async () => {
-    setIsStripeLoading(true);
-    try {
-      const res = await api.post('/stripe/onboard');
-      if (res.data.url) window.location.assign(res.data.url);
-    } catch (err) {
-      const detail = apiErrorStatus(err) === 400 ? apiErrorDetail(err) : undefined;
-      showToast(detail ? () => detail : 'accountUi.payout_setup_failed', 'error');
-      setIsStripeLoading(false);
-    }
-  };
-
-  const handleGoToStripe = async () => {
-    setIsStripeLoading(true);
-    try {
-      const res = await api.get('/stripe/dashboard');
-      if (res.data.url) window.location.assign(res.data.url);
-    } catch {
-      showToast('accountUi.payout_open_failed', 'error');
-      setIsStripeLoading(false);
-    }
-  };
 
   const [isExporting, setIsExporting] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
@@ -2227,40 +2201,14 @@ const SettingsPage = () => {
 
                   <SettingsCard title={t('studio.settings.payouts_title', 'Developer Payouts (Paid Plugins)')} icon={CreditCard}
                     description={t('studio.settings.payouts_desc', 'Add your bank account to receive earnings from paid plugin sales. Optional for free plugins.')}>
-                    {user?.stripe_ready ? (
-                      <>
-                        <div className="status ac-status-block">
-                          <span className="mark-box mark-box-success"><Check /></span>
-                          <div>
-                            <strong>{t('studio.settings.payout_connected', 'Payout account connected')}</strong>
-                            <p className="small">{t('studio.settings.payout_connected_desc', 'Your payouts are active and ready to receive funds from paid plugin sales.')}</p>
-                          </div>
-                        </div>
-                        <div className="row">
-                          <button className="button" onClick={handleGoToStripe} disabled={isStripeLoading} aria-busy={isStripeLoading}>
-                            {isStripeLoading ? t('studio.settings.opening', 'Opening…') : t('studio.settings.go_to_payout_dashboard', 'Go to Payout Dashboard →')}
-                          </button>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <BankPayoutSection defaultCountry={user?.country} onToast={showToast} />
-                        {devProfile?.stripe_account_id && (
-                          <div className="row">
-                            <button className="button" onClick={handleConnectStripe} disabled={isStripeLoading} aria-busy={isStripeLoading}>
-                              {isStripeLoading ? t('studio.settings.redirecting', 'Redirecting…') : t('studio.settings.continue_payout_setup', 'Continue Payout Setup →')}
-                            </button>
-                          </div>
-                        )}
-                      </>
-                    )}
+                    <BankPayoutSection defaultCountry={user?.country} onToast={showToast} />
                   </SettingsCard>
 
                   <SettingsCard title={t('studio.settings.faq_title', 'Payout FAQ')} icon={Lock}>
                     <div className="ac-faq">
                       {[
                         { q: t('studio.settings.faq_q1', 'Can I upload free plugins without a payout account?'), a: t('studio.settings.faq_a1', 'Yes! A payout account is only required if you want to sell paid plugins.') },
-                        { q: t('studio.settings.faq_q2', 'When do I get paid for sales?'), a: user?.stripe_ready ? t('studio.settings.faq_a2_stripe', 'Earnings are transferred automatically within 2–7 business days according to your payout schedule.') : t('studio.settings.faq_a2', 'Sales are added to your balance and become available after a 30-day hold for refunds. Available earnings are sent to your bank account once a month.') },
+                        { q: t('studio.settings.faq_q2', 'When do I get paid for sales?'), a: t('studio.settings.faq_a2', 'Sales are added to your balance and become available after a 30-day hold for refunds. Available earnings are sent to your bank account once a month.') },
                         { q: t('studio.settings.faq_q3', 'What platform fee applies?'), a: t('studio.settings.faq_a3', 'PumpkinMarket takes a platform commission per sale. Standard payment processing fees apply.') },
                       ].map(({ q, a }) => (
                         <div key={q}>

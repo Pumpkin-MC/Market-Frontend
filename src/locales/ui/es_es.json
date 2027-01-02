@@ -416,8 +416,6 @@
     "language_failed": "No se ha podido cambiar el idioma preferido.",
     "account_saved": "¡Datos de la cuenta actualizados!",
     "no_changes": "No hay cambios que guardar.",
-    "payout_setup_failed": "No se ha podido iniciar la configuración de cobros.",
-    "payout_open_failed": "No se ha podido abrir el panel de cobros.",
     "invalid_image": "Archivo de imagen no válido.",
     "avatar_updated": "¡Foto de perfil actualizada!",
     "avatar_upload_failed": "No se ha podido subir la foto de perfil.",

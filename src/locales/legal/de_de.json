@@ -88,7 +88,7 @@
       },
       "service-providers": {
         "title": "4. Externe Dienstleister",
-        "content": "Wir arbeiten mit vertrauenswürdigen Drittanbietern zusammen, die Daten auf Grundlage strenger Datenschutzvereinbarungen in unserem Auftrag verarbeiten:\n\nStripe (Zahlungen und Auszahlungen)\nWickelt Zahlungen und die Einrichtung von Auszahlungen an Urheber sicher gemäß PCI-DSS Level 1 ab.\n\nCloudflare (Sicherheit und CDN)\nBietet schnelle Inhaltsauslieferung, DDoS-Schutz und datenschutzfreundliche Bot-Erkennung (Turnstile).\n\nGoogle Analytics (Analyse nur mit Einwilligung)\nErfasst zusammengefasste Besuchskennzahlen nur bei aktivierten Analyse-Cookies. Die IP-Anonymisierung ist verbindlich aktiviert.\n\nE-Mail-Versanddienst\nÜbermittelt wesentliche Kontohinweise, Sicherheitsinformationen und Bestätigungs-E-Mails.\n\nWir verkaufen, vermieten oder tauschen deine personenbezogenen Daten niemals mit externen Werbetreibenden oder Datenhändlern."
+        "content": "Wir arbeiten mit vertrauenswürdigen Drittanbietern zusammen, die Daten auf Grundlage strenger Datenschutzvereinbarungen in unserem Auftrag verarbeiten:\n\nStripe (Zahlungen)\nWickelt Kartenzahlungen sicher gemäß PCI-DSS Level 1 ab.\n\nWise (Auszahlungen an Entwickler)\nÜberweist Entwicklereinnahmen per Banküberweisung. Wir übermitteln den Namen des Kontoinhabers, die Bankdaten und die Adresse, die für die jeweilige Überweisung erforderlich sind. Bankdaten werden verschlüsselt auf unseren Servern gespeichert.\n\nCloudflare (Sicherheit und CDN)\nBietet schnelle Inhaltsauslieferung, DDoS-Schutz und datenschutzfreundliche Bot-Erkennung (Turnstile).\n\nGoogle Analytics (Analyse nur mit Einwilligung)\nErfasst zusammengefasste Besuchskennzahlen nur bei aktivierten Analyse-Cookies. Die IP-Anonymisierung ist verbindlich aktiviert.\n\nE-Mail-Versanddienst\nÜbermittelt wesentliche Kontohinweise, Sicherheitsinformationen und Bestätigungs-E-Mails.\n\nWir verkaufen, vermieten oder tauschen deine personenbezogenen Daten niemals mit externen Werbetreibenden oder Datenhändlern."
       },
       "international-transfers": {
         "title": "5. Internationale Datenübermittlungen",
@@ -123,7 +123,7 @@
     "heading": "Deine Privatsphäre,",
     "mark": "unser Versprechen",
     "lede": "Erfahre, wie wir deine personenbezogenen Daten erheben, verwenden und schützen und welche Wahlmöglichkeiten du hast.",
-    "updated": "Zuletzt aktualisiert im August 2026 · Sofort wirksam",
+    "updated": "Zuletzt aktualisiert im Januar 2027 · Sofort wirksam",
     "questions": "Fragen zu deiner Privatsphäre oder deinen Daten? Du erreichst uns jederzeit unter",
     "manage": "Cookie-Einstellungen verwalten",
     "register": "Konto erstellen"
@@ -187,7 +187,7 @@
       },
       "commercial-terms": {
         "title": "6. Geschäftsbedingungen, Umsatzbeteiligung (70/30) und Auszahlungen",
-        "content": "6.1 Umsatzaufteilung:\nFür alle über den Marktplatz abgewickelten Verkäufe und Vorbestellungen kostenpflichtiger Plugins gilt folgende Standardverteilung:\n• 70 % des Nettoumsatzes für den Entwickler.\n• 30 % Plattformgebühr für Pumpkin Marketplace für Hosting, kryptografische Lizenzinfrastruktur, Bandbreite, Katalogvertrieb und Wartung.\n\n6.2 Auszahlungen über Stripe Connect:\nVerkäufer müssen ein aktives, vollständig verifiziertes verbundenes Stripe-Konto in einer zugelassenen Rechtsordnung unterhalten. Stripe überweist Auszahlungen automatisch gemäß deinem regionalen Stripe-Auszahlungsplan.\n\n6.3 Zahlungsabwicklung und Währung:\nTransaktionen erfolgen in EUR. Die üblichen Gebühren des Zahlungsdienstes (z. B. Stripe-Bearbeitungsgebühren) und gesetzlich vorgeschriebene Steuern (etwa gegebenenfalls die Umsatzsteuer) werden vor der Nettoverteilung von den Bruttoeinnahmen abgezogen.\n\n6.4 Verrechnung von Erstattungen und Rückbuchungen (Rückforderungen):\nBei einer Erstattung nach unseren Richtlinien zum Widerrufsverzicht bei digitalen Inhalten und zu Erstattungen oder einer vom Käufer eingeleiteten betrügerischen Rückbuchung werden der erstattete Betrag und zugehörige Streitfallgebühren von deinem Entwicklerguthaben abgezogen oder mit künftigen Einnahmen verrechnet."
+        "content": "6.1 Umsatzaufteilung:\nFür alle über den Marktplatz abgewickelten Verkäufe und Vorbestellungen kostenpflichtiger Plugins gilt folgende Standardverteilung:\n• 70 % des Nettoumsatzes für den Entwickler.\n• 30 % Plattformgebühr für Pumpkin Marketplace für Hosting, kryptografische Lizenzinfrastruktur, Bandbreite, Katalogvertrieb und Wartung.\n\n6.2 Auszahlungen per Banküberweisung:\nEinnahmen aus jedem Verkauf werden deinem Entwicklerguthaben gutgeschrieben und sind nach einer Sperrfrist, die Erstattungen und Rückbuchungen abdeckt, verfügbar. Verfügbare Guthaben oberhalb des Mindestauszahlungsbetrags werden monatlich per Banküberweisung über unseren Auszahlungsdienstleister Wise auf das von dir angegebene Konto ausgezahlt. Du musst korrekte Bankdaten eines auf deinen Namen lautenden Kontos angeben; wir können Auszahlungen zurückhalten oder verzögern, um Kontodaten zu prüfen, Betrug zu verhindern oder gesetzliche Pflichten zu erfüllen.\n\n6.3 Zahlungsabwicklung und Währung:\nTransaktionen erfolgen in EUR. Die üblichen Gebühren des Zahlungsdienstes (z. B. Stripe-Bearbeitungsgebühren) und gesetzlich vorgeschriebene Steuern (etwa gegebenenfalls die Umsatzsteuer) werden vor der Nettoverteilung von den Bruttoeinnahmen abgezogen.\n\n6.4 Verrechnung von Erstattungen und Rückbuchungen (Rückforderungen):\nBei einer Erstattung nach unseren Richtlinien zum Widerrufsverzicht bei digitalen Inhalten und zu Erstattungen oder einer vom Käufer eingeleiteten betrügerischen Rückbuchung werden der erstattete Betrag und zugehörige Streitfallgebühren von deinem Entwicklerguthaben abgezogen oder mit künftigen Einnahmen verrechnet."
       },
       "support-sla": {
         "title": "7. Kundensupport und Wartungspflichten",
@@ -215,7 +215,7 @@
     "heading": "Entwickler-",
     "mark": "Vertriebsvertrag",
     "lede": "Bedingungen, Vertriebsrechte und Plattformregeln für Urheber auf Pumpkin Marketplace.",
-    "updated": "Gültig ab Juni 2026 • Version 2026.1",
+    "updated": "Gültig ab Januar 2027 • Version 2027.1",
     "summary": "Zusammenfassung für Urheber",
     "ownershipLabel": "Dein Code gehört dir:",
     "ownership": "Du behältst die Rechte an deinem ursprünglichen Plugin-Quellcode und deinen Ressourcen.",
@@ -224,7 +224,7 @@
     "controlLabel": "Vollständige Plattformkontrolle:",
     "control": "Pumpkin Marketplace wahrt strenge Qualitäts- und Sicherheitsstandards und behält sich vor, regelwidrige, unsichere oder aufgegebene Plugins aus dem Angebot zu nehmen oder zu isolieren.",
     "revenueLabel": "Umsatz und Auszahlungen:",
-    "revenue": "Bei kostenpflichtigen Plugins gilt die übliche Aufteilung von 70/30 zwischen Entwickler und Plattform mit automatischen Auszahlungen.",
+    "revenue": "Bei kostenpflichtigen Plugins gilt die übliche Aufteilung von 70/30 zwischen Entwickler und Plattform mit monatlichen Auszahlungen per Banküberweisung.",
     "securityLabel": "Sicherheit und EULA:",
     "security": "Der Code darf keine Hintertüren, Spyware oder schädlichen Nutzlasten enthalten und muss Mojangs Minecraft-EULA entsprechen.",
     "general": "Allgemeine Nutzungsbedingungen",

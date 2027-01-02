@@ -416,8 +416,6 @@
     "language_failed": "Falha ao atualizar o idioma de preferência.",
     "account_saved": "Dados da conta atualizados com sucesso!",
     "no_changes": "Nenhuma alteração para salvar.",
-    "payout_setup_failed": "Falha ao iniciar o cadastro para recebimentos.",
-    "payout_open_failed": "Falha ao abrir o painel de recebimentos.",
     "invalid_image": "Arquivo de imagem inválido.",
     "avatar_updated": "Foto de perfil atualizada com sucesso!",
     "avatar_upload_failed": "Falha ao enviar a foto de perfil.",

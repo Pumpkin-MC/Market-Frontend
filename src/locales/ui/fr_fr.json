@@ -416,8 +416,6 @@
     "language_failed": "Impossible de modifier la langue préférée.",
     "account_saved": "Informations du compte mises à jour !",
     "no_changes": "Aucune modification à enregistrer.",
-    "payout_setup_failed": "Impossible de lancer la configuration des versements.",
-    "payout_open_failed": "Impossible d’ouvrir le tableau de bord des versements.",
     "invalid_image": "Fichier image non valide.",
     "avatar_updated": "Photo de profil mise à jour !",
     "avatar_upload_failed": "Impossible d’envoyer la photo de profil.",

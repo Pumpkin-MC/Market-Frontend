@@ -416,8 +416,6 @@
     "language_failed": "Tercih edilen dil güncellenemedi.",
     "account_saved": "Hesap bilgileri başarıyla güncellendi!",
     "no_changes": "Kaydedilecek değişiklik yok.",
-    "payout_setup_failed": "Ödeme alma kaydı başlatılamadı.",
-    "payout_open_failed": "Ödeme alma paneli açılamadı.",
     "invalid_image": "Geçersiz resim dosyası.",
     "avatar_updated": "Profil resmi başarıyla güncellendi!",
     "avatar_upload_failed": "Profil resmi yüklenemedi.",

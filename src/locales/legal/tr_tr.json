@@ -88,7 +88,7 @@
       },
       "service-providers": {
         "title": "4. Üçüncü taraf hizmet sağlayıcılar",
-        "content": "Sıkı veri koruma sözleşmeleri kapsamında adımıza veri işleyen güvenilir üçüncü taraf sağlayıcılarla çalışırız:\n\nStripe (ödemeler ve gelir aktarımları)\nÖdemeleri ve içerik üreticilerinin ödeme alma kayıtlarını PCI-DSS Seviye 1 uyumluluğuyla güvenle işler.\n\nCloudflare (güvenlik ve CDN)\nHızlı içerik dağıtımı, DDoS koruması ve gizliliği koruyan bot algılama (Turnstile) sağlar.\n\nGoogle Analytics (analizler yalnızca onayla)\nToplu ziyaret ölçümlerini yalnızca analiz çerezlerini etkinleştirmeyi seçtiğinizde toplar. IP anonimleştirmesi zorunlu olarak uygulanır.\n\nE-posta gönderim hizmeti\nGerekli hesap bildirimlerini, güvenlik güncellemelerini ve doğrulama e-postalarını iletir.\n\nKişisel verilerinizi üçüncü taraf reklamverenlere veya veri aracılarına asla satmaz, kiralamaz veya bu taraflarla takas etmeyiz."
+        "content": "Sıkı veri koruma sözleşmeleri kapsamında adımıza veri işleyen güvenilir üçüncü taraf sağlayıcılarla çalışırız:\n\nStripe (Ödemeler)\nKart ödemelerini PCI-DSS Seviye 1 uyumluluğuyla güvenli şekilde işler.\n\nWise (Geliştirici Ödemeleri)\nGeliştirici kazançlarını banka havalesiyle gönderir. Her havaleyi tamamlamak için gereken hesap sahibi adını, banka bilgilerini ve adresi paylaşırız. Banka bilgileri sunucularımızda şifrelenmiş olarak saklanır.\n\nCloudflare (güvenlik ve CDN)\nHızlı içerik dağıtımı, DDoS koruması ve gizliliği koruyan bot algılama (Turnstile) sağlar.\n\nGoogle Analytics (analizler yalnızca onayla)\nToplu ziyaret ölçümlerini yalnızca analiz çerezlerini etkinleştirmeyi seçtiğinizde toplar. IP anonimleştirmesi zorunlu olarak uygulanır.\n\nE-posta gönderim hizmeti\nGerekli hesap bildirimlerini, güvenlik güncellemelerini ve doğrulama e-postalarını iletir.\n\nKişisel verilerinizi üçüncü taraf reklamverenlere veya veri aracılarına asla satmaz, kiralamaz veya bu taraflarla takas etmeyiz."
       },
       "international-transfers": {
         "title": "5. Uluslararası aktarımlar",
@@ -123,7 +123,7 @@
     "heading": "Gizliliğiniz,",
     "mark": "taahhüdümüz",
     "lede": "Kişisel bilgilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu, verilerinize ilişkin seçeneklerinizi öğrenin.",
-    "updated": "Son güncelleme: Ağustos 2026 · Derhal yürürlükte",
+    "updated": "Son güncelleme: Ocak 2027 · Derhal yürürlükte",
     "questions": "Gizliliğiniz veya verileriniz hakkında sorularınız mı var? İstediğiniz zaman bize yazın:",
     "manage": "Çerez tercihlerini yönet",
     "register": "Hesap oluştur"
@@ -187,7 +187,7 @@
       },
       "commercial-terms": {
         "title": "6. Ticari şartlar, gelir paylaşımı (70/30) ve ödemeler",
-        "content": "6.1 Gelir paylaşımı:\nMağaza üzerinden işlenen tüm ücretli Eklenti satışları ve ön siparişlerde standart gelir dağılımı şöyledir:\n• Net gelirin %70’i Geliştiriciye ödenir.\n• %30 platform ücreti barındırma, kriptografik lisanslama altyapısı, bant genişliği, katalog dağıtımı ve bakım için Pumpkin Marketplace’e ayrılır.\n\n6.2 Stripe Connect üzerinden ödemeler:\nSatıcılar uygun bir yargı alanında etkin ve tamamen doğrulanmış bir Stripe bağlı hesabı bulundurmalıdır. Ödemeler bölgenize ait Stripe ödeme takvimine uygun olarak Stripe tarafından otomatik aktarılır.\n\n6.3 Ödeme işlemleri ve para birimi:\nİşlemler EUR cinsinden yürütülür. Standart ödeme altyapısı işlem ücretleri (örneğin Stripe işlem ücretleri) ve zorunlu kamu vergileri (uygulanabildiği hâllerde KDV gibi) net dağıtım öncesinde brüt hasılattan düşülür.\n\n6.4 İadeler ve ters ibrazların mahsubu (geri alma):\nDijital İçerikten Cayma Hakkından Feragat ve İade Politikamız uyarınca iade yapılırsa veya alıcı hileli bir ters ibraz başlatırsa iade tutarı ve ilgili ödeme itirazı ücretleri geliştirici hesabı bakiyenizden düşülür veya gelecekteki kazançlarınızdan mahsup edilir."
+        "content": "6.1 Gelir paylaşımı:\nMağaza üzerinden işlenen tüm ücretli Eklenti satışları ve ön siparişlerde standart gelir dağılımı şöyledir:\n• Net gelirin %70’i Geliştiriciye ödenir.\n• %30 platform ücreti barındırma, kriptografik lisanslama altyapısı, bant genişliği, katalog dağıtımı ve bakım için Pumpkin Marketplace’e ayrılır.\n\n6.2 Banka Havalesiyle Ödemeler:\nHer satıştan elde edilen kazanç geliştirici bakiyenize eklenir ve iadeleri ile ters ibrazları karşılayan bir bekleme süresinin ardından kullanılabilir hale gelir. Asgari ödeme tutarını aşan kullanılabilir bakiyeler, ödeme hizmeti sağlayıcımız Wise aracılığıyla her ay belirttiğiniz hesaba banka havalesiyle ödenir. Kendi adınıza kayıtlı bir hesabın doğru banka bilgilerini sağlamanız gerekir; hesap bilgilerini doğrulamak, dolandırıcılığı önlemek veya yasal yükümlülüklere uymak için ödemeleri bekletebilir veya erteleyebiliriz.\n\n6.3 Ödeme işlemleri ve para birimi:\nİşlemler EUR cinsinden yürütülür. Standart ödeme altyapısı işlem ücretleri (örneğin Stripe işlem ücretleri) ve zorunlu kamu vergileri (uygulanabildiği hâllerde KDV gibi) net dağıtım öncesinde brüt hasılattan düşülür.\n\n6.4 İadeler ve ters ibrazların mahsubu (geri alma):\nDijital İçerikten Cayma Hakkından Feragat ve İade Politikamız uyarınca iade yapılırsa veya alıcı hileli bir ters ibraz başlatırsa iade tutarı ve ilgili ödeme itirazı ücretleri geliştirici hesabı bakiyenizden düşülür veya gelecekteki kazançlarınızdan mahsup edilir."
       },
       "support-sla": {
         "title": "7. Müşteri desteği ve bakım taahhütleri",
@@ -215,7 +215,7 @@
     "heading": "Geliştirici ",
     "mark": "Dağıtım Sözleşmesi",
     "lede": "Pumpkin Marketplace içerik üreticileri için şartlar, dağıtım hakları ve platform yönetimi.",
-    "updated": "Yürürlük tarihi: Haziran 2026 • Sürüm 2026.1",
+    "updated": "Yürürlük tarihi: Ocak 2027 • Sürüm 2027.1",
     "summary": "İçerik üreticileri için özet",
     "ownershipLabel": "Kodunuz size aittir:",
     "ownership": "Özgün Eklenti kaynak kodunuzun ve varlıklarınızın mülkiyeti sizde kalır.",
@@ -224,7 +224,7 @@
     "controlLabel": "Tam platform denetimi:",
     "control": "Pumpkin Marketplace yüksek kalite ve güvenlik standartlarını uygular, kurallara aykırı, güvensiz veya terk edilmiş eklentileri listeden çıkarma veya karantinaya alma hakkını saklı tutar.",
     "revenueLabel": "Gelir ve ödemeler:",
-    "revenue": "Ücretli eklentilerde standart geliştirici/platform paylaşımı 70/30’dur ve ödemeler otomatik yapılır.",
+    "revenue": "Ücretli eklentiler, geliştirici ve platform arasında standart 70/30 paylaşımına ve aylık banka ödemelerine tabidir.",
     "securityLabel": "Güvenlik ve EULA:",
     "security": "Kod arka kapı, casus yazılım veya kötü amaçlı içerik barındırmamalı ve Mojang’ın Minecraft EULA’sına uymalıdır.",
     "general": "Genel Hizmet Şartları",

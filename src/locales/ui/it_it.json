@@ -416,8 +416,6 @@
     "language_failed": "Impossibile aggiornare la lingua preferita.",
     "account_saved": "Dati dell’account aggiornati!",
     "no_changes": "Nessuna modifica da salvare.",
-    "payout_setup_failed": "Impossibile avviare la configurazione degli accrediti.",
-    "payout_open_failed": "Impossibile aprire il pannello degli accrediti.",
     "invalid_image": "File immagine non valido.",
     "avatar_updated": "Immagine del profilo aggiornata!",
     "avatar_upload_failed": "Impossibile caricare l’immagine del profilo.",

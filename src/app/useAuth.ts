@@ -8,7 +8,6 @@ export interface AuthUser {
   username: string;
   email: string;
   role: UserRole;
-  stripe_ready?: boolean | null;
   totp_enabled?: boolean | null;
   passkey_count?: number;
   has_passkey?: boolean | null;

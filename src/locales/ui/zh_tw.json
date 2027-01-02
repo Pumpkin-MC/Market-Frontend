@@ -416,8 +416,6 @@
     "language_failed": "更新首選語言失敗。",
     "account_saved": "已更新帳號資料！",
     "no_changes": "沒有需要儲存的變更。",
-    "payout_setup_failed": "無法開始設定收款帳戶。",
-    "payout_open_failed": "無法開啟收款控制台。",
     "invalid_image": "圖片檔案無效。",
     "avatar_updated": "已更新頭像！",
     "avatar_upload_failed": "上傳頭像失敗。",

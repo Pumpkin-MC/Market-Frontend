@@ -88,7 +88,7 @@
       },
       "service-providers": {
         "title": "4. Prestataires tiers",
-        "content": "Nous faisons appel à des prestataires tiers de confiance qui traitent les données pour notre compte dans le cadre d’accords stricts de protection des données.\n\nStripe (paiements et versements)\nTraite de façon sécurisée les paiements et l’inscription des créateurs aux versements conformément au niveau 1 de la norme PCI-DSS.\n\nCloudflare (sécurité et CDN)\nAssure la diffusion rapide des contenus, la protection contre les attaques DDoS et la détection des robots dans le respect de la vie privée (Turnstile).\n\nGoogle Analytics (analyse sur consentement uniquement)\nCollecte des statistiques de fréquentation agrégées uniquement si vous activez les cookies d’analyse. L’anonymisation des adresses IP est obligatoire.\n\nService de messagerie\nTransmet les avis essentiels liés au compte, les mises à jour de sécurité et les e-mails de vérification.\n\nNous ne vendons, ne louons ni n’échangeons jamais vos données personnelles avec des annonceurs tiers ou des courtiers en données."
+        "content": "Nous faisons appel à des prestataires tiers de confiance qui traitent les données pour notre compte dans le cadre d’accords stricts de protection des données.\n\nStripe (Paiements)\nTraite les paiements par carte de manière sécurisée conformément à la norme PCI-DSS niveau 1.\n\nWise (Versements aux développeurs)\nVerse les revenus des développeurs par virement bancaire. Nous transmettons le nom du titulaire, les coordonnées bancaires et l'adresse nécessaires à chaque virement. Les coordonnées bancaires sont stockées chiffrées sur nos serveurs.\n\nCloudflare (sécurité et CDN)\nAssure la diffusion rapide des contenus, la protection contre les attaques DDoS et la détection des robots dans le respect de la vie privée (Turnstile).\n\nGoogle Analytics (analyse sur consentement uniquement)\nCollecte des statistiques de fréquentation agrégées uniquement si vous activez les cookies d’analyse. L’anonymisation des adresses IP est obligatoire.\n\nService de messagerie\nTransmet les avis essentiels liés au compte, les mises à jour de sécurité et les e-mails de vérification.\n\nNous ne vendons, ne louons ni n’échangeons jamais vos données personnelles avec des annonceurs tiers ou des courtiers en données."
       },
       "international-transfers": {
         "title": "5. Transferts internationaux",
@@ -123,7 +123,7 @@
     "heading": "Votre vie privée,",
     "mark": "notre engagement",
     "lede": "Découvrez comment nous collectons, utilisons et protégeons vos données personnelles et quels choix s’offrent à vous.",
-    "updated": "Dernière mise à jour en août 2026 · Entrée en vigueur immédiate",
+    "updated": "Dernière mise à jour en janvier 2027 · Entrée en vigueur immédiate",
     "questions": "Des questions sur votre vie privée ou vos données ? Écrivez-nous à tout moment à",
     "manage": "Gérer les préférences de cookies",
     "register": "Créer un compte"
@@ -187,7 +187,7 @@
       },
       "commercial-terms": {
         "title": "6. Conditions commerciales, partage des revenus (70/30) et versements",
-        "content": "6.1 Partage des revenus\nPour toutes les ventes et précommandes de Plugins payants traitées via le Marché, la répartition standard est la suivante.\n• 70 % des revenus nets pour le Développeur.\n• 30 % de commission pour Pumpkin Marketplace au titre de l’hébergement, de l’infrastructure de licences cryptographiques, de la bande passante, de la diffusion du catalogue et de la maintenance.\n\n6.2 Versements via Stripe Connect\nLes vendeurs doivent disposer d’un compte connecté Stripe actif et entièrement vérifié dans une juridiction admissible. Stripe effectue automatiquement les versements selon le calendrier Stripe de votre région.\n\n6.3 Traitement des paiements et devise\nLes transactions sont effectuées en euros (EUR). Les frais habituels de traitement des passerelles de paiement (par exemple ceux de Stripe) et les taxes obligatoires (comme la TVA, le cas échéant) sont déduits des recettes brutes avant la répartition du montant net.\n\n6.4 Compensation des remboursements et rétrofacturations (récupération des sommes)\nEn cas de remboursement conforme à notre politique de renonciation au droit de rétractation numérique et de remboursement, ou si un acheteur engage une rétrofacturation pour paiement frauduleux, le montant remboursé et les frais de contestation associés seront déduits du solde de votre compte de développeur ou imputés sur vos revenus futurs."
+        "content": "6.1 Partage des revenus\nPour toutes les ventes et précommandes de Plugins payants traitées via le Marché, la répartition standard est la suivante.\n• 70 % des revenus nets pour le Développeur.\n• 30 % de commission pour Pumpkin Marketplace au titre de l’hébergement, de l’infrastructure de licences cryptographiques, de la bande passante, de la diffusion du catalogue et de la maintenance.\n\n6.2 Versements par virement bancaire :\nLes revenus de chaque vente sont crédités sur votre solde développeur et deviennent disponibles après une période de blocage couvrant les remboursements et les rétrofacturations. Les soldes disponibles supérieurs au montant minimum de versement sont versés chaque mois par virement bancaire sur le compte que vous indiquez, via notre prestataire de paiement Wise. Vous devez fournir des coordonnées bancaires exactes d'un compte à votre nom ; nous pouvons retenir ou différer les versements afin de vérifier les coordonnées, prévenir la fraude ou respecter nos obligations légales.\n\n6.3 Traitement des paiements et devise\nLes transactions sont effectuées en euros (EUR). Les frais habituels de traitement des passerelles de paiement (par exemple ceux de Stripe) et les taxes obligatoires (comme la TVA, le cas échéant) sont déduits des recettes brutes avant la répartition du montant net.\n\n6.4 Compensation des remboursements et rétrofacturations (récupération des sommes)\nEn cas de remboursement conforme à notre politique de renonciation au droit de rétractation numérique et de remboursement, ou si un acheteur engage une rétrofacturation pour paiement frauduleux, le montant remboursé et les frais de contestation associés seront déduits du solde de votre compte de développeur ou imputés sur vos revenus futurs."
       },
       "support-sla": {
         "title": "7. Engagements d’assistance et de maintenance",
@@ -215,7 +215,7 @@
     "heading": "Contrat de distribution ",
     "mark": "des développeurs",
     "lede": "Conditions, droits de distribution et gouvernance de la plateforme pour les créateurs de Pumpkin Marketplace.",
-    "updated": "Entrée en vigueur en juin 2026 • Version 2026.1",
+    "updated": "Entrée en vigueur en janvier 2027 • Version 2027.1",
     "summary": "Résumé pour les créateurs",
     "ownershipLabel": "Votre code vous appartient.",
     "ownership": "Vous restez propriétaire du code source original de votre Plugin et de ses ressources.",
@@ -224,7 +224,7 @@
     "controlLabel": "Contrôle total de la plateforme.",
     "control": "Pumpkin Marketplace applique des normes de qualité et de sécurité strictes et se réserve le droit de retirer du catalogue ou de mettre en quarantaine les plugins non conformes, dangereux ou abandonnés.",
     "revenueLabel": "Revenus et versements.",
-    "revenue": "Les plugins payants suivent la répartition standard de 70 % pour le développeur et 30 % pour la plateforme, avec versements automatiques.",
+    "revenue": "Les plugins payants suivent la répartition standard 70/30 entre développeur et plateforme, avec des versements bancaires mensuels.",
     "securityLabel": "Sécurité et CLUF.",
     "security": "Le code doit être exempt de portes dérobées, de logiciels espions et de charges malveillantes et respecter le CLUF de Minecraft de Mojang.",
     "general": "Conditions générales d’utilisation",

@@ -952,7 +952,7 @@ const StaffPage = () => {
                 [t('staff.inspection.fields.dev_account'), selectedItem.data.is_developer ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.verified_badge'), selectedItem.data.is_verified ? t('staff.table.verified') : t('staff.inspection.fields.standard_badge')],
                 [t('staff.inspection.fields.published_total_plugins'), numbers.format(selectedItem.data.plugin_count ?? 0)],
-                ...(isAdmin ? [[t('staff.inspection.fields.stripe_ready'), selectedItem.data.stripe_ready ? t('staff.inspection.yes') : t('staff.inspection.no')] as [string, ReactNode]] : []),
+                ...(isAdmin ? [[t('staff.inspection.fields.payouts_ready'), selectedItem.data.payouts_ready ? t('staff.inspection.yes') : t('staff.inspection.no')] as [string, ReactNode]] : []),
                 [t('staff.inspection.fields.totp_enabled'), selectedItem.data.totp_enabled ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.passkey_enabled'), selectedItem.data.has_passkey ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.created'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
@@ -1213,7 +1213,7 @@ const StaffPage = () => {
                                     </div>
                                     <span className="small muted">
                                         {p.dev_secure_auth ? t('staff.table.mfa_ok') : t('staff.table.no_mfa')}
-                                        {p.type === 'paid' ? (p.dev_stripe_ready ? ` · ${t('staff.table.stripe_ready')}` : ` · ${t('staff.table.no_stripe')}`) : ''}
+                                        {p.type === 'paid' ? (p.dev_payouts_ready ? ` · ${t('staff.table.payouts_ready')}` : ` · ${t('staff.table.no_payouts')}`) : ''}
                                     </span>
                                 </div>
                             </td>
@@ -2184,9 +2184,9 @@ const StaffPage = () => {
                                         <strong>{numbers.format(adminAnalytics?.users?.developers_count ?? 0)}</strong>
                                         <span className="small muted"> {t('staff.analytics.verified_count', { count: adminAnalytics?.users?.verified_devs_count ?? kpis.verifiedDevs })}</span>
                                     </dd>
-                                    <dt>{t('staff.analytics.stripe_ready_sellers')}</dt>
+                                    <dt>{t('staff.analytics.payouts_ready_sellers')}</dt>
                                     <dd>
-                                        <strong>{numbers.format(adminAnalytics?.users?.stripe_ready_devs_count ?? 0)}</strong>
+                                        <strong>{numbers.format(adminAnalytics?.users?.payouts_ready_devs_count ?? 0)}</strong>
                                     </dd>
                                     <dt>{t('staff.analytics.mfa_secured')}</dt>
                                     <dd>

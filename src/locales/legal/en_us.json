@@ -88,7 +88,7 @@
       },
       "service-providers": {
         "title": "4. Third-Party Service Providers",
-        "content": "We work with trusted third-party providers who process data on our behalf under strict data protection agreements:\n\nStripe (Payments & Payouts)\nProcesses payments and creator payout onboarding securely under PCI-DSS Level 1 compliance.\n\nCloudflare (Security & CDN)\nProvides fast content delivery, DDoS protection, and privacy-preserving bot detection (Turnstile).\n\nGoogle Analytics (Analytics — Consent Only)\nCollects aggregated visit metrics only when you choose to enable analytics cookies. IP anonymization is enforced.\n\nEmail Delivery Service\nTransmits essential account notices, security updates, and verification emails.\n\nWe never sell, rent, or trade your personal data with third-party advertisers or data brokers."
+        "content": "We work with trusted third-party providers who process data on our behalf under strict data protection agreements:\n\nStripe (Payments)\nProcesses card payments securely under PCI-DSS Level 1 compliance.\n\nWise (Developer Payouts)\nSends developer earnings by bank transfer. We share the account holder name, bank details, and address required to complete each transfer. Bank details are stored encrypted on our servers.\n\nCloudflare (Security & CDN)\nProvides fast content delivery, DDoS protection, and privacy-preserving bot detection (Turnstile).\n\nGoogle Analytics (Analytics — Consent Only)\nCollects aggregated visit metrics only when you choose to enable analytics cookies. IP anonymization is enforced.\n\nEmail Delivery Service\nTransmits essential account notices, security updates, and verification emails.\n\nWe never sell, rent, or trade your personal data with third-party advertisers or data brokers."
       },
       "international-transfers": {
         "title": "5. International Transfers",
@@ -123,7 +123,7 @@
     "heading": "Your Privacy,",
     "mark": "Our Commitment",
     "lede": "Learn how we collect, use, and protect your personal information, and the choices you have regarding your data.",
-    "updated": "Last updated: August 2026 · Effective immediately",
+    "updated": "Last updated: January 2027 · Effective immediately",
     "questions": "Questions about your privacy or data? Reach us anytime at",
     "manage": "Manage Cookie Preferences",
     "register": "Create Account"
@@ -187,7 +187,7 @@
       },
       "commercial-terms": {
         "title": "6. Commercial Terms, Revenue Share (70/30) & Payouts",
-        "content": "6.1 Revenue Split:\nFor all paid Plugin sales and pre-orders processed through the Marketplace, the standard revenue distribution is:\n• 70% of Net Revenue to the Developer.\n• 30% Platform Fee to Pumpkin Marketplace for hosting, cryptographic licensing infrastructure, bandwidth, catalog distribution, and maintenance.\n\n6.2 Payouts via Stripe Connect:\nSellers must maintain an active, fully verified Stripe Connected Account in an eligible jurisdiction. Payouts are transferred automatically by Stripe in accordance with your regional Stripe payout schedule.\n\n6.3 Payment Processing & Currency:\nTransactions are executed in EUR. Standard payment gateway processing fees (e.g., Stripe processing fees) and mandatory government taxes (such as VAT where applicable) are deducted from gross receipts before net distribution.\n\n6.4 Refund & Chargeback Offsets (Clawbacks):\nIf a refund is issued in accordance with our Digital Withdrawal Waiver & Refund Policy, or if a buyer initiates a fraudulent payment chargeback, the refunded amount and associated payment dispute fees will be deducted from your developer account balance or offset against future earnings."
+        "content": "6.1 Revenue Split:\nFor all paid Plugin sales and pre-orders processed through the Marketplace, the standard revenue distribution is:\n• 70% of Net Revenue to the Developer.\n• 30% Platform Fee to Pumpkin Marketplace for hosting, cryptographic licensing infrastructure, bandwidth, catalog distribution, and maintenance.\n\n6.2 Payouts by Bank Transfer:\nEarnings from each sale are credited to your developer balance and become available after a holding period that covers refunds and chargebacks. Available balances above the minimum payout amount are paid out monthly by bank transfer to the account you provide, processed through our payout provider Wise. You must provide accurate bank details for an account in your own name; we may withhold or delay payouts to verify account details, prevent fraud, or comply with legal obligations.\n\n6.3 Payment Processing & Currency:\nTransactions are executed in EUR. Standard payment gateway processing fees (e.g., Stripe processing fees) and mandatory government taxes (such as VAT where applicable) are deducted from gross receipts before net distribution.\n\n6.4 Refund & Chargeback Offsets (Clawbacks):\nIf a refund is issued in accordance with our Digital Withdrawal Waiver & Refund Policy, or if a buyer initiates a fraudulent payment chargeback, the refunded amount and associated payment dispute fees will be deducted from your developer account balance or offset against future earnings."
       },
       "support-sla": {
         "title": "7. Customer Support & Maintenance Commitments",
@@ -215,7 +215,7 @@
     "heading": "Developer ",
     "mark": "Distribution Agreement",
     "lede": "Terms, distribution rights, and platform governance for Pumpkin Marketplace creators.",
-    "updated": "Effective Date: June 2026 • Version 2026.1",
+    "updated": "Effective Date: January 2027 • Version 2027.1",
     "summary": "Summary for Creators",
     "ownershipLabel": "You own your code:",
     "ownership": "You retain ownership of your original Plugin source code and assets.",
@@ -224,7 +224,7 @@
     "controlLabel": "Full platform control:",
     "control": "Pumpkin Marketplace maintains strict quality & safety standards and reserves the right to delist or quarantine non-compliant, unsafe, or abandoned plugins.",
     "revenueLabel": "Revenue & payouts:",
-    "revenue": "Paid plugins follow a standard 70/30 developer/platform split with automated payouts.",
+    "revenue": "Paid plugins follow a standard 70/30 developer/platform split with monthly bank payouts.",
     "securityLabel": "Security & EULA:",
     "security": "Code must be free of backdoors, spyware, or malicious payloads and comply with Mojang's Minecraft EULA.",
     "general": "General Terms of Service",
