@@ -26,3 +26,6 @@ pumpkinmc = "pumpkinmc"
 Mis = "Mis"
 mis = "mis"
 ppm = "ppm"
+# ISO 3166 country codes (Bosnia and Herzegovina, Faroe Islands)
+BA = "BA"
+FO = "FO"
