@@ -975,8 +975,9 @@ const SettingsPage = () => {
     try {
       const res = await api.post('/stripe/onboard');
       if (res.data.url) window.location.assign(res.data.url);
-    } catch {
-      showToast('accountUi.payout_setup_failed', 'error');
+    } catch (err) {
+      const detail = apiErrorStatus(err) === 400 ? apiErrorDetail(err) : undefined;
+      showToast(detail ? () => detail : 'accountUi.payout_setup_failed', 'error');
       setIsStripeLoading(false);
     }
   };
