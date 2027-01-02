@@ -16,7 +16,8 @@ import {
   getSsoAuthorizeUrl,
   useCrossSubdomainSso,
 } from '../lib/domains';
-import { AuthProvider, ProtectedRoute, StaffRoute, useAuth } from './auth';
+import { AuthProvider, ProtectedRoute, StaffRoute } from './auth';
+import { useAuth } from './useAuth';
 import {
   AccountsLayout,
   MainLayout,

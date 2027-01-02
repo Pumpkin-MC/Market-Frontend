@@ -5,20 +5,20 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Check } from 'lucide-react';
 import api from '../../lib/api';
 import '../../styles/account.css';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 
 const ConfirmEmailChangePage = () => {
     const { t } = useTranslation();
-    const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
+    const [verifyStatus, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { login } = useAuth();
     const confirmedTokenRef = useRef<string | null>(null);
     const token = searchParams.get('token');
+    const status = token ? verifyStatus : 'error';
 
     useEffect(() => {
         if (!token) {
-            setStatus('error');
             return;
         }
 

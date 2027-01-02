@@ -29,21 +29,20 @@ const Reviews = ({ plugin }: Props) => {
     const [submitting, setSubmitting] = useState<{ [reviewId: number]: boolean }>({});
 
     useEffect(() => {
+        const fetchPluginReviews = async () => {
+            setLoading(true);
+            try {
+                const res = await api.get(`/plugins/${plugin.id}`);
+                const fetchedReviews: Review[] = res.data.reviews || [];
+                setReviews(fetchedReviews);
+            } catch (err) {
+                console.error('Failed to fetch plugin reviews', err);
+            } finally {
+                setLoading(false);
+            }
+        };
         fetchPluginReviews();
     }, [plugin.id]);
-
-    const fetchPluginReviews = async () => {
-        setLoading(true);
-        try {
-            const res = await api.get(`/plugins/${plugin.id}`);
-            const fetchedReviews: Review[] = res.data.reviews || [];
-            setReviews(fetchedReviews);
-        } catch (err) {
-            console.error('Failed to fetch plugin reviews', err);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const stats = useMemo(() => {
         if (reviews.length === 0) {

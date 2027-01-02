@@ -1,19 +1,19 @@
 import type { ParseKeys } from 'i18next';
-import { isAxiosError } from 'axios';
 import SEO from '../../components/SEO';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { QRCodeSVG } from 'qrcode.react';
 import api from '../../lib/api';
 import { categoryLabel } from '../../lib/categories';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import { getCountryOptions, regionName } from '../../lib/regions';
 import { developerNameError } from '../studio/useStudioMessage';
 import DeveloperOnboardingModal from '../studio/DeveloperOnboardingModal';
 import { IS_ACCOUNTS_SURFACE, getMarketUrl } from '../../lib/domains';
 import { LANGUAGE_OPTIONS, languageTag, parseAccountLanguage, resolveLanguage } from '../../lib/languages';
 import { getPluginUrl } from '../../lib/url';
+import { apiErrorDetail, apiErrorStatus, errorName } from '../../lib/errors';
 import { openCookiePreferencesModal } from '../../lib/consent';
 import { startRegistration } from '@simplewebauthn/browser';
 import { RecoveryCodesModal } from './RecoveryCodesModal';
@@ -44,6 +44,62 @@ interface LibraryEntry {
   amount_cents: number;
   purchased_at: string;
   is_preorder?: boolean;
+}
+
+interface DeveloperProfile {
+  id?: number;
+  user_id?: number;
+  entity_type?: string;
+  display_name: string;
+  legal_name?: string | null;
+  street_address?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
+  vat_id?: string | null;
+  publishing_intent?: string | null;
+  support_email?: string | null;
+  website_url?: string | null;
+  github_url?: string | null;
+  country?: string | null;
+  stripe_account_id?: string | null;
+  stripe_ready?: boolean | null;
+  avatar_path?: string | null;
+  avatar_url?: string | null;
+}
+
+interface UserSession {
+  id: string;
+  device_name: string;
+  device_type: string;
+  os?: string | null;
+  browser?: string | null;
+  ip_address?: string | null;
+  country?: string | null;
+  is_current: boolean;
+  last_active_at: string;
+  created_at: string;
+}
+
+interface Passkey {
+  id: number;
+  name: string;
+  createdAt?: string | null;
+  lastUsedAt?: string | null;
+  synced: boolean;
+  transports?: string[];
+}
+
+// Local validation result for a developer name, or null when it needs a server availability check.
+function localDevNameCheck(
+  trimmed: string,
+  devProfile: DeveloperProfile | null,
+): { error: ParseKeys | null; available: boolean | null } | null {
+  if (!trimmed || (devProfile && trimmed.toLowerCase() === (devProfile.display_name || '').toLowerCase())) {
+    return { error: null, available: null };
+  }
+  if (trimmed.length < 2) return { error: 'accountUi.dev_name_short', available: false };
+  if (trimmed.length > 50) return { error: 'accountUi.dev_name_long', available: false };
+  return null;
 }
 
 type Tab = 'account' | 'security' | 'servers' | 'api_keys' | 'developer' | 'notifications' | 'library' | 'privacy' | 'danger';
@@ -197,12 +253,15 @@ const SettingsPage = () => {
 
   const [activeTab, setActiveTab] = useState<Tab>('account');
 
-  useEffect(() => {
+  // Re-sync the active tab from ?tab= on every navigation.
+  const [syncedLocation, setSyncedLocation] = useState<typeof location | null>(null);
+  if (syncedLocation !== location) {
+    setSyncedLocation(location);
     const params = new URLSearchParams(location.search);
     const tab = params.get('tab') as Tab | null;
     if (tab && NAV.some(n => n.key === tab)) setActiveTab(tab);
     else setActiveTab('account');
-  }, [location]);
+  }
 
   const [formData, setFormData] = useState({
     username: '', email: '', country: '', language: '',
@@ -232,17 +291,26 @@ const SettingsPage = () => {
   const savedLanguage = parseAccountLanguage(user?.preferred_language) ?? resolveLanguage(i18n.language);
   const { id, username, email, country, totp_enabled: totpEnabled } = user ?? {};
 
-  useEffect(() => { refreshUser?.(); }, []);
+  useEffect(() => { refreshUser?.(); }, [refreshUser]);
 
-  useEffect(() => {
+  const [syncedUser, setSyncedUser] = useState<{ id?: number; username?: string; email?: string; country?: string | null; totpEnabled?: boolean | null } | null>(null);
+  if (
+    !syncedUser ||
+    syncedUser.id !== id ||
+    syncedUser.username !== username ||
+    syncedUser.email !== email ||
+    syncedUser.country !== country ||
+    syncedUser.totpEnabled !== totpEnabled
+  ) {
+    setSyncedUser({ id, username, email, country, totpEnabled });
     if (id != null) {
       setFormData(prev => ({ ...prev, username: username || '', email: email || '', country: country || '' }));
       setIs2faEnabled(totpEnabled || false);
     }
-  }, [id, username, email, country, totpEnabled]);
+  }
 
   const [isDevModalOpen, setIsDevModalOpen] = useState(false);
-  const [devProfile, setDevProfile] = useState<any>(null);
+  const [devProfile, setDevProfile] = useState<DeveloperProfile | null>(null);
   const [devProfileForm, setDevProfileForm] = useState({
     displayName: '', legalName: '', streetAddress: '', city: '', postalCode: '', vatId: '', publishingIntent: '', supportEmail: '', websiteUrl: '', githubUrl: '',
   });
@@ -250,30 +318,23 @@ const SettingsPage = () => {
   const [devNameChecking, setDevNameChecking] = useState(false);
   const [devNameAvailable, setDevNameAvailable] = useState<boolean | null>(null);
 
+  const [devNameInput, setDevNameInput] = useState<{ displayName: string; devProfile: DeveloperProfile | null } | null>(null);
+  if (!devNameInput || devNameInput.displayName !== devProfileForm.displayName || devNameInput.devProfile !== devProfile) {
+    setDevNameInput({ displayName: devProfileForm.displayName, devProfile });
+    const local = localDevNameCheck(devProfileForm.displayName.trim(), devProfile);
+    if (local) {
+      setDevNameError(local.error);
+      setDevNameChecking(false);
+      setDevNameAvailable(local.available);
+    } else {
+      setDevNameChecking(true);
+    }
+  }
+
   useEffect(() => {
     const trimmed = devProfileForm.displayName.trim();
-    if (!trimmed || (devProfile && trimmed.toLowerCase() === (devProfile.display_name || '').toLowerCase())) {
-      setDevNameError(null);
-      setDevNameChecking(false);
-      setDevNameAvailable(null);
-      return;
-    }
+    if (localDevNameCheck(trimmed, devProfile)) return;
 
-    if (trimmed.length < 2) {
-      setDevNameError('accountUi.dev_name_short');
-      setDevNameChecking(false);
-      setDevNameAvailable(false);
-      return;
-    }
-
-    if (trimmed.length > 50) {
-      setDevNameError('accountUi.dev_name_long');
-      setDevNameChecking(false);
-      setDevNameAvailable(false);
-      return;
-    }
-
-    setDevNameChecking(true);
     const timer = setTimeout(async () => {
       try {
         const res = await api.get(`/user/developer/check-name?name=${encodeURIComponent(trimmed)}`);
@@ -336,12 +397,12 @@ const SettingsPage = () => {
     });
   };
 
-  const [sessions, setSessions] = useState<any[]>([]);
+  const [sessions, setSessions] = useState<UserSession[]>([]);
   const [sessionsLoading, setSessionsLoading] = useState(false);
   const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
   const [revokingAllSessions, setRevokingAllSessions] = useState(false);
 
-  const [passkeys, setPasskeys] = useState<any[]>([]);
+  const [passkeys, setPasskeys] = useState<Passkey[]>([]);
   const [passkeysLoading, setPasskeysLoading] = useState(false);
   const [showAddPasskeyModal, setShowAddPasskeyModal] = useState(false);
   const [newPasskeyName, setNewPasskeyName] = useState('');
@@ -592,17 +653,19 @@ const SettingsPage = () => {
     setSelectedScopes([]);
   };
 
-  const fetchApiKeys = async () => {
+  const loadApiKeys = useCallback(
+    () =>
+      api.get('/user/api-keys')
+        .then(res => { setApiKeys(res.data); })
+        .catch(err => { setApiKeysError(apiErrorStatus(err) === 403 ? 'accountUi.web_session' : 'common.error'); })
+        .finally(() => { setApiKeysLoading(false); }),
+    [],
+  );
+
+  const fetchApiKeys = () => {
     setApiKeysLoading(true);
     setApiKeysError(null);
-    try {
-      const res = await api.get('/user/api-keys');
-      setApiKeys(res.data);
-    } catch (err) {
-      setApiKeysError(isAxiosError(err) && err.response?.status === 403 ? 'accountUi.web_session' : 'common.error');
-    } finally {
-      setApiKeysLoading(false);
-    }
+    return loadApiKeys();
   };
 
   const handleCreateApiKey = async (e: React.FormEvent) => {
@@ -653,26 +716,18 @@ const SettingsPage = () => {
     setTimeout(() => setCopiedKey(false), 2500);
   };
 
-  useEffect(() => {
-    if (activeTab === 'security') {
-      fetchSessions();
-      fetchPasskeys();
-      fetchRecoveryStatus();
-    } else if (activeTab === 'api_keys') {
-      fetchApiKeys();
-    }
-  }, [activeTab]);
+  const loadRecoveryStatus = useCallback(
+    () =>
+      api.get('/user/recovery-codes')
+        .then(res => { setRecoveryStatus(res.data); })
+        .catch(() => { setRecoveryStatus(null); })
+        .finally(() => { setRecoveryLoading(false); }),
+    [],
+  );
 
-  const fetchRecoveryStatus = async () => {
+  const fetchRecoveryStatus = () => {
     setRecoveryLoading(true);
-    try {
-      const res = await api.get('/user/recovery-codes');
-      setRecoveryStatus(res.data);
-    } catch {
-      setRecoveryStatus(null);
-    } finally {
-      setRecoveryLoading(false);
-    }
+    return loadRecoveryStatus();
   };
 
   const handleGenerateRecoveryCodes = async (e: React.FormEvent) => {
@@ -693,16 +748,18 @@ const SettingsPage = () => {
     }
   };
 
-  const fetchPasskeys = async () => {
+  const loadPasskeys = useCallback(
+    () =>
+      api.get('/user/passkeys')
+        .then(res => { setPasskeys(Array.isArray(res.data) ? res.data : []); })
+        .catch(() => { setPasskeys([]); })
+        .finally(() => { setPasskeysLoading(false); }),
+    [],
+  );
+
+  const fetchPasskeys = () => {
     setPasskeysLoading(true);
-    try {
-      const res = await api.get('/user/passkeys');
-      setPasskeys(Array.isArray(res.data) ? res.data : []);
-    } catch {
-      setPasskeys([]);
-    } finally {
-      setPasskeysLoading(false);
-    }
+    return loadPasskeys();
   };
 
   const handleRegisterPasskey = async (e: React.FormEvent) => {
@@ -722,8 +779,8 @@ const SettingsPage = () => {
       setShowAddPasskeyModal(false);
       fetchPasskeys();
       refreshUser?.();
-    } catch (err: any) {
-      if (err.name !== 'NotAllowedError') {
+    } catch (err) {
+      if (errorName(err) !== 'NotAllowedError') {
         showToast('accountUi.passkey_register_failed', 'error');
       }
     } finally {
@@ -731,7 +788,7 @@ const SettingsPage = () => {
     }
   };
 
-  const handleStartRenamePasskey = (pk: any) => {
+  const handleStartRenamePasskey = (pk: Passkey) => {
     setEditingPasskeyId(pk.id);
     setEditingPasskeyName(pk.name);
   };
@@ -765,16 +822,18 @@ const SettingsPage = () => {
     }
   };
 
-  const fetchSessions = async () => {
+  const loadSessions = useCallback(
+    () =>
+      api.get('/user/sessions')
+        .then(res => { setSessions(Array.isArray(res.data) ? res.data : []); })
+        .catch(() => { setSessions([]); })
+        .finally(() => { setSessionsLoading(false); }),
+    [],
+  );
+
+  const fetchSessions = () => {
     setSessionsLoading(true);
-    try {
-      const res = await api.get('/user/sessions');
-      setSessions(Array.isArray(res.data) ? res.data : []);
-    } catch {
-      setSessions([]);
-    } finally {
-      setSessionsLoading(false);
-    }
+    return loadSessions();
   };
 
   const handleRevokeSession = async (sessionId: string) => {
@@ -804,10 +863,35 @@ const SettingsPage = () => {
     }
   };
 
+  // Show the loading state for a tab's data synchronously when the tab is opened; the effects below fetch it.
+  const [loadedTab, setLoadedTab] = useState<Tab | null>(null);
+  if (loadedTab !== activeTab) {
+    setLoadedTab(activeTab);
+    if (activeTab === 'security') {
+      setSessionsLoading(true);
+      setPasskeysLoading(true);
+      setRecoveryLoading(true);
+    } else if (activeTab === 'api_keys') {
+      setApiKeysLoading(true);
+      setApiKeysError(null);
+    } else if (activeTab === 'library') {
+      setLibraryLoading(true);
+      setLibraryError(false);
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'security') {
+      loadSessions();
+      loadPasskeys();
+      loadRecoveryStatus();
+    } else if (activeTab === 'api_keys') {
+      loadApiKeys();
+    }
+  }, [activeTab, loadSessions, loadPasskeys, loadRecoveryStatus, loadApiKeys]);
+
   useEffect(() => {
     if (activeTab !== 'library') return;
-    setLibraryLoading(true);
-    setLibraryError(false);
     api.get('/user/library')
       .then(res => setLibrary(Array.isArray(res.data) ? res.data : []))
       .catch(() => setLibraryError(true))
@@ -890,7 +974,7 @@ const SettingsPage = () => {
     setIsStripeLoading(true);
     try {
       const res = await api.post('/stripe/onboard');
-      if (res.data.url) window.location.href = res.data.url;
+      if (res.data.url) window.location.assign(res.data.url);
     } catch {
       showToast('accountUi.payout_setup_failed', 'error');
       setIsStripeLoading(false);
@@ -901,7 +985,7 @@ const SettingsPage = () => {
     setIsStripeLoading(true);
     try {
       const res = await api.get('/stripe/dashboard');
-      if (res.data.url) window.location.href = res.data.url;
+      if (res.data.url) window.location.assign(res.data.url);
     } catch {
       showToast('accountUi.payout_open_failed', 'error');
       setIsStripeLoading(false);
@@ -1009,9 +1093,9 @@ const SettingsPage = () => {
     try {
       const res = await api.post('/user/2fa/setup');
       setSetup2faData(res.data);
-    } catch (err: any) {
+    } catch (err) {
       showToast('accountUi.otp_setup_failed', 'error');
-      if (err.response?.status === 400 && err.response?.data?.error === '2FA is already enabled') {
+      if (apiErrorStatus(err) === 400 && apiErrorDetail(err) === '2FA is already enabled') {
         setIs2faEnabled(true);
         refreshUser?.();
       }
@@ -1608,7 +1692,7 @@ const SettingsPage = () => {
                 ) : (
                   <>
                     <div className="ac-list">
-                      {sessions.map((s: any) => {
+                      {sessions.map((s) => {
                         const isMobile = s.device_type === 'mobile';
                         const isTablet = s.device_type === 'tablet';
                         const DeviceIcon = isMobile ? Smartphone : isTablet ? Tablet : Laptop;
@@ -1941,7 +2025,7 @@ const SettingsPage = () => {
                       <div className="ac-avatar-row">
                         <span className="avatar avatar-xl">
                           {(devProfile.avatar_url || user?.avatar_url) ? (
-                            <img src={devProfile.avatar_url || user?.avatar_url} alt={devProfile.display_name || user?.username || ''} />
+                            <img src={devProfile.avatar_url || user?.avatar_url || undefined} alt={devProfile.display_name || user?.username || ''} />
                           ) : (
                             (devProfile.display_name || user?.username || '?').charAt(0).toUpperCase()
                           )}
@@ -2160,7 +2244,7 @@ const SettingsPage = () => {
                     ) : (
                       <>
                         <BankPayoutSection defaultCountry={user?.country} onToast={showToast} />
-                        {(user?.stripe_account_id || devProfile?.stripe_account_id) && (
+                        {devProfile?.stripe_account_id && (
                           <div className="row">
                             <button className="button" onClick={handleConnectStripe} disabled={isStripeLoading} aria-busy={isStripeLoading}>
                               {isStripeLoading ? t('studio.settings.redirecting', 'Redirecting…') : t('studio.settings.continue_payout_setup', 'Continue Payout Setup →')}

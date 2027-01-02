@@ -5,7 +5,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import { exchangeSsoTicket, getSsoAuthorizeUrl } from '../../lib/domains';
 import '../../styles/account.css';
 

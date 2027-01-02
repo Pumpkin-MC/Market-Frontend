@@ -119,26 +119,27 @@ export const BankPayoutSection: React.FC<{
   );
   const dateFormat = useMemo(() => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }), [i18n.language]);
 
-  const load = useCallback(async () => {
-    try {
-      const [b, m, tx, history] = await Promise.all([
-        api.get<Balance>('/payouts/balance'),
-        api.get<PayoutMethod | null>('/payouts/method'),
-        api.get<Transaction[]>('/payouts/transactions'),
-        api.get<PayoutRecord[]>('/payouts/history'),
-      ]);
-      setBalance(b.data);
-      setMethod(m.data);
-      setTransactions(tx.data);
-      setPayouts(history.data);
-    } catch {
-      onToast('studio.settings.bank.load_failed', 'error');
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const [b, m, tx, history] = await Promise.all([
+          api.get<Balance>('/payouts/balance'),
+          api.get<PayoutMethod | null>('/payouts/method'),
+          api.get<Transaction[]>('/payouts/transactions'),
+          api.get<PayoutRecord[]>('/payouts/history'),
+        ]);
+        setBalance(b.data);
+        setMethod(m.data);
+        setTransactions(tx.data);
+        setPayouts(history.data);
+      } catch {
+        onToast('studio.settings.bank.load_failed', 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
   }, [onToast]);
-
-  useEffect(() => { load(); }, [load]);
 
   const startEditing = () => {
     const base = emptyForm(method?.country ?? initialCountry);

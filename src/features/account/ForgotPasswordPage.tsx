@@ -3,12 +3,13 @@ import { formErrorText, type FormError } from './formError';
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Turnstile } from '@marsidev/react-turnstile';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { AlertCircle, Check } from 'lucide-react';
 import { turnstileLanguage } from '../../lib/languages';
 import { getTurnstileToken } from '../../lib/turnstile';
 import api from '../../lib/api';
 import '../../styles/account.css';
+import { apiErrorDetail } from '../../lib/errors';
 
 const ForgotPasswordPage = () => {
   const { t, i18n } = useTranslation();
@@ -18,7 +19,7 @@ const ForgotPasswordPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailValid, setEmailValid] = useState<boolean | null>(null);
-  const turnstileRef = useRef<any>(null);
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
 
   const validateEmail = (email: string) =>
     Boolean(String(email).toLowerCase().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/));
@@ -63,12 +64,14 @@ const ForgotPasswordPage = () => {
     try {
       await api.post('/auth/forgot-password', { email, captchaToken: currentToken });
       setResetSent(true);
-    } catch (err: any) {
-      setError({ key: 'common.error', detail: err.response?.data?.error });
+    } catch (err) {
+      setError({ key: 'common.error', detail: apiErrorDetail(err) });
       if (turnstileRef.current) {
         try {
           turnstileRef.current.reset();
-        } catch (_) {}
+        } catch {
+          // Ignore: the widget may already be unmounted.
+        }
       }
     } finally {
       setIsSubmitting(false);

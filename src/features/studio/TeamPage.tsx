@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { UserPlus, X, LogOut, AlertTriangle } from 'lucide-react';
 import api from '../../lib/api';
 import { useStudioMessage } from './useStudioMessage';
-import { useAuth } from '../../app/auth';
+import type { TeamMembership } from './teamTypes';
+import { apiErrorStatus } from '../../lib/errors';
+import { useAuth } from '../../app/useAuth';
 import { Select } from '../../components/Select';
 import { useDialog } from '../../hooks/useDialog';
 import '../../styles/studio.css';
@@ -65,8 +67,10 @@ const TeamPage = () => {
 
     const [team, setTeam] = useState<TeamData | null>(null);
     const [roles, setRoles] = useState<RoleInfo[]>([]);
-    const [memberships, setMemberships] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [memberships, setMemberships] = useState<TeamMembership[]>([]);
+    // `undefined` is a valid ownerId (user not loaded yet), so `null` marks "nothing loaded".
+    const [loadedOwnerId, setLoadedOwnerId] = useState<number | undefined | null>(null);
+    const loading = loadedOwnerId !== ownerId;
     const [error, setError] = useStudioMessage(t);
     const [busyId, setBusyId] = useState<number | null>(null);
 
@@ -86,7 +90,11 @@ const TeamPage = () => {
     const [editError, setEditError] = useStudioMessage(t);
 
     const refreshRef = useRef(refreshUser);
-    refreshRef.current = refreshUser;
+    // Only the most recent load may update state, so out-of-order responses are ignored.
+    const requestSeq = useRef(0);
+    useEffect(() => {
+        refreshRef.current = refreshUser;
+    }, [refreshUser]);
 
     const [transferTo, setTransferTo] = useState('');
     const [keepAccess, setKeepAccess] = useState(true);
@@ -99,29 +107,34 @@ const TeamPage = () => {
 
     const load = useCallback(async () => {
         if (!ownerId) return;
-        try {
-            const [teamRes, membershipRes] = await Promise.all([
-                api.get(`/team/accounts/${ownerId}`),
-                api.get('/team/memberships'),
-            ]);
-            setTeam(teamRes.data);
-            setMemberships(membershipRes.data?.memberships ?? []);
-            setRoles(membershipRes.data?.roles ?? []);
-            setError(null);
-        } catch (err: any) {
-            setTeam(null);
-            setError('studio.team.load_failed');
-            if (err?.response?.status === 403) {
-                refreshRef.current();
-                navigate('/dashboard/team', { replace: true });
-            }
-        } finally {
-            setLoading(false);
-        }
+        const seq = ++requestSeq.current;
+        await Promise.all([
+            api.get<TeamData>(`/team/accounts/${ownerId}`),
+            api.get<{ memberships?: TeamMembership[]; roles?: RoleInfo[] } | null>('/team/memberships'),
+        ])
+            .then(([teamRes, membershipRes]) => {
+                if (seq !== requestSeq.current) return;
+                setTeam(teamRes.data);
+                setMemberships(membershipRes.data?.memberships ?? []);
+                setRoles(membershipRes.data?.roles ?? []);
+                setError(null);
+            })
+            .catch((err: unknown) => {
+                if (seq !== requestSeq.current) return;
+                setTeam(null);
+                setError('studio.team.load_failed');
+                if (apiErrorStatus(err) === 403) {
+                    refreshRef.current();
+                    navigate('/dashboard/team', { replace: true });
+                }
+            })
+            .finally(() => {
+                if (seq !== requestSeq.current) return;
+                setLoadedOwnerId(ownerId);
+            });
     }, [ownerId, navigate, setError]);
 
     useEffect(() => {
-        setLoading(true);
         load();
     }, [load]);
 
@@ -275,7 +288,7 @@ const TeamPage = () => {
 
     const accountTabs = [
         { id: user?.id as number, label: t('studio.team.my_team') },
-        ...memberships.map((m: any) => ({ id: m.owner_id as number, label: m.display_name || m.owner_username })),
+        ...memberships.map((m) => ({ id: m.owner_id, label: m.display_name || m.owner_username })),
     ];
 
     const scopePicker = (

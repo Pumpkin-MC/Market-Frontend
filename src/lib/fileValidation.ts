@@ -88,7 +88,7 @@ function normalizeVersionStr(raw: string): string | undefined {
     const preTrimmed = prerelease.replace(/[.\-+]+$/, '');
     const isValidPrerelease =
       preTrimmed.length > 0 &&
-      /^[0-9A-Za-z.\-]+$/.test(preTrimmed) &&
+      /^[0-9A-Za-z.-]+$/.test(preTrimmed) &&
       /^(alpha|beta|rc|dev|pre|nightly|canary|snapshot|[0-9])/i.test(preTrimmed);
     if (isValidPrerelease) {
       normalized += `-${preTrimmed}`;
@@ -99,7 +99,7 @@ function normalizeVersionStr(raw: string): string | undefined {
 
   if (buildMeta !== undefined) {
     const buildTrimmed = buildMeta.replace(/[.\-+]+$/, '');
-    if (buildTrimmed.length > 0 && /^[0-9A-Za-z.\-]+$/.test(buildTrimmed)) {
+    if (buildTrimmed.length > 0 && /^[0-9A-Za-z.-]+$/.test(buildTrimmed)) {
       normalized += `+${buildTrimmed}`;
     }
   }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, type ReactNode, type Ref } from 'react';
+import { useState, useEffect, useEffectEvent, useRef, useMemo, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -7,14 +7,20 @@ import remarkGfm from 'remark-gfm';
 import api from '../../lib/api';
 import SEO from '../../components/SEO';
 import PluginCard from '../../components/PluginCard';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll';
 
 import { pluginDescription } from '../../lib/pluginDescription';
 import { getPluginUrl } from '../../lib/url';
+import type { PluginListItem } from '../../types/plugin';
 import '../../styles/store.css';
 
 const PAGE_SIZE = 12;
+
+type PluginListResponse =
+    | PluginListItem[]
+    | { items?: PluginListItem[]; next_cursor?: string | null; has_more?: boolean }
+    | null;
 
 // The hero card is itself a <Link>, so markdown links must not render nested
 // anchors; they keep their styling but the whole card stays the click target.
@@ -34,9 +40,9 @@ const markFirst = (text: string): ReactNode => {
 };
 
 let homeCache: {
-    popular: any[];
-    newest: any[];
-    all: any[];
+    popular: PluginListItem[];
+    newest: PluginListItem[];
+    all: PluginListItem[];
     nextCursor: string | null;
     hasMore: boolean;
 } | null = null;
@@ -44,9 +50,9 @@ let homeCache: {
 const HomePage = () => {
     const { t, i18n } = useTranslation();
     const { user } = useAuth();
-    const [popular, setPopular] = useState<any[]>(homeCache?.popular || []);
-    const [newest, setNewest] = useState<any[]>(homeCache?.newest || []);
-    const [allPlugins, setAllPlugins] = useState<any[]>(homeCache?.all || []);
+    const [popular, setPopular] = useState<PluginListItem[]>(homeCache?.popular || []);
+    const [newest, setNewest] = useState<PluginListItem[]>(homeCache?.newest || []);
+    const [allPlugins, setAllPlugins] = useState<PluginListItem[]>(homeCache?.all || []);
     const [loading, setLoading] = useState(!homeCache);
     const [loadingMore, setLoadingMore] = useState(false);
     const [sectionsFailed, setSectionsFailed] = useState(false);
@@ -60,15 +66,16 @@ const HomePage = () => {
     const newestRef = useRef<HTMLElement | null>(null);
     const fetched = useRef({ popular: !!homeCache?.popular, newest: !!homeCache?.newest, all: !!homeCache?.all });
     const prevUserIdRef = useRef<number | undefined>(user?.id);
+    const [sectionsFetched, setSectionsFetched] = useState(!!homeCache?.popular && !!homeCache?.newest);
 
     const loadSections = async () => {
         setLoading(true);
         setSectionsFailed(false);
         try {
             const [popRes, newRes, allRes] = await Promise.allSettled([
-                api.get('/plugins', { params: { sort: 'downloads', limit: 10 } }),
-                api.get('/plugins', { params: { sort: 'newest', limit: 10 } }),
-                api.get('/plugins', { params: { limit: PAGE_SIZE, paginated: true } })
+                api.get<PluginListResponse>('/plugins', { params: { sort: 'downloads', limit: 10 } }),
+                api.get<PluginListResponse>('/plugins', { params: { sort: 'newest', limit: 10 } }),
+                api.get<PluginListResponse>('/plugins', { params: { limit: PAGE_SIZE, paginated: true } })
             ]);
 
             let popData = popular;
@@ -95,9 +102,10 @@ const HomePage = () => {
 
             if (allRes.status === 'fulfilled') {
                 const res = allRes.value;
-                allData = res.data?.items || (Array.isArray(res.data) ? res.data : []);
-                cursor = res.data?.next_cursor || res.headers?.['x-next-cursor'] || null;
-                more = res.data?.has_more ?? (res.headers?.['x-has-more'] === 'true' || allData.length === PAGE_SIZE);
+                const page = Array.isArray(res.data) ? null : res.data;
+                allData = page?.items || (Array.isArray(res.data) ? res.data : []);
+                cursor = page?.next_cursor || res.headers?.['x-next-cursor'] || null;
+                more = page?.has_more ?? (res.headers?.['x-has-more'] === 'true' || allData.length === PAGE_SIZE);
                 setAllPlugins(allData);
                 setNextCursor(cursor);
                 setHasMore(more);
@@ -105,6 +113,8 @@ const HomePage = () => {
             } else {
                 console.error('Fetch error for home sections (all):', allRes.reason);
             }
+
+            setSectionsFetched(fetched.current.popular && fetched.current.newest);
 
             if (fetched.current.popular && fetched.current.newest && fetched.current.all) {
                 homeCache = {
@@ -125,43 +135,49 @@ const HomePage = () => {
         }
     };
 
-    useEffect(() => {
+    const loadSectionsOnMount = useEffectEvent(() => {
         const userChanged = prevUserIdRef.current !== user?.id;
         prevUserIdRef.current = user?.id;
 
         if (userChanged) {
             homeCache = null;
             fetched.current = { popular: false, newest: false, all: false };
+            setSectionsFetched(false);
         } else if (fetched.current.popular && fetched.current.newest && fetched.current.all) {
             return;
         }
 
         loadSections();
+    });
+
+    useEffect(() => {
+        loadSectionsOnMount();
     }, []);
 
     const loadMorePlugins = async () => {
         if (loadingMore || !hasMore || loading || allPlugins.length === 0) return;
         setLoadingMore(true);
         try {
-            const params: any = { limit: PAGE_SIZE, paginated: true };
+            const params: { limit: number; paginated: boolean; cursor?: string; offset?: number } = { limit: PAGE_SIZE, paginated: true };
             if (nextCursor) {
                 params.cursor = nextCursor;
             } else {
                 params.offset = allPlugins.length;
             }
 
-            const res = await api.get('/plugins', { params });
-            const newItems = res.data?.items || (Array.isArray(res.data) ? res.data : []);
-            const cursor = res.data?.next_cursor || res.headers?.['x-next-cursor'] || null;
-            const more = res.data?.has_more ?? (res.headers?.['x-has-more'] === 'true' || newItems.length === PAGE_SIZE);
+            const res = await api.get<PluginListResponse>('/plugins', { params });
+            const page = Array.isArray(res.data) ? null : res.data;
+            const newItems = page?.items || (Array.isArray(res.data) ? res.data : []);
+            const cursor = page?.next_cursor || res.headers?.['x-next-cursor'] || null;
+            const more = page?.has_more ?? (res.headers?.['x-has-more'] === 'true' || newItems.length === PAGE_SIZE);
 
             if (newItems.length === 0) {
                 setHasMore(false);
                 if (homeCache) homeCache.hasMore = false;
             } else {
                 setAllPlugins(prev => {
-                    const existingIds = new Set(prev.map((p: any) => p.id));
-                    const uniqueNew = newItems.filter((p: any) => !existingIds.has(p.id));
+                    const existingIds = new Set(prev.map((p) => p.id));
+                    const uniqueNew = newItems.filter((p) => !existingIds.has(p.id));
                     const updated = [...prev, ...uniqueNew];
                     if (homeCache) {
                         homeCache.all = updated;
@@ -223,14 +239,14 @@ const HomePage = () => {
         );
     }
 
-    const isSale = activeFeatured?.sale_active && activeFeatured.sale_discount_percent > 0;
-    const shelf = (title: string, items: any[], ref?: Ref<HTMLElement>, surface?: boolean) => (
+    const isSale = activeFeatured?.sale_active && (activeFeatured.sale_discount_percent ?? 0) > 0;
+    const shelf = (title: string, items: PluginListItem[], ref?: Ref<HTMLElement>, surface?: boolean) => (
         <section className={`band${surface ? ' band-surface' : ''}`} ref={ref}>
             <div className="page sect">
                 <h2 className="sect-title">{markFirst(title)}</h2>
                 {items.length > 0 ? (
                     <div className="catalogue">
-                        {items.map((plugin: any) => <PluginCard key={plugin.id} plugin={plugin} />)}
+                        {items.map((plugin) => <PluginCard key={plugin.id} plugin={plugin} />)}
                     </div>
                 ) : (
                     <p className="small">{t('home.no_plugins')}</p>
@@ -309,7 +325,7 @@ const HomePage = () => {
                                     ) : isSale ? (
                                         <span className="cost cost-sale cost-lg">
                                             <s>€{((activeFeatured.price_cents || 0) / 100).toFixed(2)}</s>
-                                            €{(Math.round((activeFeatured.price_cents || 0) * (1 - activeFeatured.sale_discount_percent / 100)) / 100).toFixed(2)}
+                                            €{(Math.round((activeFeatured.price_cents || 0) * (1 - (activeFeatured.sale_discount_percent ?? 0) / 100)) / 100).toFixed(2)}
                                         </span>
                                     ) : (
                                         <span className="cost cost-lg">€{((activeFeatured.price_cents || 0) / 100).toFixed(2)}</span>
@@ -349,7 +365,7 @@ const HomePage = () => {
                         <h2 className="sect-title">{markFirst(t('home.all_plugins'))}</h2>
                         {allPlugins.length > 0 ? (
                             <div className="catalogue">
-                                {allPlugins.map((plugin: any) => (
+                                {allPlugins.map((plugin) => (
                                     <PluginCard key={plugin.id} plugin={plugin} />
                                 ))}
                             </div>
@@ -382,7 +398,7 @@ const HomePage = () => {
                             <span className="sticker sticker-fg sf-end">{t('storeUi.end')}</span>
                         )}
 
-                        {(fetched.current?.popular && fetched.current?.newest && popular.length === 0 && newest.length === 0 && allPlugins.length === 0) && (
+                        {(sectionsFetched && popular.length === 0 && newest.length === 0 && allPlugins.length === 0) && (
                             <div className="blank">
                                 <p className="h2">{t('storeUi.empty')}</p>
                             </div>

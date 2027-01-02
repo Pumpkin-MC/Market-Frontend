@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import api from '../../lib/api';
 import { developerNameError, studioError, useStudioMessage } from './useStudioMessage';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import { validateAndSanitizeImage } from '../../lib/fileValidation';
 import { SecuritySetupCards } from '../../components/SecuritySetupCards';
 import { Select } from '../../components/Select';
@@ -108,13 +108,18 @@ export const DeveloperOnboardingModal: React.FC<DeveloperOnboardingModalProps> =
     }
   };
 
-  useEffect(() => {
-    const trimmed = displayName.trim();
-    if (!trimmed) {
+  const [checkedDisplayName, setCheckedDisplayName] = useState(displayName);
+  if (checkedDisplayName !== displayName) {
+    setCheckedDisplayName(displayName);
+    if (!displayName.trim()) {
       setNameChecking(false);
       setNameError(null);
-      return;
     }
+  }
+
+  useEffect(() => {
+    const trimmed = displayName.trim();
+    if (!trimmed) return;
     let active = true;
     const timer = setTimeout(async () => {
       setNameChecking(true);

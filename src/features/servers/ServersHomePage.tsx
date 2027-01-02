@@ -16,7 +16,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import SEO from '../../components/SEO';
 import { Select } from '../../components/Select';
 import api from '../../lib/api';
@@ -134,32 +134,31 @@ const ServersHomePage = () => {
     }
   }, [debouncedQ, searchParams, updateFilterParam]);
 
-  const fetchDirectory = useCallback(async () => {
-    setLoading(true);
-    setLoadFailed(false);
-    try {
-      const res = await api.get<PublicServersListResponse>('/servers', {
-        params: {
-          q: debouncedQ || undefined,
-          tags: selectedTagsKey || undefined,
-          status: onlineOnly ? 'online' : undefined,
-          edition: bedrockOnly ? 'bedrock' : undefined,
-          sort,
-          page,
-          limit: PAGE_LIMIT,
-        },
-      });
-      setData(res.data);
-    } catch {
-      setLoadFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [bedrockOnly, debouncedQ, onlineOnly, page, selectedTagsKey, sort]);
-
   useEffect(() => {
+    const fetchDirectory = async () => {
+      setLoading(true);
+      setLoadFailed(false);
+      try {
+        const res = await api.get<PublicServersListResponse>('/servers', {
+          params: {
+            q: debouncedQ || undefined,
+            tags: selectedTagsKey || undefined,
+            status: onlineOnly ? 'online' : undefined,
+            edition: bedrockOnly ? 'bedrock' : undefined,
+            sort,
+            page,
+            limit: PAGE_LIMIT,
+          },
+        });
+        setData(res.data);
+      } catch {
+        setLoadFailed(true);
+      } finally {
+        setLoading(false);
+      }
+    };
     void fetchDirectory();
-  }, [fetchDirectory]);
+  }, [bedrockOnly, debouncedQ, onlineOnly, page, selectedTagsKey, sort]);
 
   const visibleFilterTags = useMemo(() => {
     if (tagTab === 'popular') {

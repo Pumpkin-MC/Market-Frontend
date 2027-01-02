@@ -16,8 +16,8 @@ const GA_MEASUREMENT_ID = 'G-QK7NXQQ2ZP';
 // Ensure dataLayer & gtag are initialized early
 declare global {
   interface Window {
-    dataLayer: any[];
-    gtag?: (...args: any[]) => void;
+    dataLayer: unknown[];
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -78,6 +78,7 @@ export function applyConsent(consent: CookieConsent | null) {
   window.dataLayer = window.dataLayer || [];
   if (!window.gtag) {
     window.gtag = function () {
+      // eslint-disable-next-line prefer-rest-params -- gtag.js only processes real Arguments objects, not arrays
       window.dataLayer.push(arguments);
     };
   }

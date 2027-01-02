@@ -4,24 +4,36 @@ import { Trans, useTranslation } from 'react-i18next';
 import api from '../../lib/api';
 import SEO from '../../components/SEO';
 import PluginCard from '../../components/PluginCard';
+import type { PluginListItem } from '../../types/plugin';
 import '../../styles/store.css';
+
+interface PublicAuthor {
+  id: number;
+  username: string;
+  avatar_url: string | null;
+  display_name: string | null;
+  created_at: string | null;
+}
 
 const AuthorPage = () => {
   const { t, i18n } = useTranslation();
   const { username } = useParams();
-  const [author, setAuthor] = useState<any>(null);
-  const [plugins, setPlugins] = useState<any[]>([]);
+  const [author, setAuthor] = useState<PublicAuthor | null>(null);
+  const [plugins, setPlugins] = useState<PluginListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-
-  useEffect(() => {
+  const [loadedUsername, setLoadedUsername] = useState(username);
+  if (loadedUsername !== username) {
+    setLoadedUsername(username);
     setLoading(true);
     setError(false);
+  }
 
-    api.get(`/user/public/${username}`)
+  useEffect(() => {
+    api.get<PublicAuthor>(`/user/public/${username}`)
       .then(res => {
         setAuthor(res.data);
-        return api.get('/plugins', { params: { dev_name: res.data?.username || username, sort: 'newest' } });
+        return api.get<PluginListItem[]>('/plugins', { params: { dev_name: res.data?.username || username, sort: 'newest' } });
       })
       .then(res => {
         setPlugins(Array.isArray(res.data) ? res.data : []);

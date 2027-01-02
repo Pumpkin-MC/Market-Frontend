@@ -14,6 +14,7 @@ import api from '../../lib/api';
 import { getPluginUrl } from '../../lib/url';
 import { pluginSearchParams, updatePluginSearch } from './pluginSearch';
 import { useSearchDraft } from './useSearchDraft';
+import { errorName } from '../../lib/errors';
 import '../../styles/store.css';
 
 export interface SearchSuggestionPlugin {
@@ -34,8 +35,9 @@ export interface SearchSuggestionPlugin {
 
 export interface SearchSuggestionsResponse {
   plugins: SearchSuggestionPlugin[];
-  authors?: any[];
-  categories?: any[];
+  // Returned by the API but not rendered by this component.
+  authors?: unknown[];
+  categories?: unknown[];
   tags?: string[];
 }
 
@@ -64,6 +66,7 @@ const saveRecentSearch = (term: string) => {
     );
     localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   } catch {
+    // Storage unavailable; recent searches are best-effort.
   }
 };
 
@@ -73,6 +76,7 @@ const removeRecentSearch = (term: string) => {
     const updated = existing.filter((s) => s.toLowerCase() !== term.toLowerCase());
     localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   } catch {
+    // Storage unavailable; recent searches are best-effort.
   }
 };
 
@@ -80,6 +84,7 @@ const clearRecentSearches = () => {
   try {
     localStorage.removeItem(RECENT_SEARCHES_KEY);
   } catch {
+    // Storage unavailable; recent searches are best-effort.
   }
 };
 
@@ -91,7 +96,7 @@ interface CacheEntry {
 const clientSuggestionCache = new Map<string, CacheEntry>();
 const MAX_CLIENT_CACHE = 100;
 const CLIENT_CACHE_TTL_MS = 15_000;
-export const clearSuggestionCache = () => {
+const clearSuggestionCache = () => {
   clientSuggestionCache.clear();
 };
 
@@ -140,7 +145,7 @@ export const NavSearch: React.FC<NavSearchProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<SearchSuggestionsResponse | null>(null);
-  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [recentSearches, setRecentSearches] = useState<string[]>(getRecentSearches);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -151,10 +156,6 @@ export const NavSearch: React.FC<NavSearchProps> = ({
   const refreshRecentSearches = useCallback(() => {
     setRecentSearches(getRecentSearches());
   }, []);
-
-  useEffect(() => {
-    refreshRecentSearches();
-  }, [refreshRecentSearches]);
 
   useEffect(() => {
     const handleFocus = () => {
@@ -190,6 +191,7 @@ export const NavSearch: React.FC<NavSearchProps> = ({
     }
 
     if (!trimmed) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets/cache hits must stay in sync with the debounced fetch this effect manages
       setSuggestions(null);
       setLoading(false);
       setSelectedIndex(-1);
@@ -210,15 +212,16 @@ export const NavSearch: React.FC<NavSearchProps> = ({
 
     debounceTimerRef.current = setTimeout(async () => {
       try {
-        const res = await api.get('/plugins/suggestions', {
+        const res = await api.get<SearchSuggestionsResponse>('/plugins/suggestions', {
           params: { q: trimmed },
           signal: controller.signal,
         });
         setCachedSuggestions(trimmed, res.data);
         setSuggestions(res.data);
         setSelectedIndex(-1);
-      } catch (err: any) {
-        if (err?.code !== 'ERR_CANCELED' && err?.name !== 'CanceledError') {
+      } catch (err) {
+        const code = typeof err === 'object' && err !== null && 'code' in err ? err.code : undefined;
+        if (code !== 'ERR_CANCELED' && errorName(err) !== 'CanceledError') {
           console.error('Failed to fetch search suggestions:', err);
         }
       } finally {

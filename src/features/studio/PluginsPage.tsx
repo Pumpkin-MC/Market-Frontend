@@ -1,19 +1,49 @@
 import SEO from '../../components/SEO';
-import { useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAnalytics } from './useAnalytics';
+import { useAnalytics, type AnalyticsRecord } from './useAnalytics';
+import type { IncomingPluginTransfer, IncomingStudioTransfer, IncomingTeamInvite, TeamMembership } from './teamTypes';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Settings, Plus, ExternalLink, Search, BarChart2, Package, CheckCircle, X, AlertTriangle, Check } from 'lucide-react';
 import { categoryLabel, categoryOptions } from '../../lib/categories';
 import { createPluginMatcher } from '../../lib/pluginListSearch';
 import api from '../../lib/api';
 import { studioError, useStudioMessage } from './useStudioMessage';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import DeveloperOnboardingModal from './DeveloperOnboardingModal';
 import { getPluginUrl } from '../../lib/url';
 import { Select } from '../../components/Select';
 import '../../styles/studio.css';
 import { useDialog } from '../../hooks/useDialog';
+
+// Older analytics payloads used snake_case keys; keep reading them as fallbacks.
+type LegacyAnalyticsRecord = AnalyticsRecord & {
+    plugin_id?: number;
+    type?: string | null;
+    preview_path?: string | null;
+    price_cents?: number | null;
+    is_early_access?: boolean | null;
+    created_at?: string;
+    updated_at?: string;
+};
+
+interface StudioPluginRow {
+    id: number;
+    name?: string;
+    version?: string | null;
+    pluginType?: string | null;
+    category?: string | null;
+    previewPath?: string | null;
+    priceCents: number;
+    isEarlyAccess: boolean;
+    status: string;
+    downloads: number;
+    earnings: number;
+    views: number;
+    avgRating: number;
+    created_at?: string;
+    updated_at?: string;
+}
 
 const PluginsPage = () => {
     const { t, i18n } = useTranslation();
@@ -23,14 +53,14 @@ const PluginsPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState<string>('all');
-    const [incomingTransfers, setIncomingTransfers] = useState<any[]>([]);
+    const [incomingTransfers, setIncomingTransfers] = useState<IncomingPluginTransfer[]>([]);
     const [transferLoadingId, setTransferLoadingId] = useState<number | null>(null);
 
-    const [teamInvites, setTeamInvites] = useState<any[]>([]);
+    const [teamInvites, setTeamInvites] = useState<IncomingTeamInvite[]>([]);
     const [teamInviteLoadingId, setTeamInviteLoadingId] = useState<number | null>(null);
-    const [studioTransfers, setStudioTransfers] = useState<any[]>([]);
+    const [studioTransfers, setStudioTransfers] = useState<IncomingStudioTransfer[]>([]);
     const [studioTransferLoadingId, setStudioTransferLoadingId] = useState<number | null>(null);
-    const [memberships, setMemberships] = useState<any[]>([]);
+    const [memberships, setMemberships] = useState<TeamMembership[]>([]);
     const [accountId, setAccountId] = useState<string>('');
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -40,28 +70,21 @@ const PluginsPage = () => {
     const [creatingPlugin, setCreatingPlugin] = useState(false);
     const [createError, setCreateError] = useStudioMessage(t);
 
+    // `?create=true` opens the create dialog; the param is then cleared from the URL.
+    const createRequested = searchParams.get('create') === 'true';
+    if (createRequested && !isCreateModalOpen) {
+        setIsCreateModalOpen(true);
+    }
+
     useEffect(() => {
-        if (searchParams.get('create') === 'true') {
-            setIsCreateModalOpen(true);
+        if (createRequested) {
             setSearchParams({}, { replace: true });
         }
-    }, [searchParams, setSearchParams]);
+    }, [createRequested, setSearchParams]);
 
-    useEffect(() => {
-        fetchIncomingTransfers();
-        fetchTeamInvites();
-        fetchMemberships();
-        fetchStudioTransfers();
-    }, []);
-
-    const fetchStudioTransfers = async () => {
-        try {
-            const res = await api.get('/team/transfers');
-            setStudioTransfers(Array.isArray(res.data) ? res.data : []);
-        } catch {
-            setStudioTransfers([]);
-        }
-    };
+    const fetchStudioTransfers = useCallback(() => api.get<IncomingStudioTransfer[]>('/team/transfers')
+        .then(res => setStudioTransfers(Array.isArray(res.data) ? res.data : []))
+        .catch(() => setStudioTransfers([])), []);
 
     const handleStudioTransfer = async (transferId: number, action: 'accept' | 'decline') => {
         setStudioTransferLoadingId(transferId);
@@ -80,23 +103,13 @@ const PluginsPage = () => {
         }
     };
 
-    const fetchTeamInvites = async () => {
-        try {
-            const res = await api.get('/team/invitations');
-            setTeamInvites(Array.isArray(res.data) ? res.data : []);
-        } catch {
-            setTeamInvites([]);
-        }
-    };
+    const fetchTeamInvites = useCallback(() => api.get<IncomingTeamInvite[]>('/team/invitations')
+        .then(res => setTeamInvites(Array.isArray(res.data) ? res.data : []))
+        .catch(() => setTeamInvites([])), []);
 
-    const fetchMemberships = async () => {
-        try {
-            const res = await api.get('/team/memberships');
-            setMemberships(res.data?.memberships ?? []);
-        } catch {
-            setMemberships([]);
-        }
-    };
+    const fetchMemberships = useCallback(() => api.get<{ memberships?: TeamMembership[] } | null>('/team/memberships')
+        .then(res => setMemberships(res.data?.memberships ?? []))
+        .catch(() => setMemberships([])), []);
 
     const handleTeamInvite = async (inviteId: number, action: 'accept' | 'decline') => {
         setTeamInviteLoadingId(inviteId);
@@ -115,14 +128,16 @@ const PluginsPage = () => {
         }
     };
 
-    const fetchIncomingTransfers = async () => {
-        try {
-            const res = await api.get('/user/transfers/incoming');
-            setIncomingTransfers(Array.isArray(res.data) ? res.data : []);
-        } catch {
-            setIncomingTransfers([]);
-        }
-    };
+    const fetchIncomingTransfers = useCallback(() => api.get<IncomingPluginTransfer[]>('/user/transfers/incoming')
+        .then(res => setIncomingTransfers(Array.isArray(res.data) ? res.data : []))
+        .catch(() => setIncomingTransfers([])), []);
+
+    useEffect(() => {
+        fetchIncomingTransfers();
+        fetchTeamInvites();
+        fetchMemberships();
+        fetchStudioTransfers();
+    }, [fetchIncomingTransfers, fetchTeamInvites, fetchMemberships, fetchStudioTransfers]);
 
     const handleAcceptTransfer = async (transferId: number) => {
         setTransferLoadingId(transferId);
@@ -173,10 +188,10 @@ const PluginsPage = () => {
         }
     };
 
-    const creatableAccounts = memberships.filter((m: any) => m.permissions?.includes('create_plugin'));
+    const creatableAccounts = memberships.filter((m) => m.permissions?.includes('create_plugin'));
 
     const plugins = useMemo(() => {
-        return Object.values(timeSeries.reduce((acc, curr) => {
+        return Object.values((timeSeries as LegacyAnalyticsRecord[]).reduce((acc, curr) => {
             const id = curr.plugin_id || curr.id; 
             if (!acc[id]) {
                 acc[id] = { 
@@ -200,13 +215,13 @@ const PluginsPage = () => {
             acc[id].downloads += (curr.downloads || 0);
             acc[id].earnings += (curr.earnings || 0);
             acc[id].views += (curr.views || 0);
-            if (curr.avgRating > 0) acc[id].avgRating = curr.avgRating;
+            if ((curr.avgRating ?? 0) > 0) acc[id].avgRating = curr.avgRating ?? 0;
             return acc;
-        }, {} as Record<string, any>));
+        }, {} as Record<string, StudioPluginRow>));
     }, [timeSeries]);
 
     const hasPaidPlugins = useMemo(() => {
-        return plugins.some((p: any) => 
+        return plugins.some((p) => 
             (p.pluginType && p.pluginType.toLowerCase() === 'paid') ||
             (p.priceCents && p.priceCents > 0) ||
             (p.earnings && p.earnings > 0)
@@ -215,7 +230,7 @@ const PluginsPage = () => {
 
     const filteredPlugins = useMemo(() => {
         const matchesSearch = createPluginMatcher(searchTerm, i18n.language, categoryLabel);
-        return plugins.filter((p: any) => {
+        return plugins.filter((p) => {
             const type = (p.pluginType || 'free').toLowerCase();
             const matchesType = filterType === 'all' ||
                 (filterType === 'paid' && type === 'paid') ||
@@ -227,7 +242,7 @@ const PluginsPage = () => {
     }, [plugins, searchTerm, filterType, i18n.language]);
 
     const priceFormat = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' });
-    const formatDate = (dateStr: string) => {
+    const formatDate = (dateStr: string | undefined) => {
         if (!dateStr || typeof dateStr !== 'string') return '—';
         const normalized = dateStr.toLowerCase().trim();
         if (normalized === 'none' || normalized === 'null' || normalized === 'undefined') return '—';
@@ -239,7 +254,7 @@ const PluginsPage = () => {
 
     const createDialog = useDialog<HTMLDivElement>(isCreateModalOpen, () => setIsCreateModalOpen(false));
 
-    if (!user?.is_developer && !(user?.plugin_count > 0) && teamInvites.length === 0 && memberships.length === 0) {
+    if (!user?.is_developer && !((user?.plugin_count ?? 0) > 0) && teamInvites.length === 0 && memberships.length === 0) {
         return (
             <div className="page page-wide st-page st-plugins-onboard">
                 <SEO title={t('nav.plugins')} />
@@ -275,7 +290,7 @@ const PluginsPage = () => {
 
             {incomingTransfers.length > 0 && (
                 <div className="stack">
-                    {incomingTransfers.map((req: any) => (
+                    {incomingTransfers.map((req) => (
                         <div key={req.id} className="notice notice-pumpkin">
                             <span className="avatar st-plugins-avatar">
                                 {req.preview_url ? <img src={req.preview_url} alt="" /> : req.plugin_name?.charAt(0).toUpperCase()}
@@ -312,7 +327,7 @@ const PluginsPage = () => {
 
             {studioTransfers.length > 0 && (
                 <div className="stack">
-                    {studioTransfers.map((transfer: any) => (
+                    {studioTransfers.map((transfer) => (
                         <div key={transfer.id} className="notice notice-pumpkin">
                             <span className="avatar st-plugins-avatar">
                                 {(transfer.display_name || transfer.owner_username)?.charAt(0).toUpperCase()}
@@ -351,7 +366,7 @@ const PluginsPage = () => {
 
             {teamInvites.length > 0 && (
                 <div className="stack">
-                    {teamInvites.map((invite: any) => (
+                    {teamInvites.map((invite) => (
                         <div key={invite.id} className="notice notice-pumpkin">
                             <span className="avatar st-plugins-avatar">
                                 {(invite.display_name || invite.owner_username)?.charAt(0).toUpperCase()}
@@ -434,7 +449,7 @@ const PluginsPage = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredPlugins.map((p: any) => {
+                            {filteredPlugins.map((p) => {
                                 const pluginType = (p.pluginType || 'free').toLowerCase();
                                 const isPaid = pluginType === 'paid' || (p.priceCents && p.priceCents > 0);
                                 const priceFormatted = isPaid ? priceFormat.format((p.priceCents || 0) / 100) : t('studio.plugins.filter_free');
@@ -587,7 +602,7 @@ const PluginsPage = () => {
                                         <Select
                                             options={[
                                                 { value: '', label: t('studio.team.my_account') },
-                                                ...creatableAccounts.map((m: any) => ({
+                                                ...creatableAccounts.map((m) => ({
                                                     value: String(m.owner_id),
                                                     label: m.display_name || m.owner_username,
                                                 })),

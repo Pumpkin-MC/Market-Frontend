@@ -46,15 +46,22 @@ const LinkServerPage: React.FC = () => {
   const [manualCode, setManualCode] = useState(urlCode);
   const [preview, setPreview] = useState<ServerLinkPreview | null>(null);
   const [editedName, setEditedName] = useState<string | null>(null);
-  const [loadingPreview, setLoadingPreview] = useState(Boolean(urlCode));
+  const [loadingPreview, setLoadingPreview] = useState(Boolean(urlCode.trim()));
   const [submitting, setSubmitting] = useState(false);
   const [errorKey, setErrorKey] = useState<ParseKeys | null>(null);
 
-  useEffect(() => {
+  const [prevUrlCode, setPrevUrlCode] = useState(urlCode);
+  if (prevUrlCode !== urlCode) {
+    setPrevUrlCode(urlCode);
     setErrorKey(null);
     if (!urlCode.trim()) {
       setPreview(null);
       setLoadingPreview(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!urlCode.trim()) {
       return;
     }
 

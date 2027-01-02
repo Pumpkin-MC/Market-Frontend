@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer
@@ -9,7 +9,8 @@ import {
     ChevronDown, ChevronUp, Terminal, Layers, Cpu
 } from 'lucide-react';
 import api from '../../../lib/api';
-import { AXIS, GRID, CURSOR, ChartTip, useChartFormatters } from './Analytics';
+import { ChartTip } from './Analytics';
+import { AXIS, GRID, CURSOR, useChartFormatters } from './chartTheme';
 import type { PluginData } from './ManagePluginPage';
 
 interface CrashBacktraceFrame {
@@ -78,7 +79,6 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
     const { t, i18n } = useTranslation();
     const { formatDate, formatValue, formatLabel, formatVersion } = useChartFormatters();
     const [data, setData] = useState<PluginCrashOverview | null>(null);
-    const [loading, setLoading] = useState(true);
     const [range, setRange] = useState<string>('30d');
     const [statusFilter, setStatusFilter] = useState<string>('all');
     const [versionFilter, setVersionFilter] = useState<string>('all');
@@ -86,24 +86,44 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
     const [copiedId, setCopiedId] = useState<number | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
 
-    const fetchCrashes = useCallback(async () => {
-        setLoading(true);
-        try {
-            const res = await api.get(`/plugins/${plugin.id}/crashes`, {
-                params: {
-                    range,
-                    status: statusFilter,
-                    version: versionFilter,
-                },
+    const [loadedKey, setLoadedKey] = useState<string | null>(null);
+    const [refreshing, setRefreshing] = useState(false);
+    // Only the most recent request may update state, so out-of-order responses are ignored.
+    const requestSeq = useRef(0);
+    const queryKey = `${plugin.id}|${range}|${statusFilter}|${versionFilter}`;
+    // Loading is derived: true until the response for the current filters arrives.
+    const loading = refreshing || loadedKey !== queryKey;
+
+    const fetchCrashes = useCallback(() => {
+        const seq = ++requestSeq.current;
+        return api.get(`/plugins/${plugin.id}/crashes`, {
+            params: {
+                range,
+                status: statusFilter,
+                version: versionFilter,
+            },
+        })
+            .then(res => {
+                if (seq === requestSeq.current) setData(res.data);
+            })
+            .catch(err => {
+                if (seq !== requestSeq.current) return;
+                console.error('Failed to fetch plugin crashes:', err);
+                setData(null);
+            })
+            .finally(() => {
+                if (seq === requestSeq.current) setLoadedKey(queryKey);
             });
-            setData(res.data);
-        } catch (err) {
-            console.error('Failed to fetch plugin crashes:', err);
-            setData(null);
+    }, [plugin.id, range, statusFilter, versionFilter, queryKey]);
+
+    const refreshCrashes = async () => {
+        setRefreshing(true);
+        try {
+            await fetchCrashes();
         } finally {
-            setLoading(false);
+            setRefreshing(false);
         }
-    }, [plugin.id, range, statusFilter, versionFilter]);
+    };
 
     useEffect(() => {
         fetchCrashes();
@@ -120,7 +140,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
                 status: newStatus,
                 resolved_in_version: newStatus === 'resolved' ? (plugin.version || issue.pluginVersion) : null,
             });
-            await fetchCrashes();
+            await refreshCrashes();
         } catch (err) {
             console.error('Failed to update crash status:', err);
         } finally {
@@ -133,7 +153,7 @@ const Crashes: React.FC<Props> = ({ plugin }) => {
         setBusyId(id);
         try {
             await api.delete(`/plugins/${plugin.id}/crashes/${id}`);
-            await fetchCrashes();
+            await refreshCrashes();
         } catch (err) {
             console.error('Failed to delete crash group:', err);
         } finally {

@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Upload, FileCode, Send, CheckCircle, AlertTriangle, Clock, ShieldAlert, ShieldCheck, Lock } from 'lucide-react';
 import api from '../../../lib/api';
 import { studioError, useStudioMessage } from '../useStudioMessage';
-import { useAuth } from '../../../app/auth';
+import { useAuth } from '../../../app/useAuth';
 import type { PluginData } from './ManagePluginPage';
 import { validateWasmFile } from '../../../lib/fileValidation';
 import {

@@ -3,12 +3,12 @@ import { formErrorText, type FormError } from './formError';
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { Turnstile } from '@marsidev/react-turnstile';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { AlertCircle, Check, Eye, EyeOff } from 'lucide-react';
 import { resolveLanguage, turnstileLanguage } from '../../lib/languages';
 import { getTurnstileToken } from '../../lib/turnstile';
 import api from '../../lib/api';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import {
   IS_ACCOUNTS_SURFACE,
   completePostAuthNavigation,
@@ -16,6 +16,7 @@ import {
   rememberSsoRedirectTarget,
 } from '../../lib/domains';
 import '../../styles/account.css';
+import { apiErrorDetail } from '../../lib/errors';
 
 interface PasswordRequirement {
   label: string;
@@ -43,7 +44,7 @@ const RegisterPage = () => {
   }
 
   const [form, setForm] = useState({ username: '', email: '', password: '', website: '' });
-  const turnstileRef = useRef<any>(null);
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
   const [error, setError] = useState<FormError | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
@@ -123,8 +124,8 @@ const RegisterPage = () => {
         redirectTo: redirectTo || undefined,
       });
       navigate('/check-email', { state: { email: form.email, redirectTo } });
-    } catch (err: any) {
-      setError({ key: 'accountUi.registration_failed', detail: err.response?.data?.error });
+    } catch (err) {
+      setError({ key: 'accountUi.registration_failed', detail: apiErrorDetail(err) });
     } finally {
       setIsSubmitting(false);
     }

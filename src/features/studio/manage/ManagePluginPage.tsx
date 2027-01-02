@@ -2,7 +2,7 @@ import SEO from '../../../components/SEO';
 import { useCallback, useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import api from '../../../lib/api';
-import { useAuth } from '../../../app/auth';
+import { useAuth } from '../../../app/useAuth';
 import { useTranslation } from 'react-i18next';
 import {
     LayoutGrid, Tag, Upload, DollarSign, Trash2,

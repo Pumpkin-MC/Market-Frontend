@@ -27,19 +27,18 @@ const Licenses = ({ plugin }: Props) => {
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
     useEffect(() => {
+        const fetchLicenses = async () => {
+            try {
+                const res = await api.get(`/plugins/${plugin.id}/licenses`);
+                setLicenses(res.data);
+            } catch (err) {
+                console.error('Failed to fetch licenses', err);
+            } finally {
+                setLoading(false);
+            }
+        };
         fetchLicenses();
     }, [plugin.id]);
-
-    const fetchLicenses = async () => {
-        try {
-            const res = await api.get(`/plugins/${plugin.id}/licenses`);
-            setLicenses(res.data);
-        } catch (err) {
-            console.error('Failed to fetch licenses', err);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handleGrantLicense = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -69,7 +68,7 @@ const Licenses = ({ plugin }: Props) => {
             setLicenses(prev =>
                 prev.map(l => l.id === licenseId ? { ...l, revoked: !currentRevoked } : l)
             );
-        } catch (err) {
+        } catch {
             alert(currentRevoked ? t('studioUi.restore_license_failed') : t('studioUi.revoke_license_failed'));
         }
     };
@@ -80,7 +79,7 @@ const Licenses = ({ plugin }: Props) => {
         try {
             await api.delete(`/plugins/${plugin.id}/licenses/${licenseId}`);
             setLicenses(prev => prev.filter(l => l.id !== licenseId));
-        } catch (err) {
+        } catch {
             alert(t('studioUi.delete_license_failed'));
         }
     };

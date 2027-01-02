@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Mail } from 'lucide-react';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import { IS_ACCOUNTS_SURFACE, completePostAuthNavigation } from '../../lib/domains';
 import '../../styles/account.css';
 

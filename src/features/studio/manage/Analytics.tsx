@@ -2,15 +2,17 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  LineChart, Line, CartesianGrid
+  LineChart, Line
 } from 'recharts';
 import {
   TrendingUp, TrendingDown, Minus, DollarSign,
   Download, MousePointer2, Star, Globe,
-  Server, Users, Radio, Cpu, Layers, Activity
+  Server, Users, Radio, Cpu, Layers, Activity,
+  type LucideIcon
 } from 'lucide-react';
 import { regionName } from '../../../lib/regions';
-import { useAnalytics } from '../useAnalytics';
+import { useAnalytics, type AnalyticsDailyPoint, type RatingSummary } from '../useAnalytics';
+import { AXIS, GRID, CURSOR, useChartFormatters } from './chartTheme';
 import '../../../styles/studio.css';
 
 type Props = {
@@ -18,43 +20,27 @@ type Props = {
   pluginName: string;
 };
 
-export function useChartFormatters() {
-  const { t, i18n } = useTranslation();
-  return React.useMemo(() => {
-    const number = new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 });
-    const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeZone: 'UTC' });
-    return {
-      formatValue: number.format,
-      formatLabel(label: string) {
-        return label.replace(/\bunknown$/i, () => t('studioUi.unknown'));
-      },
-      formatVersion(version: string) {
-        return /^unknown$/i.test(version) ? t('studioUi.unknown') : 'v' + version.replace(/^v/, '');
-      },
-      formatDate(label: string) {
-        if (!label || label === 'Unknown') return t('studioUi.unknown');
-        // Daily API buckets already identify a calendar date.
-        const time = Date.parse(label);
-        return /^\d{4}-\d{2}-\d{2}/.test(label) && Number.isFinite(time) ? date.format(time) : label;
-      },
-    };
-  }, [i18n.language, t]);
-}
+type ChartTipEntry = {
+  color?: string;
+  name?: React.ReactNode;
+  dataKey?: unknown;
+  value: number;
+};
 
-export const AXIS = { axisLine: false, tickLine: false, tick: { fill: 'var(--muted)', fontSize: 12 } } as const;
+type ChartTipProps = {
+  active?: boolean;
+  payload?: readonly ChartTipEntry[];
+  label?: string;
+};
 
-export const GRID = <CartesianGrid stroke="var(--line)" vertical={false} />;
-
-export const CURSOR = { stroke: 'var(--fg)', strokeWidth: 1 };
-
-export const ChartTip = ({ active, payload, label }: any) => {
+export const ChartTip = ({ active, payload, label }: ChartTipProps) => {
   const { i18n } = useTranslation();
   const { formatDate } = useChartFormatters();
   if (!active || !payload?.length) return null;
   return (
     <div className="st-tip">
       <span className="label label-fg">{formatDate(label)}</span>
-      {payload.map((entry: any, index: number) => (
+      {payload.map((entry, index) => (
         <span key={index} className="st-tip-row">
           <span className="dot" style={{ background: entry.color }} />
           {entry.name}: {entry.dataKey === 'earnings' ? entry.value.toLocaleString(i18n.language, { style: 'currency', currency: 'EUR' }) : entry.value.toLocaleString(i18n.language)}
@@ -64,7 +50,13 @@ export const ChartTip = ({ active, payload, label }: any) => {
   );
 };
 
-const MiniChart = ({ data, color, dataKey }: any) => (
+type MiniChartProps = {
+  data: AnalyticsDailyPoint[];
+  color: string;
+  dataKey: keyof AnalyticsDailyPoint;
+};
+
+const MiniChart = ({ data, color, dataKey }: MiniChartProps) => (
   <div className="st-an-spark">
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data}>
@@ -74,8 +66,17 @@ const MiniChart = ({ data, color, dataKey }: any) => (
   </div>
 );
 
-export const KpiCard = ({ title, value, comparison, icon: Icon, chartData, dataKey }: any) => {
-  const trendValue = parseFloat(comparison) || 0;
+type KpiCardProps = {
+  title: string;
+  value: string;
+  comparison: number | string;
+  icon: LucideIcon;
+  chartData: AnalyticsDailyPoint[];
+  dataKey: keyof AnalyticsDailyPoint;
+};
+
+export const KpiCard = ({ title, value, comparison, icon: Icon, chartData, dataKey }: KpiCardProps) => {
+  const trendValue = parseFloat(String(comparison)) || 0;
   const isPositive = trendValue > 0;
   const isNeutral = trendValue === 0;
   const TrendIcon = isNeutral ? Minus : isPositive ? TrendingUp : TrendingDown;
@@ -92,11 +93,11 @@ export const KpiCard = ({ title, value, comparison, icon: Icon, chartData, dataK
   );
 };
 
-export const RatingBars = ({ summary }: { summary: any }) => {
+export const RatingBars = ({ summary }: { summary: RatingSummary }) => {
   const { t, i18n } = useTranslation();
   return (
     <div className="st-an-bars">
-      {summary.breakdown?.map((b: any) => {
+      {summary.breakdown?.map((b) => {
         const pct = summary.totalReviews > 0 ? (b.count / summary.totalReviews) * 100 : 0;
         return (
           <div key={b.stars}>
@@ -110,7 +111,15 @@ export const RatingBars = ({ summary }: { summary: any }) => {
   );
 };
 
-const Telemetry = ({ icon: Icon, label, value, hint, text }: any) => (
+type TelemetryProps = {
+  icon: LucideIcon;
+  label: string;
+  value: React.ReactNode;
+  hint: string;
+  text?: boolean;
+};
+
+const Telemetry = ({ icon: Icon, label, value, hint, text }: TelemetryProps) => (
   <div className="stat">
     <span className="label st-an-label"><Icon />{label}</span>
     <span className={`stat-value st-an-value${text ? ' st-an-text' : ''}`}>{value}</span>
@@ -389,7 +398,7 @@ export const Analytics: React.FC<Props> = ({ pluginId, pluginName }) => {
             <div className="panel-body">
               {referrers && referrers.length > 0 ? (
                 <ul className="st-an-list">
-                  {referrers.map((r: any, idx: number) => (
+                  {referrers.map((r, idx) => (
                     <li key={idx}>
                       <span className="st-an-clip">
                         <strong>{r.referrer === 'Direct / Bookmark' ? t('studioUi.direct_bookmark') : r.referrer}</strong>

@@ -5,7 +5,7 @@ import { CircleAlert } from 'lucide-react';
 import { categoryOptions } from '../../lib/categories';
 import api from '../../lib/api';
 import type { AxiosResponse } from 'axios';
-import type { Plugin } from '../../types/plugin';
+import type { PluginListItem } from '../../types/plugin';
 import {
   apiVersionFilter,
   collectApiVersions,
@@ -24,7 +24,7 @@ import '../../styles/store.css';
 
 const PAGE_SIZE = 24;
 
-type SearchResponse = Plugin[] | { items: Plugin[]; has_more?: boolean };
+type SearchResponse = PluginListItem[] | { items: PluginListItem[]; has_more?: boolean };
 
 const readPage = ({ data, headers }: AxiosResponse<SearchResponse>) => {
   const items = Array.isArray(data) ? data : data.items;
@@ -47,7 +47,7 @@ const SearchPage = () => {
   const [minPrice, setMinPrice] = useSearchDraft(searchParams.get('min_price') ?? '');
   const [maxPrice, setMaxPrice] = useSearchDraft(searchParams.get('max_price') ?? '');
 
-  const [plugins, setPlugins] = useState<Plugin[]>([]);
+  const [plugins, setPlugins] = useState<PluginListItem[]>([]);
   const [knownVersions, setKnownVersions] = useState(publishedApiVersions);
   const apiVersions = apiVersion && !knownVersions.includes(apiVersion)
     ? [apiVersion, ...knownVersions]

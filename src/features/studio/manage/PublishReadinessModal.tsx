@@ -49,24 +49,23 @@ export const PublishReadinessModal: React.FC<Props> = ({
     const dialog = useDialog<HTMLDivElement>(isOpen, onClose);
 
     useEffect(() => {
+        const fetchReadiness = async () => {
+            setLoading(true);
+            setPublishStatus(null);
+            setError(null);
+            try {
+                const res = await api.get<PublishReadiness>(`/plugins/${pluginId}/readiness`);
+                setReadiness(res.data);
+            } catch (err) {
+                setError(studioError(err, 'studioUi.readiness_failed'));
+            } finally {
+                setLoading(false);
+            }
+        };
         if (isOpen) {
             fetchReadiness();
         }
-    }, [isOpen, pluginId]);
-
-    const fetchReadiness = async () => {
-        setLoading(true);
-        setPublishStatus(null);
-        setError(null);
-        try {
-            const res = await api.get<PublishReadiness>(`/plugins/${pluginId}/readiness`);
-            setReadiness(res.data);
-        } catch (err) {
-            setError(studioError(err, 'studioUi.readiness_failed'));
-        } finally {
-            setLoading(false);
-        }
-    };
+    }, [isOpen, pluginId, setError]);
 
     const handlePublish = async () => {
         setPublishing(true);

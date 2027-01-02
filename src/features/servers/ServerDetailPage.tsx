@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
@@ -26,7 +26,7 @@ import {
   Smartphone,
   Users,
 } from 'lucide-react';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import SEO from '../../components/SEO';
 import api from '../../lib/api';
 import {
@@ -85,23 +85,22 @@ const ServerDetailPage = () => {
   const [copiedField, setCopiedField] = useState<'java' | 'bedrock' | null>(null);
   const [upvoting, setUpvoting] = useState(false);
 
-  const loadServer = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    setLoadFailed(false);
-    try {
-      const res = await api.get<PublicServerDetailResponse>(`/servers/${encodeURIComponent(id)}`);
-      setDetail(res.data);
-    } catch {
-      setLoadFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
-
   useEffect(() => {
+    const loadServer = async () => {
+      if (!id) return;
+      setLoading(true);
+      setLoadFailed(false);
+      try {
+        const res = await api.get<PublicServerDetailResponse>(`/servers/${encodeURIComponent(id)}`);
+        setDetail(res.data);
+      } catch {
+        setLoadFailed(true);
+      } finally {
+        setLoading(false);
+      }
+    };
     void loadServer();
-  }, [loadServer]);
+  }, [id]);
 
   const handleCopy = (kind: 'java' | 'bedrock', value: string) => {
     navigator.clipboard.writeText(value);

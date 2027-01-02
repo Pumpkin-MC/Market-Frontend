@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Trash2, AlertTriangle, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import api from '../../../lib/api';
 import { studioError, useStudioMessage } from '../useStudioMessage';
-import { useAuth } from '../../../app/auth';
+import { useAuth } from '../../../app/useAuth';
 import type { PluginData } from './ManagePluginPage';
 import { useNavigate } from 'react-router-dom';
 

@@ -6,7 +6,7 @@ import { DollarSign, ExternalLink, Save, Zap, Lock, Percent, Tag, AlertTriangle,
 import api from '../../../lib/api';
 import { studioError } from '../useStudioMessage';
 import type { PluginData } from './ManagePluginPage';
-import { useAuth } from '../../../app/auth';
+import { useAuth } from '../../../app/useAuth';
 
 type LicenseType = 'free' | 'paid';
 type Props = { plugin: PluginData; onSaved: () => void };
@@ -45,15 +45,15 @@ const Pricing = ({ plugin, onSaved }: Props) => {
 
     const [hasBankPayout, setHasBankPayout] = useState(false);
     useEffect(() => {
-        if (user.stripe_ready) return;
+        if (user?.stripe_ready) return;
         let cancelled = false;
         api.get('/payouts/method')
             .then(res => { if (!cancelled) setHasBankPayout(Boolean(res.data)); })
             .catch(() => {});
         return () => { cancelled = true; };
-    }, [user.stripe_ready]);
+    }, [user?.stripe_ready]);
 
-    const payoutReady = user.stripe_ready || hasBankPayout;
+    const payoutReady = user?.stripe_ready || hasBankPayout;
 
     const priceCents        = Math.round(price * 100);
     const salePriceCents    = Math.round(priceCents * (1 - discountPercent / 100));

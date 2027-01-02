@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRightLeft, AlertTriangle, CheckCircle, Lock, ShieldAlert, ShieldCheck, Clock, XCircle, UserCheck } from 'lucide-react';
 import api from '../../../lib/api';
 import { studioError, useStudioMessage } from '../useStudioMessage';
-import { useAuth } from '../../../app/auth';
+import { useAuth } from '../../../app/useAuth';
 import type { PluginData } from './ManagePluginPage';
 
 type Props = { plugin: PluginData };
@@ -31,20 +31,19 @@ const TransferOwnership = ({ plugin }: Props) => {
     const [success, setSuccess] = useStudioMessage(t);
 
     useEffect(() => {
+        const fetchTransferStatus = async () => {
+            setLoading(true);
+            try {
+                const res = await api.get(`/plugins/${plugin.id}/transfer`);
+                setPendingTransfer(res.data);
+            } catch {
+                setPendingTransfer(null);
+            } finally {
+                setLoading(false);
+            }
+        };
         fetchTransferStatus();
     }, [plugin.id]);
-
-    const fetchTransferStatus = async () => {
-        setLoading(true);
-        try {
-            const res = await api.get(`/plugins/${plugin.id}/transfer`);
-            setPendingTransfer(res.data);
-        } catch {
-            setPendingTransfer(null);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handleInitiateTransfer = async (e: React.FormEvent) => {
         e.preventDefault();

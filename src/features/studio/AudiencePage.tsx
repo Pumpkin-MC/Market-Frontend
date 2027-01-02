@@ -1,7 +1,7 @@
 import SEO from '../../components/SEO';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ComposableMap, Geographies, Geography } from "@vnedyalk0v/react19-simple-maps";
+import { ComposableMap, Geographies, Geography, createRotationAngles } from "@vnedyalk0v/react19-simple-maps";
 import { Server, Users, Globe, Activity } from 'lucide-react';
 import { getCode } from 'country-list';
 import { regionName } from '../../lib/regions';
@@ -89,7 +89,7 @@ const AudiencePage = () => {
               </div>
             )}
 
-            <ComposableMap projectionConfig={{ rotate: [-10, 0, 0] as any, scale: 147 }} width={800} height={400}>
+            <ComposableMap projectionConfig={{ rotate: createRotationAngles(-10, 0, 0), scale: 147 }} width={800} height={400}>
               <Geographies geography={GEO_URL}>
                 {({ geographies }) =>
                   geographies.map((geo) => {

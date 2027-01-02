@@ -76,6 +76,13 @@ export interface Plugin {
   reviews?: PluginReview[];
 }
 
+/** Plugin as returned by list endpoints (search, home sections, author pages). */
+export interface PluginListItem extends Omit<Plugin, 'screenshots'> {
+  dev_name?: string;
+  screenshots?: string[];
+  rating?: number | string | null;
+}
+
 export interface RuntimePermissionDetail {
   id: string;
   category: 'network' | 'filesystem' | 'system' | 'custom' | string;

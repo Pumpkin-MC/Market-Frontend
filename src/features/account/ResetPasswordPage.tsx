@@ -6,6 +6,7 @@ import { AlertCircle } from 'lucide-react';
 import api from '../../lib/api';
 import { formErrorText, type FormError } from './formError';
 import '../../styles/account.css';
+import { apiErrorDetail } from '../../lib/errors';
 
 const ResetPasswordPage = () => {
   const { t } = useTranslation();
@@ -42,8 +43,8 @@ const ResetPasswordPage = () => {
       await api.post('/auth/reset-password', { token, new_password: password });
       alert(t('accountUi.password_reset'));
       navigate('/login');
-    } catch (err: any) {
-      setError({ key: 'common.error', detail: err.response?.data?.error });
+    } catch (err) {
+      setError({ key: 'common.error', detail: apiErrorDetail(err) });
     } finally {
       setIsSubmitting(false);
     }

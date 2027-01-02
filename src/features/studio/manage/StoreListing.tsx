@@ -11,7 +11,7 @@ import {
 } from './listingLocales';
 import api from '../../../lib/api';
 import { studioError, useStudioMessage } from '../useStudioMessage';
-import { useAuth } from '../../../app/auth';
+import { useAuth } from '../../../app/useAuth';
 import type { PluginData } from './ManagePluginPage';
 import { validateAndSanitizeImage } from '../../../lib/fileValidation';
 import { Select } from '../../../components/Select';

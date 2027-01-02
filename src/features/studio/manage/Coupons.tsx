@@ -30,19 +30,18 @@ const Coupons = ({ plugin }: Props) => {
     const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
+        const fetchCoupons = async () => {
+            try {
+                const res = await api.get(`/plugins/${plugin.id}/coupons`);
+                setCoupons(res.data);
+            } catch (err) {
+                console.error('Failed to fetch coupons', err);
+            } finally {
+                setLoading(false);
+            }
+        };
         fetchCoupons();
     }, [plugin.id]);
-
-    const fetchCoupons = async () => {
-        try {
-            const res = await api.get(`/plugins/${plugin.id}/coupons`);
-            setCoupons(res.data);
-        } catch (err) {
-            console.error('Failed to fetch coupons', err);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -76,7 +75,7 @@ const Coupons = ({ plugin }: Props) => {
         try {
             await api.delete(`/plugins/${plugin.id}/coupons/${couponId}`);
             setCoupons(prev => prev.filter(c => c.id !== couponId));
-        } catch (err) {
+        } catch {
             alert(t('studioUi.delete_coupon_failed'));
         }
     };

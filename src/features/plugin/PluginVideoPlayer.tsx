@@ -11,9 +11,34 @@ interface PluginVideoPlayerProps {
   loop?: boolean;
 }
 
+interface YTPlayer {
+  mute(): void;
+  unMute(): void;
+  playVideo(): void;
+  pauseVideo(): void;
+  seekTo(seconds: number, allowSeekAhead: boolean): void;
+  getDuration(): number;
+  getCurrentTime(): number;
+  destroy(): void;
+}
+
+interface YTPlayerEvent {
+  target: YTPlayer;
+  data?: number;
+}
+
+interface YTPlayerOptions {
+  videoId: string;
+  playerVars: Record<string, string | number>;
+  events: {
+    onReady: (e: YTPlayerEvent) => void;
+    onStateChange: (e: YTPlayerEvent) => void;
+  };
+}
+
 declare global {
   interface Window {
-    YT: any;
+    YT?: { Player?: new (elementId: string, options: YTPlayerOptions) => YTPlayer };
     onYouTubeIframeAPIReady: () => void;
   }
 }
@@ -33,7 +58,8 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
   const resolvedVideoId = propVideoId || extractYoutubeVideoId(url);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<any>(null);
+  const playerRef = useRef<YTPlayer | null>(null);
+  const loopRef = useRef(loop);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [isPlaying, setIsPlaying] = useState(true);
@@ -47,6 +73,8 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
   // ── 1. Load YouTube IFrame API Script ──────────────────────────────────────
   useEffect(() => {
     if (window.YT && window.YT.Player) {
+      // Normally covered by the initial state; this handles the API finishing loading between render and effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot sync with an external global
       setIsApiReady(true);
       return;
     }
@@ -65,14 +93,20 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
     }
   }, []);
 
+  useEffect(() => {
+    loopRef.current = loop;
+  }, [loop]);
+
   // ── 2. Initialize Player on Ready ──────────────────────────────────────────
   useEffect(() => {
-    if (!isApiReady || !resolvedVideoId) return;
+    const YTPlayerCtor = window.YT?.Player;
+    if (!isApiReady || !resolvedVideoId || !YTPlayerCtor) return;
 
-    let progressTimer: ReturnType<typeof setInterval>;
+    // Loop behavior is fixed when the player is created.
+    const loop = loopRef.current;
 
     try {
-      const playerVars: any = {
+      const playerVars: Record<string, string | number> = {
         autoplay: 1,
         mute: 1,
         controls: 0,
@@ -88,11 +122,11 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
         playerVars.playlist = resolvedVideoId;
       }
 
-      playerRef.current = new window.YT.Player(domId, {
+      playerRef.current = new YTPlayerCtor(domId, {
         videoId: resolvedVideoId,
         playerVars,
         events: {
-          onReady: (e: any) => {
+          onReady: (e: YTPlayerEvent) => {
             try {
               e.target.mute();
               e.target.playVideo();
@@ -104,7 +138,7 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
               console.error('Failed to start video playback:', err);
             }
           },
-          onStateChange: (e: any) => {
+          onStateChange: (e: YTPlayerEvent) => {
             // 1 = Playing, 2 = Paused, 0 = Ended
             if (e.data === 1) {
               setIsPlaying(true);
@@ -134,15 +168,15 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
       console.error('Error creating YT.Player:', err);
     }
 
-    progressTimer = setInterval(() => {
+    const progressTimer = setInterval(() => {
       if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function') {
         const time = playerRef.current.getCurrentTime();
         if (typeof time === 'number' && !isNaN(time)) {
           setCurrentTime(time);
         }
         const dur = playerRef.current.getDuration?.();
-        if (typeof dur === 'number' && dur > 0 && dur !== duration) {
-          setDuration(dur);
+        if (typeof dur === 'number' && dur > 0) {
+          setDuration((prev) => (prev === dur ? prev : dur));
         }
       }
     }, 250);
@@ -219,7 +253,7 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
     }
   };
 
-  const toggleMute = (e: React.MouseEvent) => {
+  const toggleMute = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (!playerRef.current) return;
     try {
@@ -249,7 +283,7 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
     }
   };
 
-  const toggleFullscreen = (e: React.MouseEvent) => {
+  const toggleFullscreen = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (!containerRef.current) return;
     if (!document.fullscreenElement) {
@@ -265,10 +299,10 @@ export const PluginVideoPlayer: React.FC<PluginVideoPlayerProps> = ({ url, video
       togglePlay();
     } else if (e.key === 'm') {
       e.preventDefault();
-      toggleMute(e as any);
+      toggleMute(e);
     } else if (e.key === 'f') {
       e.preventDefault();
-      toggleFullscreen(e as any);
+      toggleFullscreen(e);
     }
   };
 

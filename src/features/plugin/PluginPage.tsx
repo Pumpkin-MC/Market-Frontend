@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useEffectEvent, useMemo, useCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
 import { categoryLabel } from '../../lib/categories';
 import api from '../../lib/api';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import { hostPermissionText } from '../../lib/hostPermissionText';
 import { pluginDescription } from '../../lib/pluginDescription';
 import { permissionScanLabel, reportPermissionScan } from '../../lib/wasmPermissions';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type ExtraProps } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useNavigate } from 'react-router-dom';
 import SEO from '../../components/SEO';
@@ -21,7 +21,8 @@ import {
   isOutdatedPumpkinApi,
 } from '../../lib/pumpkinApi';
 import { Sparkles, History, ChevronRight, ChevronLeft, Star, Check, Trash2, Flag, MessageSquare, Copy, Key, ChevronDown, ChevronUp, Package, Play, X, ShieldCheck, AlertTriangle, Lock, Cpu, Globe, HardDrive, Terminal, Fingerprint } from 'lucide-react';
-import type { PluginDetail, PluginCommand } from '../../types/plugin';
+import type { PluginDetail, PluginCommand, PluginReview } from '../../types/plugin';
+import { apiErrorStatus } from '../../lib/errors';
 import '../../styles/plugin.css';
 
 const getYoutubeVideoId = (url: string) => {
@@ -42,6 +43,9 @@ const getYoutubeVideoId = (url: string) => {
   }
 };
 
+type PluginPageDetail = PluginDetail & { team_role?: string | null };
+type PluginPageReview = PluginReview & { avatar_url?: string | null };
+
 const MAX_REVIEW_LENGTH = 2000;
 const couponErrors = {
   'This coupon is no longer active': 'storeUi.coupon_inactive',
@@ -52,7 +56,7 @@ type CouponMessage = typeof couponErrors[keyof typeof couponErrors]
   | 'storeUi.coupon_invalid' | 'storeUi.coupon_error' | 'storeUi.coupon_applied';
 
 const safeMarkdownComponents = {
-  a: ({ href, children, ...props }: any) => {
+  a: ({ href, children, ...props }: React.ComponentPropsWithoutRef<'a'> & ExtraProps) => {
     const isSafe = typeof href === 'string' && (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('/'));
     if (!isSafe) {
       return <span>{children}</span>;
@@ -113,7 +117,7 @@ const getAvatarClass = (username: string) => {
 };
 
 const getInitials = (username: string) => {
-  const parts = username.trim().split(/[\s_\-\.]+/);
+  const parts = username.trim().split(/[\s_.-]+/);
   if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
   return username.slice(0, 2).toUpperCase();
 };
@@ -142,7 +146,7 @@ const PluginCommands = ({ commands }: { commands?: PluginCommand[] }) => {
   return (
     <div className="stack">
       <ul className="pd-cmds">
-        {visibleCommands.map((cmd: any, index: number) => {
+        {visibleCommands.map((cmd, index) => {
           const desc = pluginDescription(cmd.description, i18n.language);
           const cmdCopyKey = `cmd-${cmd.id || index}`;
           const permCopyKey = `perm-${cmd.id || index}`;
@@ -186,7 +190,7 @@ const PluginCommands = ({ commands }: { commands?: PluginCommand[] }) => {
                   <button
                     type="button"
                     className={`pd-iconbtn${copiedId === permCopyKey ? ' pd-ok' : ''}`}
-                    onClick={() => handleCopy(cmd.permission, permCopyKey)}
+                    onClick={() => handleCopy(cmd.permission ?? '', permCopyKey)}
                     title={t('plugin.commands.copy_permission', 'Copy permission')}
                     aria-label={t('plugin.commands.copy_permission', 'Copy permission')}
                   >
@@ -228,7 +232,7 @@ const PluginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [plugin, setPlugin] = useState<PluginDetail | null>(null);
+  const [plugin, setPlugin] = useState<PluginPageDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
@@ -290,7 +294,9 @@ const PluginPage = () => {
   };
 
   // Payment success banner
-  const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
+  const [showPaymentSuccess, setShowPaymentSuccess] = useState(
+    () => new URLSearchParams(location.search).get('payment') === 'success',
+  );
 
   // Report
   const [reportOpen, setReportOpen] = useState(false);
@@ -313,7 +319,7 @@ const PluginPage = () => {
   const [replyText, setReplyText] = useState('');
   const [replySubmitting, setReplySubmitting] = useState(false);
 
-  const isOwner = !!user && !!plugin && (user.id === plugin.dev_id || !!(plugin as any).team_role);
+  const isOwner = !!user && !!plugin && (user.id === plugin.dev_id || !!plugin.team_role);
   const isStaff = user?.role === 'admin' || user?.role === 'moderator';
   const canReview = isStaff || user?.role === 'reviewer';
   const [staffBusy, setStaffBusy] = useState(false);
@@ -324,29 +330,30 @@ const PluginPage = () => {
   const [reportedReviews, setReportedReviews] = useState<Set<number>>(new Set());
 
   // ── Detect ?payment=success and strip from URL ───────────────────────────
-  useEffect(() => {
+  const stripPaymentParam = useEffectEvent(() => {
     const params = new URLSearchParams(location.search);
     if (params.get('payment') === 'success') {
-      setShowPaymentSuccess(true);
       window.history.replaceState({}, '', location.pathname);
     }
+  });
+
+  useEffect(() => {
+    stripPaymentParam();
   }, []);
 
   // ── Fetch plugin ─────────────────────────────────────────────────────────
-  const fetchPlugin = () => {
-    setLoading(true);
-    setError(false);
-    api.get(`/plugins/${id}`).then(res => {
+  const requestPlugin = () => {
+    api.get<PluginPageDetail>(`/plugins/${id}`).then(res => {
       setPlugin(res.data);
       if (res.data.youtube_video_url) {
         setMainScreenshot('video');
-      } else if (res.data.screenshots?.length > 0) {
+      } else if (res.data.screenshots && res.data.screenshots.length > 0) {
         setMainScreenshot(res.data.screenshots[0].path);
       }
 
       // Canonical URL check & replace (App ID)
       if (res.data.name) {
-        const expectedSlug = res.data.name.toLowerCase().trim().replace(/[\s_\.\-]+/g, '-').replace(/[^\w\-]+/g, '').replace(/\-\-+/g, '-').replace(/^-+/, '').replace(/-+$/, '');
+        const expectedSlug = res.data.name.toLowerCase().trim().replace(/[\s_.-]+/g, '-').replace(/[^\w-]+/g, '').replace(/--+/g, '-').replace(/^-+/, '').replace(/-+$/, '');
         const targetId = res.data.public_id || res.data.id;
         const targetPath = expectedSlug ? `/plugin/${targetId}-${expectedSlug}` : `/plugin/${targetId}`;
         if (location.pathname !== targetPath || slug !== expectedSlug || rawId !== targetId) {
@@ -363,12 +370,31 @@ const PluginPage = () => {
     });
   };
 
-  useEffect(() => { fetchPlugin(); }, [id]);
+  const fetchPlugin = () => {
+    setLoading(true);
+    setError(false);
+    requestPlugin();
+  };
+
+  // Reset loading state during render when the plugin id changes; the effect below only issues the request.
+  const [requestedId, setRequestedId] = useState(id);
+  if (requestedId !== id) {
+    setRequestedId(id);
+    setLoading(true);
+    setError(false);
+  }
+
+  const onPluginIdChange = useEffectEvent(() => requestPlugin());
+  useEffect(() => { onPluginIdChange(); }, [id]);
 
   // ── Check ownership ──────────────────────────────────────────────────────
+  if ((!user || !id) && !ownershipChecked) {
+    setOwnershipChecked(true);
+  }
+
   useEffect(() => {
-    if (!user || !id) { setOwnershipChecked(true); return; }
-    api.get(`/plugins/${id}/owned`)
+    if (!user || !id) return;
+    api.get<{ owned?: boolean }>(`/plugins/${id}/owned`)
     .then(res => setOwnsPlugin(res.data.owned === true))
     .catch(() => setOwnsPlugin(false))
     .finally(() => setOwnershipChecked(true));
@@ -381,7 +407,7 @@ const PluginPage = () => {
   );
 
   // ── Lightbox helpers ─────────────────────────────────────────────────────
-  const screenshots = plugin?.screenshots ?? [];
+  const screenshots = useMemo(() => plugin?.screenshots ?? [], [plugin?.screenshots]);
 
   const openLightbox = (index: number) => {
     setLightboxIndex(index);
@@ -389,7 +415,7 @@ const PluginPage = () => {
   };
 
   const openLightboxWithSrc = useCallback((src: string) => {
-    const idx = screenshots.findIndex((s: any) => s.path === src);
+    const idx = screenshots.findIndex((s) => s.path === src);
     if (idx >= 0) {
       setLightboxIndex(idx);
     }
@@ -397,12 +423,12 @@ const PluginPage = () => {
   }, [screenshots]);
 
   const isScreenshotInGallery = useMemo(() => {
-    return screenshots.length > 1 && screenshots.some((s: any) => s.path === lightboxImage);
+    return screenshots.length > 1 && screenshots.some((s) => s.path === lightboxImage);
   }, [screenshots, lightboxImage]);
 
   const markdownComponents = useMemo(() => ({
     ...safeMarkdownComponents,
-    img: ({ src, alt, ...props }: any) => {
+    img: ({ src, alt, ...props }: React.ComponentPropsWithoutRef<'img'> & ExtraProps) => {
       const isSafe = typeof src === 'string' && (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/'));
       if (!isSafe) {
         return null;
@@ -438,37 +464,41 @@ const PluginPage = () => {
   const closeLightbox = () => setLightboxImage(null);
 
   // ── Keyboard navigation for lightbox & version history modal ────────────
+  const onModalKey = useEffectEvent((e: KeyboardEvent) => {
+    if (lightboxImage) {
+      if (e.key === 'ArrowLeft' && isScreenshotInGallery) lightboxPrev();
+      else if (e.key === 'ArrowRight' && isScreenshotInGallery) lightboxNext();
+      else if (e.key === 'Escape') closeLightbox();
+    } else if (versionsOpen && e.key === 'Escape') {
+      setVersionsOpen(false);
+    }
+  });
+
   useEffect(() => {
     if (!lightboxImage && !versionsOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (lightboxImage) {
-        if (e.key === 'ArrowLeft' && isScreenshotInGallery) lightboxPrev();
-        else if (e.key === 'ArrowRight' && isScreenshotInGallery) lightboxNext();
-        else if (e.key === 'Escape') closeLightbox();
-      } else if (versionsOpen && e.key === 'Escape') {
-        setVersionsOpen(false);
-      }
-    };
+    const handleKey = (e: KeyboardEvent) => onModalKey(e);
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [lightboxImage, lightboxIndex, screenshots, isScreenshotInGallery, versionsOpen]);
+  }, [lightboxImage, versionsOpen]);
+
+  const pluginReviews = plugin?.reviews;
 
   const hasReviewed = useMemo(() => {
-    if (!user || !plugin?.reviews || !Array.isArray(plugin.reviews)) return false;
-    return plugin.reviews.some((r: any) => r.username === user.username);
-  }, [plugin?.reviews, user]);
+    if (!user || !pluginReviews || !Array.isArray(pluginReviews)) return false;
+    return pluginReviews.some((r) => r.username === user.username);
+  }, [pluginReviews, user]);
 
   const stats = useMemo(() => {
-    if (!plugin?.reviews || !Array.isArray(plugin.reviews) || plugin.reviews.length === 0) return null;
-    const total = plugin.reviews.length;
+    if (!pluginReviews || !Array.isArray(pluginReviews) || pluginReviews.length === 0) return null;
+    const total = pluginReviews.length;
     const distribution = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
     let sum = 0;
-    plugin.reviews.forEach((r: any) => {
+    pluginReviews.forEach((r) => {
       distribution[r.rating as keyof typeof distribution]++;
       sum += r.rating;
     });
     return { avg: (sum / total).toFixed(1), total, distribution };
-  }, [plugin?.reviews]);
+  }, [pluginReviews]);
 
   // ── Trigger a blob download ──────────────────────────────────────────────
   const triggerDownload = async (endpoint: string) => {
@@ -508,8 +538,8 @@ const PluginPage = () => {
         const url = appliedCoupon ? `/plugins/${id}/checkout?coupon=${appliedCoupon}` : `/plugins/${id}/checkout`;
         const res = await api.post(url);
         if (res.data.url) window.location.href = res.data.url;
-      } catch (err: any) {
-        if (err?.response?.status === 409) {
+      } catch (err) {
+        if (apiErrorStatus(err) === 409) {
           // Webhook already recorded purchase before redirect resolved
           setOwnsPlugin(true);
           if (plugin.is_preorder) {
@@ -521,7 +551,6 @@ const PluginPage = () => {
         } else {
           alert(t('storeUi.checkout_failed'));
         }
-      } finally {
       }
       return;
     }
@@ -831,7 +860,7 @@ const PluginPage = () => {
   };
 
   const versions = Array.isArray(plugin.versions) ? plugin.versions : [];
-  const reviews = Array.isArray(plugin.reviews) ? plugin.reviews : [];
+  const reviews: PluginPageReview[] = Array.isArray(plugin.reviews) ? plugin.reviews : [];
   const commandCount = plugin.commands?.length ?? 0;
   const basePrice = plugin.price_cents ?? 0;
   const saleDiscount = plugin.sale_active ? plugin.sale_discount_percent ?? 0 : 0;
@@ -919,9 +948,9 @@ const PluginPage = () => {
   const expectedSlug = plugin.name
     .toLowerCase()
     .trim()
-    .replace(/[\s_.\-]+/g, '-')
-    .replace(/[^\w\-]+/g, '')
-    .replace(/\-\-+/g, '-')
+    .replace(/[\s_.-]+/g, '-')
+    .replace(/[^\w-]+/g, '')
+    .replace(/--+/g, '-')
     .replace(/^-+/, '')
     .replace(/-+$/, '');
   const targetPluginId = plugin.public_id || plugin.id;
@@ -1201,7 +1230,7 @@ const PluginPage = () => {
                           type="button"
                           className="pd-stage"
                           onClick={() => {
-                            const idx = screenshots.findIndex((s: any) => s.path === (mainScreenshot || screenshots[0]?.path));
+                            const idx = screenshots.findIndex((s) => s.path === (mainScreenshot || screenshots[0]?.path));
                             openLightbox(idx >= 0 ? idx : 0);
                           }}
                         >
@@ -1219,7 +1248,7 @@ const PluginPage = () => {
                             <span className="pd-play"><Play /></span>
                           </button>
                         )}
-                        {screenshots.map((shot: any) => (
+                        {screenshots.map((shot) => (
                           <button key={shot.id} type="button" className="pd-thumb" aria-pressed={mainScreenshot === shot.path} onClick={() => setMainScreenshot(shot.path)}>
                             <img src={shot.path} alt={t('storeUi.thumbnail')} />
                           </button>
@@ -1608,7 +1637,7 @@ const PluginPage = () => {
 
             {reviews.length > 0 && (
               <ul className="pd-review-list">
-                {reviews.map((r: any) => (
+                {reviews.map((r) => (
                   <li key={r.id} className="pd-review">
                     <div className="pd-review-top">
                       <span className={`avatar ${getAvatarClass(r.username)}`}>
@@ -1626,7 +1655,7 @@ const PluginPage = () => {
                       <div className="pd-reply">
                         <div className="row">
                           <span className="label pumpkin">{t('plugin.reviews.dev_reply', 'Developer Reply')}</span>
-                          <span className="small">{formatDate(r.replied_at, i18n.language)}</span>
+                          <span className="small">{formatDate(r.replied_at as string, i18n.language)}</span>
                         </div>
                         <ExpandableText text={r.developer_reply} limit={300} />
                       </div>
@@ -2074,7 +2103,7 @@ const PluginPage = () => {
             <div className="sheet-body">
               {versions.length > 0 ? (
                 <ol className="pd-versions">
-                  {versions.map((v: any) => (
+                  {versions.map((v) => (
                     <li key={v.id} className="pd-version">
                       <div className="row">
                         <span className="pd-version-num">v{v.version}</span>
@@ -2131,7 +2160,7 @@ const PluginPage = () => {
                     <ChevronLeft />
                   </button>
                   <div className="pd-dots">
-                    {screenshots.map((_: any, i: number) => (
+                    {screenshots.map((_, i) => (
                       <button
                         key={i}
                         type="button"

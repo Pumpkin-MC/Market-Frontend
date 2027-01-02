@@ -4,6 +4,7 @@ import { Key, Eye, EyeOff, X, AlertCircle, Check } from 'lucide-react';
 import '../../styles/account.css';
 import api from '../../lib/api';
 import { formErrorText, type FormError } from './formError';
+import { apiErrorDetail } from '../../lib/errors';
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -77,8 +78,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         handleClose();
         if (onSuccess) onSuccess();
       }, 1500);
-    } catch (err: any) {
-      setError({ key: 'accountUi.password_error', detail: err.response?.data?.error });
+    } catch (err) {
+      setError({ key: 'accountUi.password_error', detail: apiErrorDetail(err) });
     } finally {
       setIsSubmitting(false);
     }

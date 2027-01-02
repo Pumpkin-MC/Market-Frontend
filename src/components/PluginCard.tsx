@@ -5,13 +5,15 @@ import { Download, Star } from 'lucide-react';
 import { categoryLabel } from '../lib/categories';
 import { getPluginUrl } from '../lib/url';
 import { extractYoutubeVideoId } from '../lib/youtube';
+import type { PluginListItem } from '../types/plugin';
 import '../styles/store.css';
 
-const getEffectivePrice = (plugin: any): { display: string; isSale: boolean; originalDisplay: string } => {
+const getEffectivePrice = (plugin: PluginListItem): { display: string; isSale: boolean; originalDisplay: string } => {
     const base = plugin.price_cents ?? 0;
-    const saleActive = plugin.sale_active && plugin.sale_discount_percent > 0;
+    const discount = plugin.sale_discount_percent ?? 0;
+    const saleActive = plugin.sale_active && discount > 0;
     if (saleActive) {
-        const saleCents = Math.round(base * (1 - plugin.sale_discount_percent / 100));
+        const saleCents = Math.round(base * (1 - discount / 100));
         return {
             display: `€${(saleCents / 100).toFixed(2)}`,
             isSale: true,
@@ -25,11 +27,11 @@ const getEffectivePrice = (plugin: any): { display: string; isSale: boolean; ori
     };
 };
 
-const PluginCard = ({ plugin, showApiVersion }: { plugin: any; hideDescription?: boolean; showApiVersion?: boolean }) => {
+const PluginCard = ({ plugin, showApiVersion }: { plugin: PluginListItem; hideDescription?: boolean; showApiVersion?: boolean }) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isHovering, setIsHovering] = useState(false);
-    const timerRef = useRef<any>(null);
-    const cycleRef = useRef<any>(null);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const cycleRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     const { t, i18n } = useTranslation();
     const priceInfo = useMemo(() => (plugin ? getEffectivePrice(plugin) : { display: '€0.00', isSale: false, originalDisplay: '' }), [plugin]);
@@ -37,22 +39,23 @@ const PluginCard = ({ plugin, showApiVersion }: { plugin: any; hideDescription?:
     const initial = (plugin?.name || '?').charAt(0).toUpperCase();
 
     const videoId = useMemo(() => {
-        return extractYoutubeVideoId(plugin?.youtube_video_url);
+        return extractYoutubeVideoId(plugin?.youtube_video_url ?? undefined);
     }, [plugin?.youtube_video_url]);
 
+    const previewPath = plugin?.preview_path;
+    const screenshots = plugin?.screenshots;
     const slideshowImages = useMemo(() => {
-        if (!plugin) return [];
         const images: string[] = [];
-        if (plugin.preview_path) {
-            images.push(plugin.preview_path);
+        if (previewPath) {
+            images.push(previewPath);
         } else if (videoId) {
             images.push(`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`);
         }
-        if (plugin.screenshots && plugin.screenshots.length > 0) {
-            images.push(...plugin.screenshots);
+        if (screenshots && screenshots.length > 0) {
+            images.push(...screenshots);
         }
         return images;
-    }, [plugin?.preview_path, plugin?.screenshots, videoId]);
+    }, [previewPath, screenshots, videoId]);
 
     const stopHover = useCallback(() => {
         setIsHovering(false);
@@ -106,7 +109,7 @@ const PluginCard = ({ plugin, showApiVersion }: { plugin: any; hideDescription?:
                         ))}
                         {isHovering && slideshowImages.length > 1 && (
                             <div className="sf-pips">
-                                {slideshowImages.map((_: any, i: number) => (
+                                {slideshowImages.map((_, i: number) => (
                                     <span key={i} data-active={i === currentIndex || undefined} />
                                 ))}
                             </div>

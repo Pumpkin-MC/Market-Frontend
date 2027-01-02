@@ -1,20 +1,22 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/api';
+import { apiErrorStatus } from '../lib/errors';
 import { languageTag, parseAccountLanguage } from '../lib/languages';
+import { AuthContext, useAuth, type AuthUser } from './useAuth';
 
 const SESSION_CACHE_KEY = 'pmk_cached_user';
 const AUTH_SYNC_CHANNEL = 'pmk_auth_sync';
 const AUTH_SYNC_STORAGE_KEY = 'pmk_auth_sync_signal';
 
-function normalizeUserLanguage<T extends { preferred_language?: string }>(user: T) {
+function normalizeUserLanguage<T extends { preferred_language?: string | null }>(user: T) {
   const code = parseAccountLanguage(user?.preferred_language);
   return code && code !== user.preferred_language ? { ...user, preferred_language: code } : user;
 }
 
 // Helper to decode JWT payload safely
-const decodeToken = (token: string) => {
+const decodeToken = (token: string): AuthUser | null => {
   try {
     const base64Url = token.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -24,14 +26,15 @@ const decodeToken = (token: string) => {
         .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
         .join('')
     );
-    return normalizeUserLanguage(JSON.parse(jsonPayload));
+    const payload: AuthUser = JSON.parse(jsonPayload);
+    return normalizeUserLanguage(payload);
   } catch (e) {
     console.error('Failed to decode token', e);
     return null;
   }
 };
 
-const loadCachedUser = () => {
+const loadCachedUser = (): AuthUser | null => {
   try {
     const raw = sessionStorage.getItem(SESSION_CACHE_KEY);
     if (!raw) return null;
@@ -46,7 +49,7 @@ const loadCachedUser = () => {
   return null;
 };
 
-const saveCachedUser = (payload: any) => {
+const saveCachedUser = (payload: AuthUser | null) => {
   try {
     if (payload) {
       sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify(payload));
@@ -76,16 +79,15 @@ const broadcastAuthSignal = (type: 'login' | 'logout') => {
   }
 };
 
-const AuthContext = createContext<any>(null);
-export const useAuth = () => useContext(AuthContext);
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<any>(() => loadCachedUser());
+  const [user, setUser] = useState<AuthUser | null>(() => loadCachedUser());
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(false);
   const { i18n } = useTranslation();
   const i18nRef = useRef(i18n);
-  i18nRef.current = i18n;
+  useEffect(() => {
+    i18nRef.current = i18n;
+  }, [i18n]);
 
   const applyPreferredLanguage = useCallback((preferredLanguage?: string | null) => {
     const code = parseAccountLanguage(preferredLanguage);
@@ -113,41 +115,51 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [applyPreferredLanguage]
   );
 
+  const fetchAuth = useCallback(
+    () =>
+      api
+        .get('/user/me')
+        .then((res) => {
+          if (res.data?.token) {
+            applyTokenPayload(res.data.token);
+          }
+        })
+        .catch((e: unknown) => {
+          const status = apiErrorStatus(e);
+          if (status === 401 || status === 403) {
+            setUser(null);
+            saveCachedUser(null);
+          } else {
+            // Transient 5xx (e.g. 502 Bad Gateway) or network error:
+            // Keep cached user if available, and flag authError so protected/staff routes don't redirect away.
+            const cached = loadCachedUser();
+            if (cached) {
+              setUser(cached);
+              saveCachedUser(cached);
+              applyPreferredLanguage(cached.preferred_language);
+            } else {
+              setAuthError(true);
+            }
+          }
+        })
+        .finally(() => {
+          // Clean up legacy localStorage token if present
+          localStorage.removeItem('token');
+          setLoading(false);
+        }),
+    [applyTokenPayload, applyPreferredLanguage]
+  );
+
   const initAuth = useCallback(async () => {
     setLoading(true);
     setAuthError(false);
-    try {
-      const res = await api.get('/user/me');
-      if (res.data?.token) {
-        applyTokenPayload(res.data.token);
-      }
-    } catch (e: any) {
-      const status = e?.response?.status;
-      if (status === 401 || status === 403) {
-        setUser(null);
-        saveCachedUser(null);
-      } else {
-        // Transient 5xx (e.g. 502 Bad Gateway) or network error:
-        // Keep cached user if available, and flag authError so protected/staff routes don't redirect away.
-        const cached = loadCachedUser();
-        if (cached) {
-          setUser(cached);
-          saveCachedUser(cached);
-          applyPreferredLanguage(cached.preferred_language);
-        } else {
-          setAuthError(true);
-        }
-      }
-    } finally {
-      // Clean up legacy localStorage token if present
-      localStorage.removeItem('token');
-      setLoading(false);
-    }
-  }, [applyTokenPayload, applyPreferredLanguage]);
+    await fetchAuth();
+  }, [fetchAuth]);
 
   useEffect(() => {
-    void initAuth();
-  }, [initAuth]);
+    // Initial state is already loading=true / authError=false, so skip initAuth's resets.
+    void fetchAuth();
+  }, [fetchAuth]);
 
   const login = useCallback(
     (token: string) => {
@@ -180,8 +192,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (res.data?.token) {
         return applyTokenPayload(res.data.token);
       }
-    } catch (e: any) {
-      const status = e?.response?.status;
+    } catch (e) {
+      const status = apiErrorStatus(e);
       if (status === 401 || status === 403) {
         setUser(null);
         saveCachedUser(null);

@@ -12,19 +12,12 @@ import '../styles/store.css';
 
 export const CookieBanner: React.FC = () => {
   const { t } = useTranslation();
-  const [showBanner, setShowBanner] = useState(false);
+  const [showBanner, setShowBanner] = useState(() => !getStoredConsent());
   const [showModal, setShowModal] = useState(false);
-  const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
+  const [analyticsAllowed, setAnalyticsAllowed] = useState(() => getStoredConsent()?.analytics ?? false);
 
   useEffect(() => {
-    const consent = getStoredConsent();
-    if (!consent) {
-      setShowBanner(true);
-      applyConsent(null);
-    } else {
-      setAnalyticsAllowed(consent.analytics);
-      applyConsent(consent);
-    }
+    applyConsent(getStoredConsent());
 
     const handleOpenModal = () => {
       const current = getStoredConsent();

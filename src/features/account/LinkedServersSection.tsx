@@ -251,7 +251,7 @@ export const LinkedServersSection: React.FC<{
 
   const [range, setRange] = useState<'24h' | '7d' | '30d'>('24h');
   const [detail, setDetail] = useState<LinkedServerTelemetryDetail | null>(null);
-  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [loadingDetail, setLoadingDetail] = useState(selectedId != null);
 
   const [copiedCmd, setCopiedCmd] = useState<'pumpkin' | 'vine' | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
@@ -260,7 +260,7 @@ export const LinkedServersSection: React.FC<{
   const [confirmUnlinkId, setConfirmUnlinkId] = useState<number | null>(null);
 
   const [listing, setListing] = useState<OwnerServerListingResponse | null>(null);
-  const [loadingListing, setLoadingListing] = useState(false);
+  const [loadingListing, setLoadingListing] = useState(selectedId != null);
   const [savingListing, setSavingListing] = useState(false);
   const [uploadingIcon, setUploadingIcon] = useState(false);
   const iconInputRef = useRef<HTMLInputElement | null>(null);
@@ -286,9 +286,92 @@ export const LinkedServersSection: React.FC<{
     setFormDiscordUrl(data.discordUrl || '');
   };
 
-  const loadListing = useCallback(
-    async (serverId: number) => {
+  const fetchServers = useCallback(
+    () =>
+      api
+        .get<ServerNetworkTopologyResponse>('/user/servers/topology')
+        .then((res) => {
+          const list = res.data?.servers || [];
+          setServers(list);
+          setTopologyEdges(res.data?.edges || []);
+          setUnlinkedBackends(res.data?.unlinkedBackends || []);
+          setSelectedId((prev) => {
+            if (prev && list.some((s) => s.id === prev)) return prev;
+            // Prefer selecting a root Vine proxy first when present so network overview is front-and-center
+            const firstVine = list.find((s) => s.serverType === 'vine');
+            return firstVine?.id ?? list[0]?.id ?? null;
+          });
+        })
+        .catch(() => {
+          onToast?.('serversUi.loadServersError', 'error');
+        })
+        .finally(() => {
+          setLoadingList(false);
+        }),
+    [onToast]
+  );
+
+  const loadServers = useCallback(() => {
+    setLoadingList(true);
+    return fetchServers();
+  }, [fetchServers]);
+
+  const fetchDetail = useCallback(
+    (serverId: number, selectedRange: '24h' | '7d' | '30d') =>
+      api
+        .get<LinkedServerTelemetryDetail>(`/user/servers/${serverId}/telemetry?range=${selectedRange}`)
+        .then((res) => {
+          setDetail(res.data);
+        })
+        .catch(() => {
+          onToast?.('serversUi.loadTelemetryError', 'error');
+        })
+        .finally(() => {
+          setLoadingDetail(false);
+        }),
+    [onToast]
+  );
+
+  const loadDetail = (serverId: number, selectedRange: '24h' | '7d' | '30d') => {
+    setLoadingDetail(true);
+    return fetchDetail(serverId, selectedRange);
+  };
+
+  // Reset detail/listing state synchronously when the selected server or range changes;
+  // the effects below then fetch the new data.
+  const [prevDetailKey, setPrevDetailKey] = useState({ selectedId, range });
+  if (prevDetailKey.selectedId !== selectedId || prevDetailKey.range !== range) {
+    setPrevDetailKey({ selectedId, range });
+    if (selectedId != null) {
+      setLoadingDetail(true);
+    } else {
+      setDetail(null);
+    }
+  }
+  const [prevListingId, setPrevListingId] = useState(selectedId);
+  if (prevListingId !== selectedId) {
+    setPrevListingId(selectedId);
+    if (selectedId != null) {
       setLoadingListing(true);
+    } else {
+      setListing(null);
+    }
+  }
+
+  useEffect(() => {
+    // loadingList starts out true, so the initial load can skip loadServers' reset.
+    void fetchServers();
+  }, [fetchServers]);
+
+  useEffect(() => {
+    if (selectedId != null) {
+      void fetchDetail(selectedId, range);
+    }
+  }, [fetchDetail, range, selectedId]);
+
+  useEffect(() => {
+    if (selectedId == null) return;
+    const loadListing = async (serverId: number) => {
       try {
         const res = await api.get<OwnerServerListingResponse>(
           `/user/servers/${serverId}/listing`
@@ -299,67 +382,9 @@ export const LinkedServersSection: React.FC<{
       } finally {
         setLoadingListing(false);
       }
-    },
-    [onToast]
-  );
-
-  const loadServers = useCallback(async () => {
-    setLoadingList(true);
-    try {
-      const res = await api.get<ServerNetworkTopologyResponse>('/user/servers/topology');
-      const list = res.data?.servers || [];
-      setServers(list);
-      setTopologyEdges(res.data?.edges || []);
-      setUnlinkedBackends(res.data?.unlinkedBackends || []);
-      setSelectedId((prev) => {
-        if (prev && list.some((s) => s.id === prev)) return prev;
-        // Prefer selecting a root Vine proxy first when present so network overview is front-and-center
-        const firstVine = list.find((s) => s.serverType === 'vine');
-        return firstVine?.id ?? list[0]?.id ?? null;
-      });
-    } catch {
-      onToast?.('serversUi.loadServersError', 'error');
-    } finally {
-      setLoadingList(false);
-    }
-  }, [onToast]);
-
-  const loadDetail = useCallback(
-    async (serverId: number, selectedRange: '24h' | '7d' | '30d') => {
-      setLoadingDetail(true);
-      try {
-        const res = await api.get<LinkedServerTelemetryDetail>(
-          `/user/servers/${serverId}/telemetry?range=${selectedRange}`
-        );
-        setDetail(res.data);
-      } catch {
-        onToast?.('serversUi.loadTelemetryError', 'error');
-      } finally {
-        setLoadingDetail(false);
-      }
-    },
-    [onToast]
-  );
-
-  useEffect(() => {
-    void loadServers();
-  }, [loadServers]);
-
-  useEffect(() => {
-    if (selectedId != null) {
-      void loadDetail(selectedId, range);
-    } else {
-      setDetail(null);
-    }
-  }, [loadDetail, range, selectedId]);
-
-  useEffect(() => {
-    if (selectedId != null) {
-      void loadListing(selectedId);
-    } else {
-      setListing(null);
-    }
-  }, [loadListing, selectedId]);
+    };
+    void loadListing(selectedId);
+  }, [onToast, selectedId]);
 
   const handleSelectServer = (id: number) => {
     setSelectedId(id);

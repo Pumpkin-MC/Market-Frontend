@@ -8,7 +8,7 @@ import api from '../lib/api';
 import { LANGUAGE_OPTIONS, languageTag, resolveLanguage } from '../lib/languages';
 import { getAccountsUrl, getMarketUrl, getServersUrl, useCrossSubdomainSso } from '../lib/domains';
 import { NavSearch } from '../features/store/NavSearch';
-import { useAuth } from './auth';
+import { useAuth, type AuthUser } from './useAuth';
 
 export const PageLoader = () => (
   <div className="page-loader" role="status">
@@ -39,9 +39,9 @@ export const MainLayout = () => {
   );
 };
 
-const isStaff = (user: any) => user && (user.role === 'admin' || user.role === 'moderator' || user.role === 'reviewer');
+const isStaff = (user: AuthUser | null) => user && (user.role === 'admin' || user.role === 'moderator' || user.role === 'reviewer');
 
-const UserChip = ({ user, onNavigate }: { user: any; onNavigate: () => void }) => {
+const UserChip = ({ user, onNavigate }: { user: AuthUser; onNavigate: () => void }) => {
   const content = (
     <>
       <span className="avatar">
@@ -82,11 +82,15 @@ const MenuToggle = ({ open, onToggle }: { open: boolean; onToggle: () => void })
 const useMenu = () => {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
+  const [menuPathname, setMenuPathname] = useState(pathname);
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
+    setOpen(false);
+  }
   return { open, toggle: () => setOpen(o => !o), close: () => setOpen(false) };
 };
 
-const Masthead = ({ user }: any) => {
+const Masthead = ({ user }: { user: AuthUser | null }) => {
   const { t } = useTranslation();
   const menu = useMenu();
   const sso = useCrossSubdomainSso();
@@ -140,12 +144,12 @@ const Masthead = ({ user }: any) => {
   );
 };
 
-const StudioMasthead = ({ user }: any) => {
+const StudioMasthead = ({ user }: { user: AuthUser | null }) => {
   const { t } = useTranslation();
   const menu = useMenu();
   const links = (
     <>
-      {(user?.is_developer || user?.plugin_count > 0) && (
+      {(user?.is_developer || (user?.plugin_count ?? 0) > 0) && (
         <>
           <NavLink to="/dashboard/plugins" end onClick={menu.close}>{t('nav.plugins', 'Plugins')}</NavLink>
           <NavLink to="/dashboard/audience" onClick={menu.close}>{t('nav.audience', 'Audience')}</NavLink>
@@ -193,7 +197,7 @@ export const StudioLayout = () => {
   const location = useLocation();
   useEffect(() => {
     refreshUser();
-  }, [location.pathname]);
+  }, [location.pathname, refreshUser]);
   return (
     <>
       <StudioMasthead user={user} />
@@ -206,7 +210,7 @@ export const StudioLayout = () => {
   );
 };
 
-const AccountsMasthead = ({ user }: any) => {
+const AccountsMasthead = ({ user }: { user: AuthUser | null }) => {
   const { t } = useTranslation();
   const menu = useMenu();
   const links = (
@@ -333,7 +337,7 @@ export const AccountsLayout = () => {
   );
 };
 
-const ServersMasthead = ({ user }: any) => {
+const ServersMasthead = ({ user }: { user: AuthUser | null }) => {
   const { t } = useTranslation();
   const menu = useMenu();
   const sso = useCrossSubdomainSso();

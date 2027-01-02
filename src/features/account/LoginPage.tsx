@@ -3,7 +3,7 @@ import { formErrorText, type FormError } from './formError';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Turnstile } from '@marsidev/react-turnstile';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { startAuthentication, browserSupportsWebAuthnAutofill } from '@simplewebauthn/browser';
 import { Fingerprint, AlertCircle, Check } from 'lucide-react';
 import '../../styles/account.css';
@@ -16,7 +16,8 @@ import {
   getServiceLabelFromRedirect,
   rememberSsoRedirectTarget,
 } from '../../lib/domains';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
+import { apiErrorDetail, errorName, errorMessage } from '../../lib/errors';
 
 const LoginPage = () => {
   const { t, i18n } = useTranslation();
@@ -25,7 +26,7 @@ const LoginPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailValid, setEmailValid] = useState<boolean | null>(null);
-  const turnstileRef = useRef<any>(null);
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
 
   const [requires2fa, setRequires2fa] = useState(false);
   const [tempToken, setTempToken] = useState<string | null>(null);
@@ -110,11 +111,12 @@ const LoginPage = () => {
           ssoHandledRef.current = true;
           await finishSignIn(finishRes.data.token);
         }
-      } catch (err: any) {
+      } catch (err) {
+        const name = errorName(err);
         if (
-          err.name !== 'AbortError' &&
-          err.name !== 'NotAllowedError' &&
-          err.name !== 'InvalidStateError'
+          name !== 'AbortError' &&
+          name !== 'NotAllowedError' &&
+          name !== 'InvalidStateError'
         ) {
           console.debug('WebAuthn conditional autofill not completed:', err);
         }
@@ -171,10 +173,10 @@ const LoginPage = () => {
           ssoHandledRef.current = true;
           await finishSignIn(res.data.token);
         }
-      } catch (err: any) {
+      } catch (err) {
         setCodeError({
           key: useRecoveryCode ? 'accountUi.invalid_recovery' : 'accountUi.invalid_otp',
-          detail: err.response?.data?.error,
+          detail: apiErrorDetail(err),
         });
       } finally {
         setIsSubmitting(false);
@@ -221,8 +223,8 @@ const LoginPage = () => {
         ssoHandledRef.current = true;
         await finishSignIn(res.data.token);
       }
-    } catch (err: any) {
-      setError({ key: 'accountUi.invalid_credentials', detail: err.response?.data?.error });
+    } catch (err) {
+      setError({ key: 'accountUi.invalid_credentials', detail: apiErrorDetail(err) });
     } finally {
       setIsSubmitting(false);
     }
@@ -255,9 +257,9 @@ const LoginPage = () => {
         ssoHandledRef.current = true;
         await finishSignIn(finishRes.data.token);
       }
-    } catch (err: any) {
-      if (err.name !== 'NotAllowedError') {
-        setError({ key: 'accountUi.passkey_auth_failed', detail: err.response?.data?.error || err.message });
+    } catch (err) {
+      if (errorName(err) !== 'NotAllowedError') {
+        setError({ key: 'accountUi.passkey_auth_failed', detail: apiErrorDetail(err) || errorMessage(err) });
       }
     } finally {
       setIsSubmitting(false);

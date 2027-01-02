@@ -1,8 +1,18 @@
 import SEO from '../../components/SEO';
-import { useState, useEffect, useMemo, useRef, Fragment } from 'react';
+import { useState, useEffect, useEffectEvent, useMemo, useRef, Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import ApiNoticePanel from './ApiNoticePanel';
 import PayoutsPanel from './PayoutsPanel';
+import type {
+    StaffAnalytics,
+    StaffAnalyticsTimelinePoint,
+    StaffLog,
+    StaffPlugin,
+    StaffReport,
+    StaffSelectedItem,
+    StaffServerListing,
+    StaffUser,
+} from './staffTypes';
 import {
     AreaChart,
     Area,
@@ -40,6 +50,7 @@ import {
     Star,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import type { AxiosResponse } from 'axios';
 import api from '../../lib/api';
 import { categoryLabel } from '../../lib/categories';
 import { DEFAULT_LANGUAGE, languageTag } from '../../lib/languages';
@@ -48,7 +59,7 @@ import { permissionScanLabel, staffPermissionScan } from '../../lib/wasmPermissi
 import { REPORT_REASONS, REVIEW_REPORT_REASONS } from '../../lib/reportReasons';
 import { serverTagLabel } from '../servers/format';
 import { staffPermissionLabel, wasmCapabilityLabel } from '../../lib/hostPermissionText';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import { Select } from '../../components/Select';
 import { GuidelineRejectionPicker, RejectionReasonsList } from '../../components/GuidelineRejectionPicker';
 import {
@@ -125,13 +136,19 @@ const CHART_AXIS = { axisLine: false, tickLine: false, tick: { fill: 'var(--mute
 const CHART_GRID = <CartesianGrid stroke="var(--line)" vertical={false} />;
 const CHART_CURSOR = { stroke: 'var(--fg)', strokeWidth: 1, fill: 'rgba(255, 255, 255, 0.04)' };
 
-const StaffChartTip = ({ active, payload, label }: any) => {
+interface StaffChartTipProps {
+    active?: boolean;
+    payload?: { color?: string; name?: string | number; value?: number | string }[];
+    label?: string | number;
+}
+
+const StaffChartTip = ({ active, payload, label }: StaffChartTipProps) => {
     const { i18n } = useTranslation();
     if (!active || !payload?.length) return null;
     return (
         <div className="st-tip">
             <span className="label label-fg">{label}</span>
-            {payload.map((entry: any, index: number) => (
+            {payload.map((entry, index) => (
                 <span key={index} className="st-tip-row">
                     <span className="dot" style={{ background: entry.color }} />
                     {entry.name}: {Number(entry.value || 0).toLocaleString(i18n.language)}
@@ -144,18 +161,18 @@ const StaffChartTip = ({ active, payload, label }: any) => {
 type StaffTab = 'queue' | 'plugins' | 'servers' | 'reports' | 'users' | 'logs' | 'analytics' | 'notifications' | 'payouts';
 type AnalyticsTimeframe = '7d' | '30d' | '365d';
 
-interface ActionModalState {
-    kind:
-        | 'reject_plugin'
-        | 'delete_plugin'
-        | 'delete_user'
-        | 'resolve_report'
-        | 'hide_server'
-        | 'ban_server';
+interface ActionModalTarget {
     targetId: number;
     targetName: string;
-    extra?: any;
 }
+
+type ActionModalState =
+    | (ActionModalTarget & { kind: 'reject_plugin'; extra?: StaffPlugin })
+    | (ActionModalTarget & { kind: 'delete_plugin'; extra?: StaffPlugin })
+    | (ActionModalTarget & { kind: 'delete_user'; extra?: undefined })
+    | (ActionModalTarget & { kind: 'resolve_report'; extra?: StaffReport })
+    | (ActionModalTarget & { kind: 'hide_server'; extra?: StaffServerListing })
+    | (ActionModalTarget & { kind: 'ban_server'; extra?: StaffServerListing });
 
 const StaffPage = () => {
     const { t, i18n } = useTranslation();
@@ -223,10 +240,17 @@ const StaffPage = () => {
             ? t('staffUi.online_count', { online: numbers.format(server.onlinePlayers), max: numbers.format(server.maxPlayers) })
             : t('serversUi.offline');
 
+    // Relative times and rolling KPI windows are minute-granular; refresh the clock once a minute.
+    const [nowMs, setNowMs] = useState(() => Date.now());
+    useEffect(() => {
+        const id = window.setInterval(() => setNowMs(Date.now()), 60000);
+        return () => window.clearInterval(id);
+    }, []);
+
     const formatRelativeTime = (iso?: string | null) => {
         if (!iso) return '—';
         const dt = new Date(iso);
-        const diffMs = Date.now() - dt.getTime();
+        const diffMs = nowMs - dt.getTime();
         if (Number.isNaN(diffMs)) return '—';
         const diffMins = Math.floor(diffMs / 60000);
         if (diffMins < 1) return t('staff.time_just_now');
@@ -241,12 +265,12 @@ const StaffPage = () => {
     };
 
     const [activeTab, setActiveTab] = useState<StaffTab>('queue');
-    const [users, setUsers] = useState<any[]>([]);
-    const [plugins, setPlugins] = useState<any[]>([]);
-    const [serverListings, setServerListings] = useState<any[]>([]);
-    const [reports, setReports] = useState<any[]>([]);
-    const [logs, setLogs] = useState<any[]>([]);
-    const [adminAnalytics, setAdminAnalytics] = useState<any | null>(null);
+    const [users, setUsers] = useState<StaffUser[]>([]);
+    const [plugins, setPlugins] = useState<StaffPlugin[]>([]);
+    const [serverListings, setServerListings] = useState<StaffServerListing[]>([]);
+    const [reports, setReports] = useState<StaffReport[]>([]);
+    const [logs, setLogs] = useState<StaffLog[]>([]);
+    const [adminAnalytics, setAdminAnalytics] = useState<StaffAnalytics | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<'staffUi.dashboard_failed' | 'staffUi.refresh_failed' | null>(null);
 
@@ -262,7 +286,7 @@ const StaffPage = () => {
     const [analyticsTimeframe, setAnalyticsTimeframe] = useState<AnalyticsTimeframe>('30d');
     const [recentActivityFilter, setRecentActivityFilter] = useState<'all' | 'updates' | 'uploads'>('all');
 
-    const [selectedItem, setSelectedItem] = useState<{ type: 'user' | 'plugin' | 'server' | 'log' | 'report'; data: any } | null>(null);
+    const [selectedItem, setSelectedItem] = useState<StaffSelectedItem | null>(null);
 
     // Structured Moderation Action Modal state (replaces raw window.prompt)
     const [actionModal, setActionModal] = useState<ActionModalState | null>(null);
@@ -295,26 +319,11 @@ const StaffPage = () => {
         }
     };
 
-    const initialMountRef = useRef(true);
-
-    useEffect(() => {
-        fetchAllOverviewData();
-    }, []);
-
-    useEffect(() => {
-        if (initialMountRef.current) {
-            initialMountRef.current = false;
-            return;
-        }
-        fetchTabData(activeTab);
-        setSearchQuery('');
-    }, [activeTab]);
-
     const fetchAllOverviewData = async () => {
         setLoading(true);
         setError(null);
         try {
-            const requests: Promise<any>[] = [
+            const requests: Promise<AxiosResponse>[] = [
                 api.get('/admin/plugins'),
                 api.get('/admin/logs'),
             ];
@@ -382,6 +391,29 @@ const StaffPage = () => {
             setError('staffUi.refresh_failed');
         }
     };
+
+    const initialMountRef = useRef(true);
+
+    const loadOverviewOnMount = useEffectEvent(() => {
+        fetchAllOverviewData();
+    });
+
+    const refreshTab = useEffectEvent((tab: StaffTab) => {
+        fetchTabData(tab);
+        setSearchQuery('');
+    });
+
+    useEffect(() => {
+        loadOverviewOnMount();
+    }, []);
+
+    useEffect(() => {
+        if (initialMountRef.current) {
+            initialMountRef.current = false;
+            return;
+        }
+        refreshTab(activeTab);
+    }, [activeTab]);
 
     const openActionModal = (state: ActionModalState, defaultReason = '') => {
         setActionModal(state);
@@ -621,7 +653,6 @@ const StaffPage = () => {
         const draftCount = activePlugins.filter(p => !p.status || p.status === 'draft').length;
         const rejectedCount = activePlugins.filter(p => p.status === 'rejected').length;
 
-        const nowMs = Date.now();
         const dayMs = 86400000;
         const uploaded7d = activePlugins.filter(p => p.created_at && nowMs - new Date(p.created_at).getTime() <= 7 * dayMs).length;
         const uploaded30d = activePlugins.filter(p => p.created_at && nowMs - new Date(p.created_at).getTime() <= 30 * dayMs).length;
@@ -658,7 +689,7 @@ const StaffPage = () => {
             mfaUsers,
             newUsers30d: adminAnalytics?.users?.new_30d ?? newUsers30d,
         };
-    }, [plugins, reports, users, adminAnalytics, currentUser?.id]);
+    }, [plugins, reports, users, adminAnalytics, currentUser?.id, nowMs]);
 
     const filteredUsers = users.filter(
         u =>
@@ -785,7 +816,7 @@ const StaffPage = () => {
             day: isMonthly ? undefined : 'numeric',
             timeZone: 'UTC',
         });
-        return points.map((point: { date?: string; month?: string; label: string }) => {
+        return points.map((point: StaffAnalyticsTimelinePoint) => {
             const value = point.date || point.month || point.label;
             if (!/^\d{4}-\d{2}(?:-\d{2})?$/.test(value)) return point;
             const date = new Date(value);
@@ -794,7 +825,7 @@ const StaffPage = () => {
     }, [adminAnalytics, analyticsTimeframe, i18n.language]);
 
     const recentlyUpdatedList = useMemo(() => {
-        const rawList: any[] =
+        const rawList: StaffPlugin[] =
             adminAnalytics?.recently_updated_plugins ||
             [...plugins]
                 .filter(p => !p.deleted_at)
@@ -812,7 +843,7 @@ const StaffPage = () => {
         });
     }, [adminAnalytics, plugins, matchesPluginSearch, recentActivityFilter]);
 
-    const status = (deletedAt?: string) =>
+    const status = (deletedAt?: string | null) =>
         deletedAt ? (
             <span className="status">
                 <span className="mark-box mark-box-danger">
@@ -829,7 +860,7 @@ const StaffPage = () => {
             </span>
         );
 
-    const pluginStatusBadge = (p: any) => {
+    const pluginStatusBadge = (p: StaffPlugin) => {
         if (p.deleted_at) {
             return (
                 <span className="status">
@@ -871,7 +902,7 @@ const StaffPage = () => {
         }
     };
 
-    const renderReadinessSignals = (p: any) => {
+    const renderReadinessSignals = (p: StaffPlugin) => {
         const hasBin = Boolean(p.has_binary);
         const hasDesc = Boolean(p.has_description);
         const hasIcon = Boolean(p.has_icon);
@@ -908,8 +939,9 @@ const StaffPage = () => {
     };
 
     const inspection = selectedItem?.type === 'plugin' ? selectedItem.data.wasm_capabilities : null;
-    const scan = selectedItem?.type === 'plugin' ? staffPermissionScan(selectedItem.data) : null;
-    const details: [string, any][] = !selectedItem
+    // Analytics rows may lack `has_binary`; the scan treats a missing flag like the raw inspection does.
+    const scan = selectedItem?.type === 'plugin' ? staffPermissionScan(selectedItem.data as Parameters<typeof staffPermissionScan>[0]) : null;
+    const details: [string, ReactNode][] = !selectedItem
         ? []
         : selectedItem.type === 'user'
           ? [
@@ -920,7 +952,7 @@ const StaffPage = () => {
                 [t('staff.inspection.fields.dev_account'), selectedItem.data.is_developer ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.verified_badge'), selectedItem.data.is_verified ? t('staff.table.verified') : t('staff.inspection.fields.standard_badge')],
                 [t('staff.inspection.fields.published_total_plugins'), numbers.format(selectedItem.data.plugin_count ?? 0)],
-                ...(isAdmin ? [[t('staff.inspection.fields.stripe_ready'), selectedItem.data.stripe_ready ? t('staff.inspection.yes') : t('staff.inspection.no')] as [string, any]] : []),
+                ...(isAdmin ? [[t('staff.inspection.fields.stripe_ready'), selectedItem.data.stripe_ready ? t('staff.inspection.yes') : t('staff.inspection.no')] as [string, ReactNode]] : []),
                 [t('staff.inspection.fields.totp_enabled'), selectedItem.data.totp_enabled ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.passkey_enabled'), selectedItem.data.has_passkey ? t('staff.inspection.yes') : t('staff.inspection.no')],
                 [t('staff.inspection.fields.created'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
@@ -973,9 +1005,9 @@ const StaffPage = () => {
                   [t('staff.inspection.fields.created_uploaded'), selectedItem.data.created_at ? new Date(selectedItem.data.created_at).toLocaleString(i18n.language) : '—'],
                   [t('staff.inspection.fields.last_updated'), selectedItem.data.updated_at ? new Date(selectedItem.data.updated_at).toLocaleString(i18n.language) : '—'],
                   [t('staff.inspection.fields.review_status'), selectedItem.data.deleted_at ? t('staff.inspection.deleted_at', { date: new Date(selectedItem.data.deleted_at).toLocaleString(i18n.language) }) : staffLabel(selectedItem.data.status || 'draft')],
-                  ...(selectedItem.data.claimed_by_name ? [[t('staff.inspection.fields.claimed_by'), `@${selectedItem.data.claimed_by_name}`] as [string, any]] : []),
+                  ...(selectedItem.data.claimed_by_name ? [[t('staff.inspection.fields.claimed_by'), `@${selectedItem.data.claimed_by_name}`] as [string, ReactNode]] : []),
                   ...(selectedItem.data.rejection_reason
-                      ? [[t('staff.inspection.fields.reviewer_feedback'), <RejectionReasonsList rejectionReason={selectedItem.data.rejection_reason} />] as [string, any]]
+                      ? [[t('staff.inspection.fields.reviewer_feedback'), <RejectionReasonsList rejectionReason={selectedItem.data.rejection_reason} />] as [string, ReactNode]]
                       : []),
               ]
             : selectedItem.type === 'server'
@@ -993,7 +1025,7 @@ const StaffPage = () => {
                     [t('staffUi.upvotes'), (selectedItem.data.upvotesCount ?? 0).toLocaleString(i18n.language)],
                     [t('staffUi.moderation_status'), staffLabel(selectedItem.data.moderationStatus)],
                     ...(selectedItem.data.moderationReason
-                        ? [[t('staffUi.moderation_reason'), selectedItem.data.moderationReason] as [string, any]]
+                        ? [[t('staffUi.moderation_reason'), selectedItem.data.moderationReason] as [string, ReactNode]]
                         : []),
                 ]
               : selectedItem.type === 'report'
@@ -1005,21 +1037,21 @@ const StaffPage = () => {
                     [t('staff.inspection.fields.reason'), reportReason(selectedItem.data.reason)],
                     ...(selectedItem.data.review_comment
                         ? [
-                              [t('staff.inspection.fields.review_author'), `@${selectedItem.data.review_author_username || t('staffUi.unknown')}`] as [string, any],
-                              [t('staff.inspection.fields.review_rating'), `${selectedItem.data.review_rating} / 5`] as [string, any],
-                              [t('staff.inspection.fields.review_content'), selectedItem.data.review_comment] as [string, any],
+                              [t('staff.inspection.fields.review_author'), `@${selectedItem.data.review_author_username || t('staffUi.unknown')}`] as [string, ReactNode],
+                              [t('staff.inspection.fields.review_rating'), `${selectedItem.data.review_rating} / 5`] as [string, ReactNode],
+                              [t('staff.inspection.fields.review_content'), selectedItem.data.review_comment] as [string, ReactNode],
                           ]
                         : []),
                     [t('staff.inspection.fields.status'), staffLabel(selectedItem.data.status)],
                     [t('staff.inspection.fields.submitted_at'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
                     ...(selectedItem.data.resolved_by_username
                         ? [
-                              [t('staff.inspection.fields.resolved_by'), `@${selectedItem.data.resolved_by_username}`] as [string, any],
-                              [t('staff.inspection.fields.resolution_note'), selectedItem.data.resolution_note || '—'] as [string, any],
+                              [t('staff.inspection.fields.resolved_by'), `@${selectedItem.data.resolved_by_username}`] as [string, ReactNode],
+                              [t('staff.inspection.fields.resolution_note'), selectedItem.data.resolution_note || '—'] as [string, ReactNode],
                           ]
                         : []),
                 ]
-              : [
+              : selectedItem.type !== 'log' ? [] : [
                     [t('staff.inspection.fields.date'), new Date(selectedItem.data.created_at).toLocaleString(i18n.language)],
                     [t('staff.inspection.fields.moderator'), selectedItem.data.moderator_name],
                     [t('staff.inspection.fields.action'), staffLabel(selectedItem.data.action)],
@@ -1055,7 +1087,7 @@ const StaffPage = () => {
             : []),
     ];
 
-    const renderPluginActions = (p: any) => (
+    const renderPluginActions = (p: StaffPlugin) => (
         <div className="row sf-actions">
             <Link
                 className="button button-sm"
@@ -1132,7 +1164,7 @@ const StaffPage = () => {
         </div>
     );
 
-    const renderPluginsTable = (list: any[], mode: 'queue' | 'catalog') => (
+    const renderPluginsTable = (list: StaffPlugin[], mode: 'queue' | 'catalog') => (
         <div className="scroll-x">
             <table className="ledger">
                 <thead>
@@ -1160,7 +1192,7 @@ const StaffPage = () => {
                                             {p.category && <span className="tag tag-fg">{categoryLabel(p.category)}</span>}
                                             {(p.open_reports_count || 0) > 0 && (
                                                 <span className="tag tag-danger">
-                                                    <Flag size={11} /> {numbers.format(p.open_reports_count)}
+                                                    <Flag size={11} /> {numbers.format(p.open_reports_count ?? 0)}
                                                 </span>
                                             )}
                                         </div>
@@ -2143,7 +2175,7 @@ const StaffPage = () => {
                                     <dt>{t('staff.analytics.total_active_users')}</dt>
                                     <dd>
                                         <strong>{(adminAnalytics?.users?.total_active ?? kpis.activeUsersCount).toLocaleString(i18n.language)}</strong>
-                                        {adminAnalytics?.users?.total_deleted > 0 && (
+                                        {adminAnalytics?.users && adminAnalytics.users.total_deleted > 0 && (
                                             <span className="small muted"> {t('staff.analytics.deactivated_count', { count: adminAnalytics.users.total_deleted })}</span>
                                         )}
                                     </dd>
@@ -2205,9 +2237,9 @@ const StaffPage = () => {
                                     </span>
                                 </div>
 
-                                {adminAnalytics?.categories?.length > 0 ? (
+                                {adminAnalytics?.categories && adminAnalytics.categories.length > 0 ? (
                                     <div className="stack st-an-tight">
-                                        {adminAnalytics.categories.slice(0, 6).map((cat: any) => {
+                                        {adminAnalytics.categories.slice(0, 6).map(cat => {
                                             const total = Math.max(adminAnalytics?.plugins?.total_active || 1, 1);
                                             const pct = Math.round((cat.count / total) * 100);
                                             return (
@@ -2282,7 +2314,7 @@ const StaffPage = () => {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {recentlyUpdatedList.map((p: any) => {
+                                            {recentlyUpdatedList.map(p => {
                                                 const createdMs = p.created_at ? new Date(p.created_at).getTime() : 0;
                                                 const updatedMs = p.updated_at ? new Date(p.updated_at).getTime() : createdMs;
                                                 const isUpdate = (p.versions_count || 1) > 1 || updatedMs - createdMs > 5 * 60 * 1000;
@@ -2503,7 +2535,7 @@ const StaffPage = () => {
                                                 <strong>{t('staff.inspection.dev_trust')}</strong>
                                                 <p className="small muted">
                                                     {selectedItem.data.dev_secure_auth ? t('staff.inspection.mfa_active') : t('staff.inspection.mfa_none')}
-                                                    {selectedItem.data.open_reports_count > 0
+                                                    {(selectedItem.data.open_reports_count ?? 0) > 0
                                                         ? ` · ${t('staff.inspection.open_reports_count', { count: selectedItem.data.open_reports_count })}`
                                                         : ` · ${t('staff.inspection.clean_reports')}`}
                                                 </p>
@@ -2565,7 +2597,7 @@ const StaffPage = () => {
                                               ? t('staffUi.hide_title', { name: actionModal.targetName })
                                               : actionModal.kind === 'ban_server'
                                                 ? t('staffUi.ban_title', { name: actionModal.targetName })
-                                                : t('staff.modal.title_resolve_report', { name: `${staffLabel(actionModal.extra?.target_type)} — ${actionModal.targetName}` })}
+                                                : t('staff.modal.title_resolve_report', { name: `${staffLabel(actionModal.extra?.target_type ?? '')} — ${actionModal.targetName}` })}
                                 </h2>
                             </div>
                             <button className="button button-ghost button-icon" aria-label={t('common.close', 'Close')} onClick={closeActionModal}>

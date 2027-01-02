@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { useAuth } from '../app/auth';
+import { useAuth } from '../app/useAuth';
 import api from '../lib/api';
 import { startRegistration } from '@simplewebauthn/browser';
 import { QRCodeSVG } from 'qrcode.react';
@@ -18,6 +18,7 @@ import {
     Shield
 } from 'lucide-react';
 import '../styles/account.css';
+import { errorName } from '../lib/errors';
 
 interface SecuritySetupCardsProps {
     title?: string;
@@ -156,9 +157,9 @@ export const SecuritySetupCards: React.FC<SecuritySetupCardsProps> = ({
                     onComplete?.();
                 }, 1200);
             }
-        } catch (err: any) {
+        } catch (err) {
             console.error('Passkey registration error:', err);
-            setPasskeyError(err.name === 'NotAllowedError' ? 'passkey_cancelled' : 'passkey_unsupported');
+            setPasskeyError(errorName(err) === 'NotAllowedError' ? 'passkey_cancelled' : 'passkey_unsupported');
         } finally {
             setPasskeyLoading(false);
         }

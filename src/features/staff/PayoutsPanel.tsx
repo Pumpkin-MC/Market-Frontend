@@ -82,15 +82,18 @@ const PayoutsPanel: React.FC = () => {
         [i18n.language],
     );
 
-    const load = useCallback(async () => {
-        try {
-            const res = await api.get<Overview>('/admin/payouts');
-            setOverview(res.data);
-            setLoadFailed(false);
-        } catch {
-            setLoadFailed(true);
-        }
-    }, []);
+    const load = useCallback(
+        () =>
+            api.get<Overview>('/admin/payouts')
+                .then(res => {
+                    setOverview(res.data);
+                    setLoadFailed(false);
+                })
+                .catch(() => {
+                    setLoadFailed(true);
+                }),
+        [],
+    );
 
     useEffect(() => { load(); }, [load]);
 

@@ -2,7 +2,7 @@ import SEO from '../../components/SEO';
 import { Trans, useTranslation } from 'react-i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../app/auth';
+import { useAuth } from '../../app/useAuth';
 import api from '../../lib/api';
 import { formErrorText, type FormError } from './formError';
 import {
@@ -13,11 +13,12 @@ import {
 import { SecuritySetupCards } from '../../components/SecuritySetupCards';
 import { Check, AlertCircle } from 'lucide-react';
 import '../../styles/account.css';
+import { apiErrorDetail } from '../../lib/errors';
 
 const VerifyEmailPage: React.FC = () => {
     const { t } = useTranslation();
-    const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
-    const [error, setError] = useState<FormError | null>(null);
+    const [verifyStatus, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
+    const [verifyError, setError] = useState<FormError | null>(null);
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { login, refreshUser } = useAuth();
@@ -26,18 +27,25 @@ const VerifyEmailPage: React.FC = () => {
     const token = searchParams.get('token');
     const queryRedirectTo = searchParams.get('redirect_to');
     const [redirectTarget, setRedirectTarget] = useState<string | null>(queryRedirectTo);
+    const [prevQueryRedirectTo, setPrevQueryRedirectTo] = useState(queryRedirectTo);
+    if (prevQueryRedirectTo !== queryRedirectTo) {
+        setPrevQueryRedirectTo(queryRedirectTo);
+        if (queryRedirectTo) {
+            setRedirectTarget(queryRedirectTo);
+        }
+    }
+
+    const status = token ? verifyStatus : 'error';
+    const error: FormError | null = token ? verifyError : { key: 'accountUi.missing_token' };
 
     useEffect(() => {
         if (queryRedirectTo) {
             rememberSsoRedirectTarget(queryRedirectTo);
-            setRedirectTarget(queryRedirectTo);
         }
     }, [queryRedirectTo]);
 
     useEffect(() => {
         if (!token) {
-            setStatus('error');
-            setError({ key: 'accountUi.missing_token' });
             return;
         }
 
@@ -60,14 +68,14 @@ const VerifyEmailPage: React.FC = () => {
                 }
 
                 setStatus('success');
-            } catch (err: any) {
+            } catch (err) {
                 const refreshed = await refreshUser?.();
                 if (refreshed) {
                     setStatus('success');
                     return;
                 }
                 setStatus('error');
-                setError({ key: 'accountUi.verification_error', detail: err.response?.data?.error });
+                setError({ key: 'accountUi.verification_error', detail: apiErrorDetail(err) });
             }
         };
 
